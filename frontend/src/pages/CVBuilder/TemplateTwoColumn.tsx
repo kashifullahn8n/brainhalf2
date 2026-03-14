@@ -15,9 +15,9 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-[210mm] min-h-[297mm] bg-white font-['Zilla_Slab'] text-[10pt] leading-[17px] flex shadow-lg mx-auto overflow-hidden">
+    <div className="w-[210mm] h-[297mm] bg-white font-['Zilla_Slab'] text-[10pt] leading-[17px] flex shadow-lg mx-auto overflow-hidden">
       {/* LEFT SIDEBAR (44%) */}
-      <div className="w-[44%] bg-[#193141] text-white flex flex-col p-[15mm]">
+      <div className="w-[44%] bg-[#193141] text-white flex flex-col p-[15mm] overflow-hidden">
         {/* Profile Image */}
         {personalInfo.profileImage && (
           <div className="mb-6">
@@ -140,7 +140,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
       </div>
 
       {/* RIGHT CONTENT (56%) */}
-      <div className="w-[56%] bg-white text-[#222222] flex flex-col p-[15mm] flex-grow">
+      <div className="w-[56%] bg-white text-[#222222] flex flex-col p-[15mm] overflow-hidden">
         
         {/* Profile / Summary - MOVED TO TOP */}
         {personalInfo.summary && (
