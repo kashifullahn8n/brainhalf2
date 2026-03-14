@@ -1,0 +1,15 @@
+# Brain Half - AI-Powered Platform
+# https://brainhalf.app
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://brainhalf.app/sitemap.xml
+
+# Crawl-delay (optional, for polite crawling)
+Crawl-delay: 1
+
+# Disallow admin/private paths
+Disallow: /api/
+Disallow: /admin/
