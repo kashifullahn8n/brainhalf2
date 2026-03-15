@@ -44,6 +44,21 @@ echo "   Database Name: $DB_NAME"
 echo "   App Directory: $APP_DIR"
 echo ""
 
+UPDATE_MODE=false
+if [[ "${1:-}" == "--update" ]]; then
+    UPDATE_MODE=true
+    echo -e "${YELLOW}🔄 Running in UPDATE mode (skipping system/DB installation)...${NC}"
+    echo ""
+    log_step "Fetching latest code..."
+    if command -v git &> /dev/null && [ -d ".git" ]; then
+        git pull || echo -e "${YELLOW}⚠️ Failed to pull latest code, continuing with local...${NC}"
+    else
+        echo -e "${YELLOW}⚠️ Not a git repository or git not installed, skipping pull...${NC}"
+    fi
+    echo ""
+fi
+
+
 #--------------------------------------------------
 # Helper function for error handling
 #--------------------------------------------------
@@ -69,61 +84,62 @@ log_error() {
 #--------------------------------------------------
 # 1. System Update & Dependencies
 #--------------------------------------------------
-log_step "Step 1: Updating system and installing dependencies..."
+if [ "$UPDATE_MODE" = false ]; then
+    log_step "Step 1: Updating system and installing dependencies..."
 
-sudo apt update -y > /dev/null 2>&1
-sudo apt upgrade -y > /dev/null 2>&1
+    sudo apt update -y > /dev/null 2>&1
+    sudo apt upgrade -y > /dev/null 2>&1
 
-# Install system dependencies
-sudo apt install -y \
-    nginx postgresql postgresql-contrib python3 python3-venv python3-pip \
-    curl jq git lsof tesseract-ocr libtesseract-dev certbot python3-certbot-nginx \
-    build-essential libssl-dev libffi-dev > /dev/null 2>&1
+    # Install system dependencies
+    sudo apt install -y \
+        nginx postgresql postgresql-contrib python3 python3-venv python3-pip \
+        curl jq git lsof tesseract-ocr libtesseract-dev certbot python3-certbot-nginx \
+        build-essential libssl-dev libffi-dev > /dev/null 2>&1
 
-log_success "System dependencies installed"
+    log_success "System dependencies installed"
 
-# Install Node.js if needed
-if ! check_command node; then
-    log_step "Installing Node.js 20.x..."
-    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - > /dev/null 2>&1
-    sudo apt install -y nodejs > /dev/null 2>&1
-    log_success "Node.js installed"
-else
-    log_success "Node.js already installed ($(node -v))"
-fi
+    # Install Node.js if needed
+    if ! check_command node; then
+        log_step "Installing Node.js 20.x..."
+        curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - > /dev/null 2>&1
+        sudo apt install -y nodejs > /dev/null 2>&1
+        log_success "Node.js installed"
+    else
+        log_success "Node.js already installed ($(node -v))"
+    fi
 
-# Install/Update npm packages
-sudo npm install -g pm2 > /dev/null 2>&1
-log_success "NPM global packages installed"
+    # Install/Update npm packages
+    sudo npm install -g pm2 > /dev/null 2>&1
+    log_success "NPM global packages installed"
 
-#--------------------------------------------------
-# 2. PostgreSQL & PgBouncer Setup
-#--------------------------------------------------
-log_step "Step 2: Configuring PostgreSQL and PgBouncer..."
+    #--------------------------------------------------
+    # 2. PostgreSQL & PgBouncer Setup
+    #--------------------------------------------------
+    log_step "Step 2: Configuring PostgreSQL and PgBouncer..."
 
-sudo apt install -y pgbouncer > /dev/null 2>&1
+    sudo apt install -y pgbouncer > /dev/null 2>&1
 
-# Start PostgreSQL
-sudo systemctl start postgresql > /dev/null 2>&1
-sudo systemctl enable postgresql > /dev/null 2>&1
+    # Start PostgreSQL
+    sudo systemctl start postgresql > /dev/null 2>&1
+    sudo systemctl enable postgresql > /dev/null 2>&1
 
-# Create database user and database (idempotent)
-sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | grep -q 1 || \
-    sudo -u postgres psql -c "CREATE USER \"$DB_USER\" WITH PASSWORD '$DB_PASS';" > /dev/null 2>&1
+    # Create database user and database (idempotent)
+    sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" | grep -q 1 || \
+        sudo -u postgres psql -c "CREATE USER \"$DB_USER\" WITH PASSWORD '$DB_PASS';" > /dev/null 2>&1
 
-sudo -u postgres psql -c "ALTER USER \"$DB_USER\" CREATEDB;" > /dev/null 2>&1
+    sudo -u postgres psql -c "ALTER USER \"$DB_USER\" CREATEDB;" > /dev/null 2>&1
 
-sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 || \
-    sudo -u postgres psql -c "CREATE DATABASE $DB_NAME OWNER \"$DB_USER\";" > /dev/null 2>&1
+    sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1 || \
+        sudo -u postgres psql -c "CREATE DATABASE $DB_NAME OWNER \"$DB_USER\";" > /dev/null 2>&1
 
-sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE $DB_NAME TO \"$DB_USER\";" > /dev/null 2>&1
+    sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE $DB_NAME TO \"$DB_USER\";" > /dev/null 2>&1
 
-# Configure PgBouncer
-MD5_PASS=$(sudo -u postgres psql --no-align --tuples-only -c "SELECT '\"' || rolname || '\" \"' || rolpassword FROM pg_authid WHERE rolname='$DB_USER';" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    # Configure PgBouncer
+    MD5_PASS=$(sudo -u postgres psql --no-align --tuples-only -c "SELECT '\"' || rolname || '\" \"' || rolpassword FROM pg_authid WHERE rolname='$DB_USER';" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
-echo "$MD5_PASS" | sudo tee /etc/pgbouncer/userlist.txt > /dev/null
+    echo "$MD5_PASS" | sudo tee /etc/pgbouncer/userlist.txt > /dev/null
 
-cat << EOF | sudo tee /etc/pgbouncer/pgbouncer.ini > /dev/null
+    cat << EOF | sudo tee /etc/pgbouncer/pgbouncer.ini > /dev/null
 [databases]
 $DB_NAME = host=127.0.0.1 port=5432 dbname=$DB_NAME
 
@@ -137,10 +153,13 @@ max_client_conn = 500
 default_pool_size = 20
 EOF
 
-sudo systemctl restart pgbouncer > /dev/null 2>&1 || sudo systemctl start pgbouncer > /dev/null 2>&1
-sudo systemctl enable pgbouncer > /dev/null 2>&1
+    sudo systemctl restart pgbouncer > /dev/null 2>&1 || sudo systemctl start pgbouncer > /dev/null 2>&1
+    sudo systemctl enable pgbouncer > /dev/null 2>&1
 
-log_success "PostgreSQL and PgBouncer configured"
+    log_success "PostgreSQL and PgBouncer configured"
+else
+    log_step "Step 1 & 2: Skipping system dependencies and DB config for update..."
+fi
 
 #--------------------------------------------------
 # 3. Backend Setup
@@ -257,9 +276,10 @@ log_success "Frontend built successfully"
 #--------------------------------------------------
 log_step "Step 5: Configuring Nginx..."
 
-NGINX_CONF="/etc/nginx/sites-available/brainhalf"
+if [ "$UPDATE_MODE" = false ]; then
+    NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 
-cat << EOF | sudo tee $NGINX_CONF > /dev/null
+    cat << EOF | sudo tee $NGINX_CONF > /dev/null
 server {
     listen 80;
     server_name _;
@@ -299,21 +319,22 @@ server {
 }
 EOF
 
-# Remove default Nginx config
-if [ -L /etc/nginx/sites-enabled/default ]; then
-    sudo rm /etc/nginx/sites-enabled/default
-fi
+    # Remove default Nginx config
+    if [ -L /etc/nginx/sites-enabled/default ]; then
+        sudo rm /etc/nginx/sites-enabled/default
+    fi
 
-# Enable Brain Half Nginx config
-if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
-    sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
+    # Enable Brain Half Nginx config
+    if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
+        sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
+    fi
 fi
 
 # Verify and restart Nginx
 if sudo nginx -t > /dev/null 2>&1; then
     sudo systemctl restart nginx > /dev/null 2>&1
     sudo systemctl enable nginx > /dev/null 2>&1
-    log_success "Nginx configured and started"
+    log_success "Nginx restarted"
 else
     log_error "Nginx configuration test failed"
     sudo nginx -t
@@ -331,7 +352,7 @@ sudo chmod -R 755 $APP_DIR
 sudo usermod -a -G www-data $ACTUAL_USER 2>/dev/null || true
 
 # Add swap for low-RAM systems
-if [ ! -f /swapfile ]; then
+if [ "$UPDATE_MODE" = false ] && [ ! -f /swapfile ]; then
     log_step "Adding 1GB swap for low-RAM systems..."
     sudo fallocate -l 1G /swapfile > /dev/null 2>&1
     sudo chmod 600 /swapfile
@@ -420,16 +441,19 @@ echo "   Nginx Logs:    sudo tail -f /var/log/nginx/access.log"
 echo ""
 
 # Optional: Setup HTTPS
-echo -e "${BLUE}🔐 HTTPS Setup (Optional):${NC}"
-read -p "   Enter domain for HTTPS (or press Enter to skip): " DOMAIN
+# Optional: Setup HTTPS
+if [ "$UPDATE_MODE" = false ]; then
+    echo -e "${BLUE}🔐 HTTPS Setup (Optional):${NC}"
+    read -p "   Enter domain for HTTPS (or press Enter to skip): " DOMAIN
 
-if [ -n "$DOMAIN" ]; then
-    echo "   Setting up Let's Encrypt SSL..."
-    if sudo certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email admin@$DOMAIN > /dev/null 2>&1; then
-        log_success "HTTPS configured for $DOMAIN"
-        echo "   Access: https://$DOMAIN"
-    else
-        log_error "HTTPS setup failed - continuing with HTTP only"
+    if [ -n "$DOMAIN" ]; then
+        echo "   Setting up Let's Encrypt SSL..."
+        if sudo certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email admin@$DOMAIN > /dev/null 2>&1; then
+            log_success "HTTPS configured for $DOMAIN"
+            echo "   Access: https://$DOMAIN"
+        else
+            log_error "HTTPS setup failed - continuing with HTTP only"
+        fi
     fi
 fi
 
