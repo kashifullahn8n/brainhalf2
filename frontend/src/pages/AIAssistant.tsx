@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send, User, Bot, Download, FileText, Loader2,
-  FileOutput, Paperclip, X, FilePlus, Layers,
+  FileOutput, X, FilePlus, Layers,
   Eye, EyeOff, RotateCcw, Maximize2, Minimize2,
   Pencil, Trash2, RefreshCw, MessageSquare, History,
   Plus, History as HistoryIcon, LogIn, Save,
@@ -202,19 +202,6 @@ const AIAssistant: React.FC = () => {
     setShowPreview(true);
   }, [setCVData]);
 
-  // ── File upload ──
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-    const names: string[] = [];
-    for (let i = 0; i < files.length; i++) {
-      if (files[i].type === 'application/pdf') names.push(files[i].name);
-    }
-    if (names.length > 0) {
-      setMessages(prev => [...prev, { role: 'system', content: `📎 Uploaded: ${names.join(', ')}` }]);
-    }
-  };
-
   // ── Send message ──
   const handleSend = async () => {
     const trimmed = input.trim();
@@ -233,19 +220,10 @@ const AIAssistant: React.FC = () => {
 
       const data = response.data;
 
-      // Build display content — strip DOWNLOAD_PATH suffix
+      // Build display content — strip DOWNLOAD_PATH suffix if present
       const displayContent = data.content?.split('DOWNLOAD_PATH:')[0]?.trim() ?? '';
-      const downloadPath = data.download ?? (
-        data.content?.includes('DOWNLOAD_PATH:')
-          ? data.content.split('DOWNLOAD_PATH:')[1]?.trim()
-          : null
-      );
 
-      const fullContent = downloadPath
-        ? `${displayContent}\nDOWNLOAD_PATH:${downloadPath}`
-        : displayContent;
-
-      setMessages(prev => [...prev, { role: 'assistant', content: fullContent }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: displayContent }]);
 
       // Apply CV update immediately — no confirmation needed
       if (data.cv_update) {
@@ -356,15 +334,6 @@ const AIAssistant: React.FC = () => {
   /* ================================================================ */
   return (
     <div className="flex h-[calc(100vh-56px)] bg-slate-950 overflow-hidden relative">
-      <input
-        type="file"
-        multiple
-        accept=".pdf"
-        className="hidden"
-        ref={fileInputRef}
-        onChange={handleFileUpload}
-      />
-
       {/* ═══════════════════════════════════════════════════════════ */}
       {/*  LEFT: Chat Panel                                          */}
       {/* ═══════════════════════════════════════════════════════════ */}
@@ -535,26 +504,6 @@ const AIAssistant: React.FC = () => {
                               ) : (
                                 <span className="font-medium">{msg.content.split('DOWNLOAD_PATH:')[0]}</span>
                               )}
-
-                              {/* Download button */}
-                              {msg.content.includes('DOWNLOAD_PATH:') && (
-                                <div className="mt-4 pt-4 border-t border-slate-700/50">
-                                  <button
-                                    onClick={() => {
-                                      if (!isAuthenticated) {
-                                        setShowAuthModal(true);
-                                        return;
-                                      }
-                                      const path = msg.content.split('DOWNLOAD_PATH:')[1].trim();
-                                      window.open(`${API_URL}${path}`, '_blank');
-                                    }}
-                                    className="flex items-center gap-2 px-4 py-2.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl hover:bg-emerald-500/20 transition-all text-[13px] font-bold w-full sm:w-fit"
-                                  >
-                                    <Download size={16} />
-                                    <span>Download File</span>
-                                  </button>
-                                </div>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -588,14 +537,6 @@ const AIAssistant: React.FC = () => {
         <div className="px-6 py-5 border-t border-slate-800 shrink-0 bg-slate-900/50">
           <div className="flex gap-3 items-end max-w-4xl mx-auto">
             <div className="relative flex-1 flex items-end bg-slate-800/80 border border-slate-700 focus-within:border-emerald-500/50 focus-within:ring-4 focus-within:ring-emerald-500/5 rounded-2xl p-2 transition-all group backdrop-blur-sm">
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-700/50 hover:text-emerald-400 transition-all shrink-0"
-                title="Attach PDF"
-              >
-                <Paperclip size={20} />
-              </button>
-
               <textarea
                 ref={textareaRef}
                 value={input}
