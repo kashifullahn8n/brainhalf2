@@ -1,5 +1,5 @@
 // Brain Half Extractor Page
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileUpload } from '../components/FileUpload';
 import { DataDisplay } from '../components/DataDisplay';
@@ -12,6 +12,16 @@ export const Extractor: React.FC = () => {
     const [data, setData] = useState<any[]>([]);
     const [isUploading, setIsUploading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
+    const resultsRef = useRef<HTMLDivElement>(null);
+
+    // Auto-scroll to results when data arrives
+    useEffect(() => {
+        if (data.length > 0 && !isUploading) {
+            setTimeout(() => {
+                resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    }, [data.length, isUploading]);
 
     const handleFilesSelected = async (files: File[], schema?: string, isMerge?: boolean, ocrEngine?: string) => {
         if (files.length === 0) return;
@@ -168,12 +178,12 @@ export const Extractor: React.FC = () => {
                     )}
                 </AnimatePresence>
 
-                {/* Results Section */}
                 {data.length > 0 && (
                     <motion.div
+                        ref={resultsRef}
                         initial={{ opacity: 0, y: 40 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mt-16"
+                        className="mt-16 scroll-mt-24"
                     >
                         <DataDisplay 
                             data={data} 

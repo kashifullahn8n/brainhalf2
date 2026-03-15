@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
-import { FileText, Download, Edit2, Send, Database, Table, Code, Trash2, ChevronRight, X, Settings2 } from 'lucide-react';
+import { FileText, Download, Edit2, Send, Database, Table, Code, Trash2, ChevronRight, X, Settings2, Copy, Check } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 
 interface ExtractedItem {
     filename: string;
@@ -21,6 +22,17 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
     const [editingId, setEditingId] = useState<number | null>(null);
     const [instructions, setInstructions] = useState("");
     const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+    const [activeTab, setActiveTab] = useState<'ai' | 'manual'>('ai');
+    const [manualEditData, setManualEditData] = useState<Record<string, any>>({});
+    const [copiedAll, setCopiedAll] = useState(false);
+    const [copiedId, setCopiedId] = useState<number | null>(null);
+
+    // Sync manual edit data when a new item is opened
+    React.useEffect(() => {
+        if (editingId !== null && data[editingId]) {
+            setManualEditData(data[editingId].fields || {});
+        }
+    }, [editingId, data]);
 
     const handleDownload = (item: ExtractedItem, format: 'json' | 'csv') => {
         const content = format === 'json'
@@ -43,6 +55,36 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
             setEditingId(null);
             setInstructions("");
         }
+    };
+
+    const handleManualSave = (index: number) => {
+        if (onRefine) {
+            // Re-using the refine callback but passing a specific command and the pre-modified data
+            // Since onRefine expects instructions, we can use a special keyword or just handle it directly
+            // For now, we simulate a direct update by calling onRefine with the modified JSON string
+            onRefine(data[index], index, `MANUAL_OVERRIDE:${JSON.stringify(manualEditData)}`);
+            setEditingId(null);
+        }
+    };
+
+    const handleManualChange = (key: string, value: string) => {
+        setManualEditData(prev => ({
+            ...prev,
+            [key]: value
+        }));
+    };
+
+    const handleCopyAll = () => {
+        const jsonString = JSON.stringify(data.map(d => d.fields), null, 2);
+        navigator.clipboard.writeText(jsonString);
+        setCopiedAll(true);
+        setTimeout(() => setCopiedAll(false), 2000);
+    };
+
+    const handleCopyItem = (item: ExtractedItem, index: number) => {
+        navigator.clipboard.writeText(JSON.stringify(item.fields, null, 2));
+        setCopiedId(index);
+        setTimeout(() => setCopiedId(null), 2000);
     };
 
     if (!data?.length) return null;
@@ -91,6 +133,14 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                     <div className="w-px h-8 bg-slate-200 mx-2 hidden md:block" />
 
                     <button
+                        onClick={handleCopyAll}
+                        className="flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-sm"
+                    >
+                        {copiedAll ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                        {copiedAll ? 'Copied!' : 'Copy JSON'}
+                    </button>
+
+                    <button
                         onClick={() => {
                             const headers = ['File Name', ...allKeys];
                             const csvContent = [
@@ -109,7 +159,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                             a.click();
                             document.body.removeChild(a);
                         }}
-                        className="flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-emerald-600 bg-white border border-slate-200 rounded-xl hover:bg-emerald-50 transition-all shadow-sm"
+                        className="flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-emerald-600 bg-white border border-emerald-200 rounded-xl hover:bg-emerald-50 transition-all shadow-sm"
                     >
                         <Download className="w-4 h-4" /> Export CSV
                     </button>
@@ -211,45 +261,94 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                                             initial={{ opacity: 0, height: 0 }}
                                                             animate={{ opacity: 1, height: 'auto' }}
                                                             exit={{ opacity: 0, height: 0 }}
-                                                            className="overflow-hidden bg-slate-50/50 border-y border-slate-100"
+                                                            className="overflow-hidden bg-slate-50 border-y border-slate-200/60 shadow-inner"
                                                         >
-                                                            <div className="p-10 flex flex-col lg:flex-row gap-10">
-                                                                <div className="flex-1 space-y-6">
-                                                                    <div className="flex items-center gap-3">
-                                                                        <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center border border-slate-200">
-                                                                            <Settings2 className="w-4 h-4 text-emerald-500" />
-                                                                        </div>
-                                                                        <h4 className="text-sm font-black text-slate-900 uppercase tracking-widest">
-                                                                            Refine Intelligent Extraction
-                                                                        </h4>
-                                                                    </div>
-                                                                    
-                                                                    <div className="relative group">
-                                                                        <textarea
-                                                                            value={instructions}
-                                                                            onChange={(e) => setInstructions(e.target.value)}
-                                                                            placeholder="Describe corrections, e.g. 'Format the phone number...'"
-                                                                            className="w-full h-32 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 text-slate-700 text-sm py-5 px-6 placeholder:text-slate-300 transition-all resize-none font-medium shadow-sm"
-                                                                            autoFocus
-                                                                        />
-                                                                        <div className="absolute top-4 right-4 text-slate-300 group-hover:text-emerald-500 transition-colors pointer-events-none">
-                                                                            <ChevronRight size={18} />
-                                                                        </div>
-                                                                    </div>
+                                                            {/* Tabs container - cleaner look */}
+                                                            <div className="flex border-b border-slate-200 px-10 pt-4 gap-6">
+                                                                <button
+                                                                    onClick={() => setActiveTab('ai')}
+                                                                    className={cn(
+                                                                        "pb-4 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all",
+                                                                        activeTab === 'ai' 
+                                                                            ? "border-emerald-500 text-emerald-600" 
+                                                                            : "border-transparent text-slate-400 hover:text-slate-600"
+                                                                    )}
+                                                                >
+                                                                    <span className="flex items-center gap-2"><Settings2 size={14} /> AI Constraints</span>
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => setActiveTab('manual')}
+                                                                    className={cn(
+                                                                        "pb-4 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all",
+                                                                        activeTab === 'manual' 
+                                                                            ? "border-emerald-500 text-emerald-600" 
+                                                                            : "border-transparent text-slate-400 hover:text-slate-600"
+                                                                    )}
+                                                                >
+                                                                    <span className="flex items-center gap-2"><Edit2 size={14} /> Manual Edit</span>
+                                                                </button>
+                                                            </div>
 
-                                                                    <div className="flex items-center justify-between gap-6">
-                                                                        <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wide max-w-sm">
-                                                                            Our LLM will re-analyze the source document using your specific constraints.
-                                                                        </p>
-                                                                        <button
-                                                                            onClick={() => submitRefine(item, index)}
-                                                                            disabled={!instructions.trim() || isRefining}
-                                                                            className="px-10 py-4 bg-emerald-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-emerald-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-lg flex items-center gap-3"
-                                                                        >
-                                                                            {isRefining ? 'Re-processing...' : 'Apply Correction'}
-                                                                            {!isRefining && <Send size={14} />}
-                                                                        </button>
-                                                                    </div>
+                                                            <div className="p-10 flex flex-col lg:flex-row gap-10">
+                                                                {/* Left Panel: The Edit Mode */}
+                                                                <div className="flex-1 space-y-6">
+                                                                    {activeTab === 'ai' ? (
+                                                                        <>
+                                                                            <h4 className="text-sm font-black text-slate-900 uppercase tracking-widest">
+                                                                                Instruct AI to Re-Extract
+                                                                            </h4>
+                                                                            <div className="relative group">
+                                                                                <textarea
+                                                                                    value={instructions}
+                                                                                    onChange={(e) => setInstructions(e.target.value)}
+                                                                                    placeholder="Describe corrections, e.g. 'Format the phone number...' or 'The total is actually $500'"
+                                                                                    className="w-full h-32 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 text-slate-700 text-sm py-5 px-6 placeholder:text-slate-300 transition-all resize-none shadow-sm"
+                                                                                    autoFocus
+                                                                                />
+                                                                            </div>
+
+                                                                            <div className="flex items-center justify-between gap-6">
+                                                                                <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wide max-w-sm">
+                                                                                    Our LLM will re-analyze the original document text using your specific constraints.
+                                                                                </p>
+                                                                                <button
+                                                                                    onClick={() => submitRefine(item, index)}
+                                                                                    disabled={!instructions.trim() || isRefining}
+                                                                                    className="px-10 py-4 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-md flex items-center gap-3"
+                                                                                >
+                                                                                    {isRefining ? 'Re-processing...' : 'Apply Correction'}
+                                                                                    {!isRefining && <Send size={14} />}
+                                                                                </button>
+                                                                            </div>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <h4 className="text-sm font-black text-slate-900 uppercase tracking-widest">
+                                                                                Manual Field Override
+                                                                            </h4>
+                                                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                                                                                {Object.entries(manualEditData).map(([key, value]) => (
+                                                                                    <div key={key} className="space-y-1">
+                                                                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">{key.replace(/_/g, ' ')}</label>
+                                                                                        <input
+                                                                                            type="text"
+                                                                                            value={String(value || '')}
+                                                                                            onChange={(e) => handleManualChange(key, e.target.value)}
+                                                                                            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono"
+                                                                                        />
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
+                                                                            <div className="flex justify-end pt-4 border-t border-slate-200">
+                                                                                <button
+                                                                                    onClick={() => handleManualSave(index)}
+                                                                                    className="px-8 py-3 bg-emerald-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-md flex items-center gap-2"
+                                                                                >
+                                                                                    Save Changes
+                                                                                </button>
+                                                                            </div>
+                                                                        </>
+                                                                    )}
                                                                 </div>
 
                                                                 <div className="lg:w-80 shrink-0 space-y-4">
@@ -287,27 +386,47 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                 <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 text-emerald-600 group-hover:scale-110 transition-transform">
                                     <FileText size={24} />
                                 </div>
-                                <div className="flex gap-2">
-                                    <button onClick={() => handleDownload(item, 'json')} className="p-2 text-slate-400 hover:text-emerald-600 transition-colors"><Download size={16} /></button>
-                                    <button onClick={() => setEditingId(index)} className="p-2 text-slate-400 hover:text-emerald-600 transition-colors"><Edit2 size={16} /></button>
-                                </div>
                             </div>
                             
                             <div className="flex-1">
-                                <h3 className="text-lg font-bold text-slate-900 truncate">{item.filename}</h3>
+                                <h3 className="text-lg font-bold text-slate-900 truncate" title={item.filename}>{item.filename}</h3>
                                 <p className="text-xs text-slate-400 mt-1 uppercase font-black tracking-widest">{item.summary || 'Document Analyzed'}</p>
                                 
-                                <div className="mt-6 space-y-3">
+                                <div className="mt-6 space-y-3 bg-slate-50/50 p-4 rounded-2xl border border-slate-100/50">
                                     {Object.entries(item.fields).slice(0, 5).map(([k, v]) => (
-                                        <div key={k} className="flex justify-between items-center gap-4 text-xs">
-                                            <span className="text-slate-400 font-bold uppercase tracking-tighter truncate max-w-[100px]">{k.replace(/_/g, ' ')}</span>
-                                            <span className="text-slate-600 font-mono truncate max-w-[150px]">{String(v)}</span>
+                                        <div key={k} className="flex justify-between items-start gap-4 text-xs">
+                                            <span className="text-slate-400 font-bold uppercase tracking-tighter max-w-[100px] shrink-0">{k.replace(/_/g, ' ')}</span>
+                                            <span className="text-slate-700 font-mono text-right truncate" title={String(v)}>{String(v)}</span>
                                         </div>
                                     ))}
                                     {Object.keys(item.fields).length > 5 && (
-                                        <p className="text-[10px] text-emerald-500 text-center pt-2 font-bold uppercase tracking-widest">+{Object.keys(item.fields).length - 5} more fields</p>
+                                        <p className="text-[10px] text-emerald-500 text-center pt-2 border-t border-slate-100 font-bold uppercase tracking-widest">+{Object.keys(item.fields).length - 5} more fields</p>
                                     )}
                                 </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <button 
+                                    onClick={() => handleCopyItem(item, index)} 
+                                    className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                                >
+                                    {copiedId === index ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                                    {copiedId === index ? 'Copied' : 'Copy Data'}
+                                </button>
+                                <button 
+                                    onClick={() => setEditingId(index)} 
+                                    className="p-2.5 rounded-xl border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 transition-all"
+                                    title="Edit & Refine"
+                                >
+                                    <Edit2 size={14} />
+                                </button>
+                                <button 
+                                    onClick={() => handleDownload(item, 'json')} 
+                                    className="p-2.5 rounded-xl border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 transition-all"
+                                    title="Download JSON"
+                                >
+                                    <Download size={14} />
+                                </button>
                             </div>
                         </motion.div>
                     ))}
