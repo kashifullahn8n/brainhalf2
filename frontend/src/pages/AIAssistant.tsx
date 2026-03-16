@@ -351,7 +351,9 @@ const AIAssistant: React.FC = () => {
               <HistoryIcon size={20} />
             </button>
             <div className="flex items-center justify-center">
-              <img src="/logo.png" alt="Brain Half AI" className="w-14 h-14 object-contain bg-white rounded-2xl p-1.5 shadow-md" />
+              <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5">
+                <Bot size={32} />
+              </div>
             </div>
             <div>
               <h1 className="font-bold text-white text-base tracking-tight">Brain Half</h1>

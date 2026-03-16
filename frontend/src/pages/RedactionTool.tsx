@@ -97,14 +97,20 @@ export const RedactionTool: React.FC = () => {
         formData.append('categories', activeCategories.join(','));
 
         try {
-            const response = await fetch(`${API_URL}/redact`, {
+            const response = await fetch(`${API_URL}/api/redact`, {
                 method: 'POST',
                 body: formData,
             });
 
+            const contentType = response.headers.get("content-type");
             if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.detail || 'Redaction failed');
+                if (contentType && contentType.includes("application/json")) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || 'Redaction failed');
+                } else {
+                    // This happens if Nginx returns an HTML error page (like 405 or 404)
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}. Please check Nginx configuration for POST /api/redact proxying.`);
+                }
             }
 
             const blob = await response.blob();
