@@ -5,7 +5,7 @@ from datetime import datetime
 from database import Base
 
 class User(Base):
-    __tablename__ = "KBIT_Users"
+    __tablename__ = "brainhalf_users"
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=False)
@@ -21,10 +21,10 @@ class User(Base):
 
 
 class CV(Base):
-    __tablename__ = "cvs"
+    __tablename__ = "brainhalf_cvs"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("KBIT_Users.id"))
+    user_id = Column(Integer, ForeignKey("brainhalf_users.id"))
     filename = Column(String, nullable=True)
     content = Column(Text, nullable=True)
     original_pdf_path = Column(String, nullable=True)
@@ -35,10 +35,10 @@ class CV(Base):
 
 
 class ChatThread(Base):
-    __tablename__ = "chat_threads"
+    __tablename__ = "brainhalf_chat_threads"
 
     id = Column(String, primary_key=True)
-    user_id = Column(Integer, ForeignKey("KBIT_Users.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), nullable=False)
     title = Column(String, default="New Chat")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -47,14 +47,14 @@ class ChatThread(Base):
 
 
 class ChatMessage(Base):
-    __tablename__ = "chat_messages"
+    __tablename__ = "brainhalf_chat_messages"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    thread_id = Column(String, ForeignKey("chat_threads.id"), nullable=False)
-    user_id = Column(Integer, ForeignKey("KBIT_Users.id"), nullable=False)
-    role = Column(String)  # 'user' or 'assistant'
+    thread_id = Column(String, ForeignKey("brainhalf_chat_threads.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), nullable=False)
+    role = Column(String)
     content = Column(Text)
-    cv_snapshot = Column(JSON, nullable=True) # Assuming cv structure JSON might be stored as an update payload
+    cv_snapshot = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     thread = relationship("ChatThread")

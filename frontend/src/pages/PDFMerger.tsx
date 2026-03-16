@@ -3,6 +3,8 @@ import { useDropzone } from 'react-dropzone';
 import { PDFDocument } from 'pdf-lib';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Upload, Trash2, ArrowUp, ArrowDown, Download, Loader2, Plus, AlertCircle } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+
 
 interface PDFFile {
   file: File;
@@ -63,12 +65,16 @@ const PDFMerger: React.FC = () => {
         copiedPages.forEach((page) => mergedPdf.addPage(page));
       }
 
+      const firstFileName = files[0].file.name.replace(/\.[^/.]+$/, "");
+      const outputFileName = `${firstFileName}_merged.pdf`;
+
       const mergedPdfBytes = await mergedPdf.save();
       const blob = new Blob([new Uint8Array(mergedPdfBytes)], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'merged_document.pdf';
+      link.download = outputFileName;
+
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -83,7 +89,13 @@ const PDFMerger: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100vh-64px)] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <Helmet>
+        <title>Merge PDF Online | AI-Powered PDF Tools - Brain Half</title>
+        <meta name="description" content="Merge multiple PDF files into one professional document instantly. Fast, secure, and browser-based merging for free with Brain Half." />
+        <meta name="keywords" content="merge PDF, combine PDF, online PDF merger, free PDF tools, join PDF files, Brain Half PDF" />
+      </Helmet>
       <div className="max-w-3xl mx-auto">
+
         <div className="text-center mb-10">
           <h1 className="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
             Merge PDF Files
@@ -99,13 +111,15 @@ const PDFMerger: React.FC = () => {
           className={`
             relative overflow-hidden p-10 border-2 border-dashed rounded-3xl transition-all cursor-pointer
             flex flex-col items-center justify-center gap-4
-            ${isDragActive ? 'border-blue-500 bg-blue-50/50 scale-[1.01]' : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/50'}
+            ${isDragActive ? 'border-emerald-500 bg-emerald-50/50 scale-[1.01]' : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/50'}
+
           `}
         >
           <input {...getInputProps()} />
-          <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center">
             <Upload size={32} />
           </div>
+
           <div className="text-center">
             <p className="text-lg font-bold text-slate-900">
               {isDragActive ? 'Drop files here' : 'Click or drag PDFs here'}
@@ -125,7 +139,8 @@ const PDFMerger: React.FC = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between group hover:border-blue-200 transition-colors"
+                className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between group hover:border-emerald-200 transition-colors"
+
                 style={{ zIndex: files.length - index }}
               >
                 <div className="flex items-center gap-4 min-w-0">
@@ -173,11 +188,12 @@ const PDFMerger: React.FC = () => {
             <div className="flex justify-center pt-6">
               <button
                 onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}
-                className="flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 bg-blue-50 px-6 py-3 rounded-full transition-colors"
+                className="flex items-center gap-2 text-sm font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-6 py-3 rounded-full transition-colors"
               >
                 <Plus size={18} />
                 Add more files
               </button>
+
             </div>
           )}
         </div>
@@ -198,7 +214,8 @@ const PDFMerger: React.FC = () => {
                 w-full py-5 rounded-3xl font-extrabold text-lg flex items-center justify-center gap-3 shadow-xl transition-all
                 ${isMerging || files.length < 2
                   ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                  : 'bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] shadow-slate-900/10'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] shadow-emerald-600/20'
+
                 }
               `}
             >
@@ -222,7 +239,8 @@ const PDFMerger: React.FC = () => {
 
         {/* Empty State Illustration or Background Glow */}
         <div className="fixed inset-0 pointer-events-none -z-10 flex items-center justify-center overflow-hidden opacity-30">
-          <div className="w-[500px] h-[500px] bg-blue-200/50 rounded-full blur-[120px]" />
+          <div className="w-[500px] h-[500px] bg-emerald-200/50 rounded-full blur-[120px]" />
+
           <div className="w-[400px] h-[400px] bg-purple-200/50 rounded-full blur-[100px] translate-x-32 -translate-y-20" />
         </div>
       </div>

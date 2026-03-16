@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Bot, Loader2, Mail, Lock, ArrowRight } from 'lucide-react';
+import { Bot, Loader2, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
+
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 
 export const Login: React.FC = () => {
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
+    const [showPassword, setShowPassword] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
+
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const { login } = useAuth();
     const navigate = useNavigate();
@@ -67,9 +70,10 @@ export const Login: React.FC = () => {
                         className="inline-flex items-center gap-3 mb-4 cursor-pointer"
                         onClick={() => navigate('/')}
                     >
-                        <div className="p-3 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-2xl shadow-xl shadow-emerald-500/20">
-                            <Bot className="w-7 h-7 text-white" />
+                        <div className="flex items-center justify-center p-1 bg-white rounded-2xl shadow-xl shadow-emerald-500/20 w-14 h-14">
+                            <img src="/logo.png" alt="Brain Half" className="w-12 h-12 object-contain" />
                         </div>
+
                         <span className="text-3xl font-extrabold text-white tracking-tighter uppercase">Brain Half</span>
                     </motion.div>
                     <h2 className="text-4xl font-bold tracking-tight text-white mb-2 leading-tight">Welcome Back</h2>
@@ -113,13 +117,21 @@ export const Login: React.FC = () => {
                             <div className="relative group">
                                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
                                 <input
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-12 pr-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
+                                    className="w-full pl-12 pr-12 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
                                     placeholder="••••••••"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-400 transition-colors"
+                                >
+                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+
                             </div>
                         </div>
 

@@ -4,8 +4,12 @@ import os
 import datetime
 import json
 import asyncio
+import logging
+
+logger = logging.getLogger(__name__)
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, Form, status, Depends, Request
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
@@ -58,6 +62,7 @@ app.add_middleware(
 from llm_factory import get_llm
 from agent import get_agent_response
 from ocr_service import get_available_engines, extract_text_from_pdf, extract_text_from_image
+from redactor_service import PDFRedactor
 
 llm = get_llm()
 
@@ -110,6 +115,7 @@ class UserResponse(BaseModel):
 
 class TextInput(BaseModel):
     text: str
+
 
 class ImproveRequest(BaseModel):
     text: str
@@ -283,7 +289,7 @@ async def upload_files(
 
 
 async def process_single_file(
-    file: UploadFile, schema: str = None, ocr_engine: str = "tesseract"
+    file: UploadFile, schema: Optional[str] = None, ocr_engine: str = "tesseract"
 ) -> dict:
     try:
         content = await file.read()
@@ -405,18 +411,7 @@ Structure:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# ---------------------------------------------------------------------------
-# /analyze  (sentiment)
-# ---------------------------------------------------------------------------
 
-@app.post("/analyze")
-async def analyze_sentiment(data: TextInput):
-    chain = ChatPromptTemplate.from_messages([
-        ("system", "You are a sentiment analysis assistant. Reply with only one word: Positive, Neutral, or Negative."),
-        ("human", "Text: {text}"),
-    ]) | llm
-    result = await chain.ainvoke({"text": data.text})
-    return {"sentiment": result.content.strip()}
 
 
 # ---------------------------------------------------------------------------
@@ -576,3 +571,63 @@ async def download_cv(
             "Access-Control-Expose-Headers": "Content-Disposition",
         }
     )
+
+# ---------------------------------------------------------------------------
+# /redact (Smart PII Redaction)
+# ---------------------------------------------------------------------------
+from starlette.background import BackgroundTasks
+
+@app.post("/redact")
+async def redact_pdf(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+    categories: str = Form("EMAIL,PHONE,SSN,CREDIT_CARD")
+):
+    """
+    Sanitize a PDF by permanently redacting PII and scrubbing metadata.
+    """
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported for redaction.")
+
+    # Unique temporary paths
+    timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+    temp_input = f"temp_in_{timestamp}.pdf"
+    temp_output = f"temp_out_{timestamp}.pdf"
+
+    async def cleanup_files():
+        await asyncio.sleep(60) # Wait for download to likely complete
+        for p in [temp_input, temp_output]:
+            if os.path.exists(p):
+                try:
+                    os.remove(p)
+                except:
+                    pass
+
+    try:
+        # Save uploaded file to temp path
+        content = await file.read()
+        with open(temp_input, "wb") as f:
+            f.write(content)
+
+        # Initialize and run redactor
+        category_list = [cat.strip() for cat in categories.split(",") if cat.strip()]
+        redactor = PDFRedactor(temp_input, temp_output)
+        redactor.redact(categories=category_list)
+
+        # Add background cleanup
+        background_tasks.add_task(cleanup_files)
+
+        # Return the redacted file
+        return FileResponse(
+            temp_output,
+            media_type="application/pdf",
+            filename=f"{file.filename.replace('.pdf', '')}_redacted.pdf",
+            headers={"Access-Control-Expose-Headers": "Content-Disposition"}
+        )
+
+    except Exception as e:
+        # Emergency cleanup on failure
+        if os.path.exists(temp_input): os.remove(temp_input)
+        if os.path.exists(temp_output): os.remove(temp_output)
+        logger.error(f"Redaction API Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))

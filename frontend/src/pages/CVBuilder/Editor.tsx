@@ -10,6 +10,8 @@ import CVPreview from '../../components/CVPreview';
 import { useAuth } from '../../context/AuthContext';
 import axios from 'axios';
 import { API_URL } from '../../config';
+import { AuthPromptModal } from '../../components/AuthPromptModal';
+
 
 export const CVEditor: React.FC = () => {
   const navigate = useNavigate();
@@ -67,7 +69,11 @@ export const CVEditor: React.FC = () => {
         previewFullscreen={isPreviewOpen}
         setPreviewFullscreen={setIsPreviewOpen}
       />
-
+      
+      <AuthPromptModal 
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+      />
     </div>
   );
 };

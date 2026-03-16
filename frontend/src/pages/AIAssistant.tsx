@@ -8,7 +8,9 @@ import {
   Plus, History as HistoryIcon, LogIn, Save,
   ZoomIn, ZoomOut, ChevronDown
 } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
+
 import remarkGfm from 'remark-gfm';
 import useCVStore, { CVStore } from '../store/useCVStore';
 import Templates from './CVBuilder/Templates';
@@ -18,6 +20,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { API_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import CVPreview from '../components/CVPreview';
+import { AuthPromptModal } from '../components/AuthPromptModal';
+
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -325,7 +329,13 @@ const AIAssistant: React.FC = () => {
   /*  RENDER                                                           */
   /* ================================================================ */
   return (
-    <div className="flex h-[calc(100vh-56px)] bg-slate-950 overflow-hidden relative">
+    <div className="flex h-[calc(100vh-56px)] bg-slate-950 overflow-hidden relative font-sans text-white">
+      <Helmet>
+        <title>Brain Half AI | Your Professional Career & Document Assistant</title>
+        <meta name="description" content="Meet your new AI career assistant. Brain Half AI helps you optimize your CV, answer professional queries, and automate document tasks in real-time." />
+        <meta name="keywords" content="AI assistant, career AI, CV optimizer, professional AI helper, Brain Half assistant" />
+      </Helmet>
+
       {/* ═══════════════════════════════════════════════════════════ */}
       {/*  LEFT: Chat Panel                                          */}
       {/* ═══════════════════════════════════════════════════════════ */}
@@ -591,59 +601,14 @@ const AIAssistant: React.FC = () => {
         setPreviewFullscreen={setPreviewFullscreen}
       />
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/*  AUTH MODAL: Sign In Required                               */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <AnimatePresence>
-        {showAuthModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowAuthModal(false)}
-              className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-sm bg-slate-900 border border-slate-800 rounded-[2rem] p-8 shadow-2xl text-center"
-            >
-              <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <LogIn className="w-8 h-8 text-emerald-400" />
-              </div>
-              <h3 className="text-2xl font-bold text-white mb-2">Sign In Required</h3>
-              <p className="text-slate-400 mb-8 font-medium">
-                Please sign in or create an account to save, export, or download your CV.
-              </p>
-              
-              <div className="space-y-3">
-                <button
-                  onClick={() => navigate('/login', { state: { from: location.pathname } })}
-                  className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98]"
-                >
-                  Sign In
-                </button>
-                <button
-                  onClick={() => navigate('/signup', { state: { from: location.pathname } })}
-                  className="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-2xl transition-all active:scale-[0.98]"
-                >
-                  Create Free Account
-                </button>
-                <button
-                  onClick={() => setShowAuthModal(false)}
-                  className="w-full py-3 text-slate-500 hover:text-slate-300 font-bold transition-all text-sm"
-                >
-                  Maybe Later
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Auth Modal Prompt */}
+      <AuthPromptModal 
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+      />
     </div>
   );
 };
+
 
 export default AIAssistant;

@@ -10,3 +10,5 @@ dist/
 coverage/
 build/
 *.log
+backend/.env
+.env

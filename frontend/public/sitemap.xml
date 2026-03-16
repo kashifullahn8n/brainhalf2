@@ -4,42 +4,58 @@
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   
-  <!-- Homepage - Document Extractor -->
+  <!-- Homepage -->
   <url>
-    <loc>https://brainhalf.app/</loc>
-    <lastmod>2026-02-04</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://brainhalf.com/</loc>
+    <lastmod>2026-03-16</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   
   <!-- CV Builder -->
   <url>
-    <loc>https://brainhalf.app/cv-builder</loc>
-    <lastmod>2026-02-04</lastmod>
+    <loc>https://brainhalf.com/cv-builder</loc>
+    <lastmod>2026-03-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   
-  <!-- Business Idea Validator -->
+  <!-- AI Document Extractor -->
   <url>
-    <loc>https://brainhalf.app/idea-validator</loc>
-    <lastmod>2026-02-04</lastmod>
+    <loc>https://brainhalf.com/extractor</loc>
+    <lastmod>2026-03-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+
+  <!-- PDF Merger -->
+  <url>
+    <loc>https://brainhalf.com/pdf-merger</loc>
+    <lastmod>2026-03-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- AI Assistant -->
+  <url>
+    <loc>https://brainhalf.com/ai-assistant</loc>
+    <lastmod>2026-03-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   
   <!-- Login -->
   <url>
-    <loc>https://brainhalf.app/login</loc>
-    <lastmod>2026-02-04</lastmod>
+    <loc>https://brainhalf.com/login</loc>
+    <lastmod>2026-03-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   
   <!-- Signup -->
   <url>
-    <loc>https://brainhalf.app/signup</loc>
-    <lastmod>2026-02-04</lastmod>
+    <loc>https://brainhalf.com/signup</loc>
+    <lastmod>2026-03-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

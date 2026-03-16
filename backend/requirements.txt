@@ -13,14 +13,12 @@ python-multipart
 pytesseract
 Pillow
 pypdf
-pandas
-openpyxl
 sqlalchemy
 psycopg2-binary
 passlib
 bcrypt==3.2.2
 python-jose[cryptography]
 httpx
-cloudinary
 python-json-logger
 slowapi
+pymupdf
