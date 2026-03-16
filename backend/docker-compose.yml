@@ -8,7 +8,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: kashif
-      POSTGRES_PASSWORD: 1234
+      POSTGRES_PASSWORD: StrongPass2026xYqz
       POSTGRES_DB: user_db
     ports:
       - "5432:5432"
@@ -25,7 +25,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DB_URL=postgresql://kashif:1234@db:5432/user_db
+      - DB_URL=postgresql://kashif:StrongPass2026xYqz@db:5432/user_db
       - GROQ_API_KEY=${GROQ_API_KEY}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
       - ACCESS_TOKEN_EXPIRE_MINUTES=30

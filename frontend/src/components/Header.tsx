@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Bot, LayoutTemplate, FileText, LogOut, Menu, X, Library } from 'lucide-react';
+import { LayoutTemplate, FileText, LogOut, Menu, X, Library } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const Header: React.FC = () => {
@@ -8,17 +8,15 @@ export const Header: React.FC = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-        `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-            isActive
-                ? 'text-emerald-400 bg-emerald-500/10'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+        `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
+            ? 'text-emerald-400 bg-emerald-500/10'
+            : 'text-slate-400 hover:text-white hover:bg-slate-800'
         }`;
 
     const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
-        `flex items-center gap-3 px-4 py-3 text-base font-medium transition-all ${
-            isActive
-                ? 'text-emerald-400 bg-emerald-500/10 border-l-4 border-emerald-400'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800 border-l-4 border-transparent'
+        `flex items-center gap-3 px-4 py-3 text-base font-medium transition-all ${isActive
+            ? 'text-emerald-400 bg-emerald-500/10 border-l-4 border-emerald-400'
+            : 'text-slate-300 hover:text-white hover:bg-slate-800 border-l-4 border-transparent'
         }`;
 
     return (
@@ -27,10 +25,10 @@ export const Header: React.FC = () => {
                 <div className="h-14 flex items-center justify-between">
                     {/* Logo */}
                     <NavLink to="/" className="flex items-center gap-2.5 group" onClick={() => setMobileMenuOpen(false)}>
-                        <div className="bg-emerald-500 p-1.5 rounded-lg shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all">
-                            <Bot className="w-4 h-4 text-white" strokeWidth={2.5} />
+                        <div className="flex items-center justify-center">
+                            <img src="/logo.png" alt="Brain Half Logo" className="w-9 h-9 object-contain bg-white rounded-xl p-1 shadow-sm" />
                         </div>
-                        <span className="text-base font-bold tracking-tight text-white">
+                        <span className="text-lg font-bold tracking-tight text-white">
                             Brain Half
                         </span>
                     </NavLink>
@@ -38,7 +36,7 @@ export const Header: React.FC = () => {
                     {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center gap-1">
                         <NavLink to="/" end className={navLinkClass}>
-                            <Bot className="w-4 h-4" />
+                            <img src="/logo.png" alt="AI Icon" className="w-6 h-6 object-contain bg-white rounded-lg p-1 shadow-sm opacity-90 group-hover:opacity-100" />
                             AI Assistant
                         </NavLink>
                         <NavLink to="/cv-builder" className={navLinkClass}>
@@ -103,7 +101,7 @@ export const Header: React.FC = () => {
                 <div className="md:hidden bg-slate-900 border-t border-slate-800">
                     <nav className="py-2">
                         <NavLink to="/" end className={mobileNavLinkClass} onClick={() => setMobileMenuOpen(false)}>
-                            <Bot className="w-5 h-5" />
+                            <img src="/logo.png" alt="AI Icon" className="w-7 h-7 object-contain bg-white rounded-lg p-1 shadow-sm opacity-90 group-hover:opacity-100" />
                             AI Assistant
                         </NavLink>
                         <NavLink to="/cv-builder" className={mobileNavLinkClass} onClick={() => setMobileMenuOpen(false)}>

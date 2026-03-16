@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime
+from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from datetime import datetime
 from database import Base
 
 class User(Base):
@@ -32,3 +33,29 @@ class CV(Base):
 
     owner = relationship("User", back_populates="cvs")
 
+
+class ChatThread(Base):
+    __tablename__ = "chat_threads"
+
+    id = Column(String, primary_key=True)
+    user_id = Column(Integer, ForeignKey("KBIT_Users.id"), nullable=False)
+    title = Column(String, default="New Chat")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = relationship("User")
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    thread_id = Column(String, ForeignKey("chat_threads.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("KBIT_Users.id"), nullable=False)
+    role = Column(String)  # 'user' or 'assistant'
+    content = Column(Text)
+    cv_snapshot = Column(JSON, nullable=True) # Assuming cv structure JSON might be stored as an update payload
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    thread = relationship("ChatThread")
+    user = relationship("User")

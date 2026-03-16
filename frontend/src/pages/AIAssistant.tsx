@@ -17,6 +17,7 @@ import { useReactToPrint } from 'react-to-print';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { API_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
+import CVPreview from '../components/CVPreview';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -44,24 +45,21 @@ const AIAssistant: React.FC = () => {
   // ── State ──
   const [showPreview, setShowPreview] = useState(true);
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>(() => {
-    const saved = localStorage.getItem('chat_history');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [threadId, setThreadId] = useState(() => {
-    const saved = localStorage.getItem('chat_thread_id');
-    if (saved) return saved;
-    const newId = Math.random().toString(36).substr(2, 9);
-    localStorage.setItem('chat_thread_id', newId);
-    return newId;
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [activeThreadId, setActiveThreadId] = useState<string>(() => {
+    return localStorage.getItem('chat_thread_id') || Math.random().toString(36).substr(2, 9);
   });
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [cvScale, setCvScale] = useState(0.6);
   const [showAuthModal, setShowAuthModal] = useState(false);
 
+  // ── History State ──
+  const [history, setHistory] = useState<Array<{ id: string, title: string }>>([]);
+  const [showHistory, setShowHistory] = useState(true);
+  const [isLoadingThread, setIsLoadingThread] = useState(false);
+
   // ── Refs ──
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const componentRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -73,60 +71,62 @@ const AIAssistant: React.FC = () => {
   const selectedTemplate = useCVStore((s) => s.selectedTemplate);
   const setTemplate = useCVStore((s) => s.setTemplate);
 
-  // ── History State ──
-  const [history, setHistory] = useState<Array<{ id: string, title: string }>>(() => {
-    const saved = localStorage.getItem('chat_history_list');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [activeThreadId, setActiveThreadId] = useState(() => {
-    return localStorage.getItem('chat_thread_id') || Math.random().toString(36).substr(2, 9);
-  });
-  const [showHistory, setShowHistory] = useState(true);
-
-  // ── Sync Active Thread ──
-  useEffect(() => {
-    localStorage.setItem('chat_thread_id', activeThreadId);
-    if (!history.find(h => h.id === activeThreadId) && messages.length > 0) {
-      const newHistory = [{
-        id: activeThreadId,
-        title: messages[0].content.substring(0, 30) + '...'
-      }, ...history];
-      setHistory(newHistory);
-      localStorage.setItem('chat_history_list', JSON.stringify(newHistory));
+  // ── Load thread list from backend ──
+  const loadThreads = useCallback(async () => {
+    if (!isAuthenticated) {
+      setHistory([]);
+      return;
     }
-    // Update existing thread title if it's the first message
-    if (messages.length > 0 && history.find(h => h.id === activeThreadId && h.title === 'New Chat...')) {
-      const newHistory = history.map(h =>
-        h.id === activeThreadId
-          ? { ...h, title: messages[0].content.substring(0, 30) + '...' }
-          : h
-      );
-      setHistory(newHistory);
-      localStorage.setItem('chat_history_list', JSON.stringify(newHistory));
-    }
-  }, [messages, activeThreadId, history]);
-
-  // ── Sync with Auth State ──
-  useEffect(() => {
-    // When authentication state changes (login/logout), re-sync local state.
-    // This is critical for privacy on shared devices.
-    const savedMessages = localStorage.getItem('chat_history');
-    setMessages(savedMessages ? JSON.parse(savedMessages) : []);
-
-    const savedHistory = localStorage.getItem('chat_history_list');
-    setHistory(savedHistory ? JSON.parse(savedHistory) : []);
-
-    const savedThread = localStorage.getItem('chat_thread_id');
-    if (!savedThread) {
-      const newId = Math.random().toString(36).substr(2, 9);
-      localStorage.setItem('chat_thread_id', newId);
-      setThreadId(newId);
-      setActiveThreadId(newId);
-    } else {
-      setThreadId(savedThread);
-      setActiveThreadId(savedThread);
+    try {
+      const response = await axios.get(`${API_URL}/chat/threads`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
+      setHistory(response.data.threads.map((t: any) => ({
+        id: t.id,
+        title: t.title
+      })));
+    } catch (error) {
+      console.error('Failed to load threads:', error);
     }
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    loadThreads();
+  }, [loadThreads]);
+
+  // ── Load message history for active thread ──
+  useEffect(() => {
+    const loadMessages = async () => {
+      if (!isAuthenticated || !activeThreadId) {
+        setMessages([]);
+        return;
+      }
+      setIsLoadingThread(true);
+      try {
+        const response = await axios.get(`${API_URL}/chat/threads/${activeThreadId}/messages`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        });
+        const threadMessages = response.data.messages || [];
+        setMessages(threadMessages.map((m: any) => ({
+          role: m.role as 'user' | 'assistant',
+          content: m.content || ''
+        })));
+
+        // Load CV snapshot from last assistant message if available
+        const lastAssistantMsg = [...threadMessages].reverse().find((m: any) => m.role === 'assistant');
+        if (lastAssistantMsg?.cv_snapshot) {
+          setCVData(lastAssistantMsg.cv_snapshot);
+        }
+      } catch (error) {
+        console.error('Failed to load messages:', error);
+        setMessages([]);
+      } finally {
+        setIsLoadingThread(false);
+      }
+    };
+
+    loadMessages();
+  }, [activeThreadId, isAuthenticated, setCVData]);
 
   // ── Database Sync ──
   const saveCVToDB = useCallback(async () => {
@@ -135,6 +135,8 @@ const AIAssistant: React.FC = () => {
       await axios.post(`${API_URL}/cv/save`, {
         content: cvData,
         filename: `${cvData.personalInfo.firstName || 'My'} CV`
+      }, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });
     } catch (e) {
       console.error("Auto-save failed", e);
@@ -163,11 +165,6 @@ const AIAssistant: React.FC = () => {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [messages, hasCVContent]);
-
-  // ── Persist chat ──
-  useEffect(() => {
-    localStorage.setItem('chat_history', JSON.stringify(messages));
-  }, [messages]);
 
   // ── Print ──
   const handlePrint = useReactToPrint({
@@ -215,83 +212,90 @@ const AIAssistant: React.FC = () => {
     try {
       const response = await axios.post<ChatResponse>(`${API_URL}/chat`, {
         messages: [{ role: 'user', content: trimmed }],
-        thread_id: threadId,
+        thread_id: activeThreadId,
+      }, {
+        headers: isAuthenticated ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {}
       });
 
       const data = response.data;
-
-      // Build display content — strip DOWNLOAD_PATH suffix if present
       const displayContent = data.content?.split('DOWNLOAD_PATH:')[0]?.trim() ?? '';
-
+      
       setMessages(prev => [...prev, { role: 'assistant', content: displayContent }]);
 
-      // Apply CV update immediately — no confirmation needed
       if (data.cv_update) {
         applyCVUpdate(data.cv_update);
       }
-    } catch (error) {
-      setMessages(prev => [
-        ...prev,
-        { role: 'assistant', content: "⚠️ Something went wrong. Please try again." },
-      ]);
+      
+      // If this was the first message in a new thread, refresh history
+      if (messages.length === 0) {
+        loadThreads();
+      }
+    } catch (error: any) {
+      console.error("Chat Error:", error);
+      let errorMessage = "⚠️ Something went wrong. Please try again.";
+      if (error.response?.status === 401) errorMessage = "⚠️ Session expired. Please log in again.";
+      else if (error.response?.status === 429) errorMessage = "⏳ Too many requests. Please wait a moment.";
+      
+      setMessages(prev => [...prev, { role: 'assistant', content: errorMessage }]);
     } finally {
       setIsLoading(false);
     }
   };
 
   // ── Reset chat / New Chat ──
-  const startNewChat = () => {
-    const newId = Math.random().toString(36).substr(2, 9);
-    setActiveThreadId(newId);
-    setMessages([]);
-    localStorage.setItem(`chat_history_${newId}`, JSON.stringify([]));
-    const newHistory = [{ id: newId, title: 'New Chat...' }, ...history];
-    setHistory(newHistory);
-    localStorage.setItem('chat_history_list', JSON.stringify(newHistory));
+  const startNewChat = async () => {
+    if (!isAuthenticated) {
+      const newId = Math.random().toString(36).substr(2, 9);
+      setActiveThreadId(newId);
+      setMessages([]);
+      clearData();
+      return;
+    }
+
+    try {
+      const response = await axios.post(`${API_URL}/chat/threads`, { title: 'New Chat' }, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
+      setActiveThreadId(response.data.thread_id);
+      setMessages([]);
+      clearData();
+      loadThreads();
+    } catch (error) {
+      console.error('Failed to create new thread:', error);
+    }
   };
 
   const loadHistoryChat = (id: string) => {
     setActiveThreadId(id);
-    const saved = localStorage.getItem(`chat_history_${id}`);
-    setMessages(saved ? JSON.parse(saved) : []);
   };
 
-  const deleteHistoryChat = (id: string) => {
-    const newHistory = history.filter(h => h.id !== id);
-    setHistory(newHistory);
-    localStorage.setItem('chat_history_list', JSON.stringify(newHistory));
-    localStorage.removeItem(`chat_history_${id}`);
-    if (activeThreadId === id) {
-      startNewChat();
+  const deleteHistoryChat = async (id: string) => {
+    if (!isAuthenticated) {
+      setHistory(prev => prev.filter(h => h.id !== id));
+      return;
+    }
+
+    try {
+      await axios.delete(`${API_URL}/chat/threads/${id}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
+      loadThreads();
+      if (activeThreadId === id) {
+        startNewChat();
+      }
+    } catch (error) {
+      console.error('Failed to delete thread:', error);
     }
   };
 
-  const resetChat = () => {
-    setMessages([]);
-    localStorage.setItem(`chat_history_${activeThreadId}`, JSON.stringify([]));
-  };
-
-  // ── Clear CV data ──
   const handleClearCV = () => {
     clearData();
   };
 
-  // ── Update CV via chatbot ──
   const handleUpdateCVContent = () => {
-    const msg = 'Please update my CV with professional content based on our conversation so far. Fill in all sections.';
-    setMessages(prev => [...prev, { role: 'user', content: msg }]);
-    setIsLoading(true);
-    setShowPreview(true);
-    axios.post<ChatResponse>(`${API_URL}/chat`, {
-      messages: [{ role: 'user', content: msg }],
-      thread_id: threadId,
-    }).then(res => {
-      const content = res.data.content?.split('DOWNLOAD_PATH:')[0]?.trim() ?? '';
-      setMessages(prev => [...prev, { role: 'assistant', content }]);
-      if (res.data.cv_update) applyCVUpdate(res.data.cv_update);
-    }).catch(() => {
-      setMessages(prev => [...prev, { role: 'assistant', content: '⚠️ Connection error. Please try again.' }]);
-    }).finally(() => setIsLoading(false));
+    const msg = 'Please update my CV with professional content based on our conversation so far.';
+    setInput(msg);
+    handleSend();
   };
 
   // ── Template options ──
@@ -311,20 +315,8 @@ const AIAssistant: React.FC = () => {
       icon: <FilePlus size={24} />,
       gradient: 'from-emerald-500 to-teal-600',
       action: () => {
-        setShowPreview(true);
-        const msg = 'I want to create a professional CV';
-        setMessages(prev => [...prev, { role: 'user', content: msg }]);
-        setIsLoading(true);
-        axios.post<ChatResponse>(`${API_URL}/chat`, {
-          messages: [{ role: 'user', content: msg }],
-          thread_id: threadId,
-        }).then(res => {
-          const content = res.data.content?.split('DOWNLOAD_PATH:')[0]?.trim() ?? '';
-          setMessages(prev => [...prev, { role: 'assistant', content }]);
-          if (res.data.cv_update) applyCVUpdate(res.data.cv_update);
-        }).catch(() => {
-          setMessages(prev => [...prev, { role: 'assistant', content: '⚠️ Connection error. Please try again.' }]);
-        }).finally(() => setIsLoading(false));
+        setInput('I want to create a professional CV');
+        handleSend();
       }
     }
   ];
@@ -348,8 +340,8 @@ const AIAssistant: React.FC = () => {
             >
               <HistoryIcon size={20} />
             </button>
-            <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
-              <Bot size={22} />
+            <div className="flex items-center justify-center">
+              <img src="/logo.png" alt="Brain Half AI" className="w-14 h-14 object-contain bg-white rounded-2xl p-1.5 shadow-md" />
             </div>
             <div>
               <h1 className="font-bold text-white text-base tracking-tight">Brain Half</h1>
@@ -422,7 +414,7 @@ const AIAssistant: React.FC = () => {
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto px-6 py-8 space-y-6 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-              {messages.length === 0 ? (
+              {(messages.length === 0 && !isLoadingThread) ? (
                 /* ── Empty State ── */
                 <div className="flex flex-col items-center justify-center h-full px-4">
                   <motion.div
@@ -449,7 +441,7 @@ const AIAssistant: React.FC = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.1 }}
                         onClick={card.action}
-                        className="group w-full flex items-center gap-5 p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 hover:border-emerald-500/40 hover:bg-slate-800 hover:shadow-2xl hover:shadow-emerald-500/5 transition-all text-left mb-4"
+                        className="group w-full flex items-center gap-5 p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 hover:border-emerald-500/40 hover:bg-slate-800 transition-all text-left mb-4"
                       >
                         <div className={`w-14 h-14 bg-gradient-to-br ${card.gradient} rounded-2xl flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform shadow-lg`}>
                           {card.icon}
@@ -465,6 +457,11 @@ const AIAssistant: React.FC = () => {
               ) : (
                 /* ── Message List ── */
                 <>
+                  {isLoadingThread && (
+                      <div className="flex justify-center py-4">
+                          <Loader2 className="w-6 h-6 text-emerald-500 animate-spin" />
+                      </div>
+                  )}
                   {messages.map((msg, idx) => (
                     <motion.div
                       key={idx}
@@ -479,11 +476,11 @@ const AIAssistant: React.FC = () => {
                         </div>
                       ) : (
                         <div className={`flex items-start gap-4 max-w-[92%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md ${msg.role === 'user'
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-slate-800 border border-slate-700 text-emerald-400'
-                            }`}>
-                            {msg.role === 'user' ? <User size={20} /> : <Bot size={20} />}
+                          <div className="flex items-center justify-center shrink-0">
+                            {msg.role === 'user' 
+                              ? <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md"><User size={24} /></div> 
+                              : <img src="/logo.png" alt="AI" className="w-12 h-12 object-contain bg-white rounded-2xl p-1.5 shadow-md" />
+                            }
                           </div>
 
                           <div className={`flex flex-col min-w-0 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
@@ -511,20 +508,22 @@ const AIAssistant: React.FC = () => {
                     </motion.div>
                   ))}
                   {isLoading && (
-                    <div className="flex justify-start">
-                      <div className="flex gap-4">
-                        <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 flex items-center justify-center shadow-md">
-                          <Bot size={18} />
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex justify-start w-full max-w-[92%]"
+                    >
+                      <div className="flex items-start gap-4 w-full">
+                        <div className="flex items-center justify-center shrink-0">
+                          <img src="/logo.png" alt="AI Icon" className="w-12 h-12 object-contain bg-white rounded-2xl p-1.5 shadow-md" />
                         </div>
-                        <div className="px-5 py-4 bg-slate-800 border border-slate-700/50 rounded-2xl rounded-tl-sm flex items-center gap-2">
-                          <div className="flex gap-1.5">
-                            <span className="w-2 h-2 bg-emerald-400/60 rounded-full animate-bounce" />
-                            <span className="w-2 h-2 bg-emerald-400/80 rounded-full animate-bounce [animation-delay:0.15s]" />
-                            <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce [animation-delay:0.3s]" />
-                          </div>
+                        <div className="flex flex-col gap-2 w-full bg-slate-800/50 p-4 rounded-2xl rounded-tl-sm border border-slate-700/50">
+                          <div className="h-3 bg-slate-700/50 rounded-full w-[40%] animate-pulse" />
+                          <div className="h-3 bg-slate-700/50 rounded-full w-[85%] animate-pulse" style={{ animationDelay: '150ms' }} />
+                          <div className="h-3 bg-slate-700/50 rounded-full w-[70%] animate-pulse" style={{ animationDelay: '300ms' }} />
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   )}
                   <div ref={messagesEndRef} />
                 </>
@@ -574,263 +573,24 @@ const AIAssistant: React.FC = () => {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════ */}
-      {/*  RIGHT: CV Preview Panel                                    */}
+      {/*  RIGHT: CV Preview Panel (Shared Component)                 */}
       {/* ═══════════════════════════════════════════════════════════ */}
-      <AnimatePresence>
-        {showPreview && (
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 40 }}
-            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-            className={`hidden lg:flex flex-col bg-slate-50 flex-1 overflow-hidden ${previewFullscreen ? 'fixed inset-0 z-50' : ''
-              }`}
-          >
-            {/* Preview Toolbar */}
-            <div className="px-5 py-3 border-b border-slate-200 bg-white flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
-                {templateOptions.map(opt => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setTemplate(opt.value)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${selectedTemplate === opt.value
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
-                      }`}
-                  >
-                    {opt.name}
-                  </button>
-                ))}
-              </div>
+      <CVPreview
+        isAuthenticated={isAuthenticated}
+        isLoading={isLoading}
+        selectedTemplate={selectedTemplate}
+        setTemplate={setTemplate}
+        handleClearCV={handleClearCV}
+        handleUpdateCVContent={handleUpdateCVContent}
+        saveCVToDB={saveCVToDB}
+        setShowAuthModal={setShowAuthModal}
+        navigate={navigate}
+        cvScale={cvScale}
+        setCvScale={setCvScale}
+        previewFullscreen={previewFullscreen}
+        setPreviewFullscreen={setPreviewFullscreen}
+      />
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleClearCV}
-                  className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
-                  title="Clear CV Content"
-                >
-                  <Trash2 size={16} />
-                </button>
-                <button
-                  onClick={handleUpdateCVContent}
-                  disabled={isLoading}
-                  className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all"
-                  title="Update CV Content via AI"
-                >
-                  <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
-                </button>
-                <button
-                  onClick={async () => {
-                    if (!isAuthenticated) {
-                      setShowAuthModal(true);
-                      return;
-                    }
-                    await saveCVToDB();
-                  }}
-                  className="p-2 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
-                  title="Save to Profile"
-                >
-                  <Save size={16} />
-                </button>
-                <button
-                  onClick={() => navigate('/cv-builder/edit')}
-                  className="flex items-center gap-1.5 px-3 py-2 text-emerald-600 bg-emerald-50 rounded-lg text-xs font-semibold hover:bg-emerald-100 transition-all border border-emerald-200"
-                  title="Edit CV Manually"
-                >
-                  <Pencil size={14} /> Edit CV
-                </button>
-                <button
-                  onClick={() => setPreviewFullscreen(!previewFullscreen)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all"
-                  title={previewFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-                >
-                  {previewFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                </button>
-
-                {/* Desktop Zoom Controls */}
-                <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 ml-1">
-                  <button
-                    onClick={() => setCvScale(prev => Math.max(0.3, prev - 0.1))}
-                    className="p-1.5 rounded-md hover:bg-white hover:text-slate-900 transition-all text-slate-500"
-                    title="Zoom Out"
-                  >
-                    <ZoomOut size={14} />
-                  </button>
-                  <button
-                    onClick={() => setCvScale(0.6)}
-                    className="text-[10px] font-bold text-slate-600 px-1 hover:text-slate-900"
-                    title="Reset Zoom"
-                  >
-                    {Math.round(cvScale * 100)}%
-                  </button>
-                  <button
-                    onClick={() => setCvScale(prev => Math.min(1.5, prev + 0.1))}
-                    className="p-1.5 rounded-md hover:bg-white hover:text-slate-900 transition-all text-slate-500"
-                    title="Zoom In"
-                  >
-                    <ZoomIn size={14} />
-                  </button>
-                </div>
-                <button
-                  onClick={() => {
-                    if (!isAuthenticated) {
-                      setShowAuthModal(true);
-                      return;
-                    }
-                    handlePrint();
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-800 transition-all shadow-sm"
-                >
-                  <Download size={14} /> Export PDF
-                </button>
-              </div>
-            </div>
-
-            {/* Preview Canvas */}
-            <div className="flex-1 overflow-auto p-6 flex justify-center items-start bg-[repeating-conic-gradient(#f1f5f9_0%_25%,transparent_0%_50%)] bg-[length:20px_20px]">
-              <div
-                className="bg-white shadow-2xl shadow-slate-900/10 origin-top transition-transform duration-500 rounded border border-slate-200"
-                style={{
-                  width: '210mm',
-                  height: '297mm',
-                  transform: `scale(${cvScale})`,
-                }}
-              >
-                <Templates ref={componentRef} />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/*  MOBILE: Preview Toggle FAB                                 */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <motion.button
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.3, type: 'spring', stiffness: 260, damping: 20 }}
-        onClick={() => setPreviewFullscreen(!previewFullscreen)}
-        className="lg:hidden fixed bottom-6 right-6 z-40 w-14 h-14 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-emerald-500/30 transition-all"
-        title={previewFullscreen ? 'Hide CV Preview' : 'Show CV Preview'}
-      >
-        {previewFullscreen ? <EyeOff size={22} /> : <Eye size={22} />}
-      </motion.button>
-
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/*  MOBILE: Fullscreen Preview Modal                           */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <AnimatePresence>
-        {previewFullscreen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="lg:hidden fixed inset-0 z-50 bg-slate-50 flex flex-col"
-          >
-            {/* Mobile Preview Toolbar */}
-            <div className="border-b border-slate-200 bg-white shrink-0">
-              {/* Row 1: Close + Title + Export */}
-              <div className="px-3 py-2.5 flex items-center justify-between">
-                <button
-                  onClick={() => setPreviewFullscreen(false)}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-all"
-                >
-                  <X size={20} />
-                </button>
-                <h3 className="text-sm font-bold text-slate-800 tracking-tight">CV Preview</h3>
-                <button
-                  onClick={() => {
-                    if (!isAuthenticated) {
-                      setShowAuthModal(true);
-                      return;
-                    }
-                    handlePrint();
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500 text-white rounded-xl text-xs font-bold hover:bg-emerald-600 transition-all shadow-sm"
-                >
-                  <Download size={14} /> Export
-                </button>
-              </div>
-
-              {/* Row 2: Templates + Actions */}
-              <div className="px-3 pb-2.5 flex items-center gap-2">
-                {/* Template Dropdown */}
-                <div className="relative flex-1">
-                  <select
-                    value={selectedTemplate}
-                    onChange={(e) => setTemplate(e.target.value)}
-                    className="w-full appearance-none bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 pr-8 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 transition-all cursor-pointer"
-                  >
-                    {templateOptions.map(opt => (
-                      <option key={opt.value} value={opt.value}>{opt.name}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                </div>
-
-                {/* Action Icons */}
-                <div className="flex items-center gap-0.5 shrink-0">
-                  <button
-                    onClick={handleClearCV}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
-                    title="Clear CV"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                  <button
-                    onClick={handleUpdateCVContent}
-                    disabled={isLoading}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all"
-                    title="Update CV"
-                  >
-                    <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
-                  </button>
-                  <button
-                    onClick={() => navigate('/cv-builder/edit')}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-all"
-                    title="Edit CV"
-                  >
-                    <Pencil size={15} />
-                  </button>
-
-                  {/* Zoom Controls */}
-                  <div className="flex items-center bg-slate-100 rounded-lg p-0.5 ml-0.5">
-                    <button
-                      onClick={() => setCvScale(prev => Math.max(0.2, prev - 0.1))}
-                      className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-white text-slate-500 transition-all"
-                    >
-                      <ZoomOut size={13} />
-                    </button>
-                    <button
-                      onClick={() => setCvScale(prev => Math.min(1.0, prev + 0.1))}
-                      className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-white text-slate-500 transition-all"
-                    >
-                      <ZoomIn size={13} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile Preview Canvas */}
-            <div className="flex-1 overflow-auto p-4 flex justify-center items-start">
-              <div
-                className="bg-white shadow-xl origin-top border border-slate-200 rounded"
-                style={{
-                  width: '210mm',
-                  height: '297mm',
-                  transform: `scale(${cvScale * 0.75})`,
-                  transformOrigin: 'top center',
-                }}
-              >
-                <Templates ref={componentRef} />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
       {/* ═══════════════════════════════════════════════════════════ */}
       {/*  AUTH MODAL: Sign In Required                               */}
       {/* ═══════════════════════════════════════════════════════════ */}

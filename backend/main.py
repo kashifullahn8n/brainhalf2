@@ -5,15 +5,19 @@ import datetime
 import json
 import asyncio
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, Form, status, Depends
+from fastapi import FastAPI, UploadFile, File, HTTPException, Form, status, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
-
 load_dotenv()
+
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
 
 # ---------------------------------------------------------------------------
 # Lifespan — opens / closes the SQLite checkpointer cleanly
@@ -29,12 +33,20 @@ async def lifespan(app: FastAPI):
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
+limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(lifespan=lifespan)  # 🔑 must pass lifespan here
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "*")
+if FRONTEND_URL == "*":
+    allow_origins = ["*"]
+else:
+    allow_origins = [url.strip() for url in FRONTEND_URL.split(",") if url.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_URL] if FRONTEND_URL != "*" else ["*"],
+    allow_origins=allow_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -114,21 +126,20 @@ class ExtractedData(BaseModel):
 # ---------------------------------------------------------------------------
 
 @app.post("/chat")
+@limiter.limit("20/minute")
 async def chat_with_agent(
-    request: ChatRequest,
+    request: Request,
+    chat_request: ChatRequest,
+    db: Session = Depends(database.get_db),
     current_user: Optional[models.User] = Depends(auth.get_current_user_optional)
 ):
     try:
-        # 1) Use user ID to isolate history if they are logged in.
-        # This ensures that even if two users have the same local thread_id,
-        # their data is perfectly separated on the server.
         user_prefix = f"user_{current_user.id}_" if current_user else "guest_"
-        internal_thread_id = f"{user_prefix}{request.thread_id or 'default'}"
+        thread_id = chat_request.thread_id or "default"
+        internal_thread_id = f"{user_prefix}{thread_id}"
 
-        # Find the last user message — only this gets sent to the agent.
-        # The checkpointer already holds prior history; re-sending it would duplicate it.
         last_user_msg = next(
-            (msg for msg in reversed(request.messages) if msg.role == "user"),
+            (msg for msg in reversed(chat_request.messages) if msg.role == "user"),
             None,
         )
 
@@ -140,22 +151,115 @@ async def chat_with_agent(
                 "download": None,
             }
 
-        # ✅ Correct signature: just a string + thread_id
+        # If logged in, ensure thread exists and log user message
+        if current_user:
+            thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
+            if not thread:
+                # Create default thread name from first message
+                title = last_user_msg.content[:40] + ("..." if len(last_user_msg.content) > 40 else "")
+                thread = models.ChatThread(id=thread_id, user_id=current_user.id, title=title)
+                db.add(thread)
+                db.commit()
+
+            # Verify ownership
+            if thread.user_id != current_user.id:
+                raise HTTPException(status_code=403, detail="Access denied")
+
+            user_msg_record = models.ChatMessage(
+                thread_id=thread.id,
+                user_id=current_user.id,
+                role="user",
+                content=last_user_msg.content,
+            )
+            db.add(user_msg_record)
+            db.commit()
+
+        # Get AI response
         result = await get_agent_response(
             user_message=last_user_msg.content,
             thread_id=internal_thread_id,
         )
 
+        # If logged in, log assistant message
+        if current_user:
+            assistant_msg_record = models.ChatMessage(
+                thread_id=thread_id,
+                user_id=current_user.id,
+                role="assistant",
+                content=result["reply"],
+                cv_snapshot=result.get("cv_update")
+            )
+            db.add(assistant_msg_record)
+            db.commit()
+
         return {
             "role": "assistant",
             "content": result["reply"],
-            "cv_update": result["cv_update"],   # dict or None
-            "download": result["download"],      # path string or None
+            "cv_update": result.get("cv_update"),   # dict or None
+            "download": result.get("download"),      # path string or None
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"CHAT ERROR: {e}")
         raise HTTPException(status_code=500, detail=f"AI Agent Error: {str(e)}")
+
+@app.get("/chat/threads")
+async def get_threads(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    threads = db.query(models.ChatThread).filter(models.ChatThread.user_id == current_user.id).order_by(models.ChatThread.updated_at.desc()).all()
+    return {"threads": threads}
+
+@app.post("/chat/threads")
+async def create_thread(
+    request: Request,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    body = await request.json()
+    title = body.get("title", "New Chat")
+    import uuid
+    thread_id = str(uuid.uuid4())
+    
+    new_thread = models.ChatThread(id=thread_id, user_id=current_user.id, title=title)
+    db.add(new_thread)
+    db.commit()
+    return {"thread_id": thread_id, "title": title}
+
+@app.get("/chat/threads/{thread_id}/messages")
+async def get_thread_messages(
+    thread_id: str,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
+    if not thread:
+        raise HTTPException(status_code=404, detail="Thread not found")
+    if thread.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    messages = db.query(models.ChatMessage).filter(models.ChatMessage.thread_id == thread_id).order_by(models.ChatMessage.created_at.asc()).all()
+    return {"messages": messages}
+
+@app.delete("/chat/threads/{thread_id}")
+async def delete_thread(
+    thread_id: str,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
+    if not thread:
+        raise HTTPException(status_code=404, detail="Thread not found")
+    if thread.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    db.query(models.ChatMessage).filter(models.ChatMessage.thread_id == thread_id).delete()
+    db.delete(thread)
+    db.commit()
+    return {"status": "success"}
 
 
 # ---------------------------------------------------------------------------
@@ -364,7 +468,9 @@ async def signup(user: UserCreate, db: Session = Depends(database.get_db)):
 
 
 @app.post("/token", response_model=Token)
+@limiter.limit("5/minute")
 async def login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(database.get_db),
 ):
@@ -418,6 +524,7 @@ async def save_cv(
     return {"status": "success", "message": "CV saved successfully"}
 
 
+@app.get("/cv")
 @app.get("/cv/load")
 async def load_cv(
     db: Session = Depends(database.get_db),
@@ -434,3 +541,38 @@ async def load_cv(
         return {"content": None}
 
     return {"content": json.loads(cv.content), "filename": cv.filename}
+
+
+from fastapi.responses import StreamingResponse
+import io
+
+@app.get("/download")
+async def download_cv(
+    cv_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    cv = (
+        db.query(models.CV)
+        .filter(
+            models.CV.id == cv_id,
+            models.CV.user_id == current_user.id
+        )
+        .first()
+    )
+    if not cv:
+        raise HTTPException(status_code=404, detail="CV not found or access denied")
+
+    cv_data = json.loads(cv.content)
+    filename = cv.filename or "cv.json"
+    
+    # Return JSON for now (future: PDF)
+    json_str = json.dumps(cv_data, indent=2)
+    return StreamingResponse(
+        io.BytesIO(json_str.encode("utf-8")),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}.json"',
+            "Access-Control-Expose-Headers": "Content-Disposition",
+        }
+    )

@@ -191,7 +191,7 @@ DB_URL=postgresql://$DB_USER:$DB_PASS@localhost:6432/$DB_NAME
 GROQ_API_KEY=${GROQ_API_KEY:-your_groq_api_key_here}
 OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-your_openrouter_api_key_here}
 ACCESS_TOKEN_EXPIRE_MINUTES=30
-FRONTEND_URL=*
+FRONTEND_URL=https://brainhalf.com
 EOF
     log_success ".env file created"
 else

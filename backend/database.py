@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Use the environment variable or fallback for local dev (if env not set)
-# Ideally, .env should be populated with: DB_URL="postgresql://kashif:1234@localhost:5432/user_db"
-SQLALCHEMY_DATABASE_URL = os.getenv("DB_URL", "postgresql://kashif:1234@localhost:5432/user_db")
+# Ideally, .env should be populated with: DB_URL="postgresql://kashif:StrongPass2026xYqz@localhost:5432/user_db"
+SQLALCHEMY_DATABASE_URL = os.getenv("DB_URL", "postgresql://kashif:StrongPass2026xYqz@localhost:5432/user_db")
 if SQLALCHEMY_DATABASE_URL and SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
     SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
