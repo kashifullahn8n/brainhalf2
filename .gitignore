@@ -12,3 +12,6 @@ build/
 *.log
 backend/.env
 .env
+*.db
+*.db-wal
+*.db-shm

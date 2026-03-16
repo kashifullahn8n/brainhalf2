@@ -578,6 +578,7 @@ async def download_cv(
 from starlette.background import BackgroundTasks
 
 @app.post("/redact")
+@app.post("/api/redact")
 async def redact_pdf(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
