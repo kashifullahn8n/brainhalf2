@@ -294,8 +294,8 @@ server {
         add_header Cache-Control "public, max-age=3600";
     }
 
-    # API and Uploads - proxy to backend
-    location ~ ^/(chat|upload|uploads|ocr|extract|improve|signup|token|users|cv|download) {
+    # API Routes - proxy to backend
+    location ~ ^/(chat|upload|ocr|extract|improve|signup|token|users|cv|download) {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -305,6 +305,16 @@ server {
         # Timeouts for long-running requests (OCR, PDF processing)
         proxy_connect_timeout 60s;
         proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
+
+    # Serve user uploads through backend
+    location ^~ /uploads/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
         proxy_read_timeout 300s;
     }
 

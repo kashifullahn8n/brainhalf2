@@ -12,7 +12,7 @@ if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
 engine = create_engine(DATABASE_URL)
 
 def run_migration():
-    print(f"Checking database schema at {DATABASE_URL.split('@')[-1]}...")
+    print(f"✅ Migration script started. Database: {DATABASE_URL.rsplit('/', 1)[-1]}")
     
     with engine.connect() as connection:
         # List of columns that might be missing in the User table
@@ -34,14 +34,14 @@ def run_migration():
             result = connection.execute(check_query).fetchone()
             
             if not result:
-                print(f"Adding '{col_name}' column to 'brainhalf_users' table...")
+                print(f"⚡ Adding '{col_name}' column to 'brainhalf_users' table...")
                 connection.execute(text(f"ALTER TABLE brainhalf_users ADD COLUMN {col_name} {col_type};"))
                 connection.commit()
-                print(f"Successfully added '{col_name}' column.")
+                print(f"✅ Created column: {col_name}")
             else:
-                pass # Column exists
+                print(f"✔️ Column '{col_name}' already exists.")
 
-    print("Migration check completed.")
+    print("🚀 Database migration check finished successfully.")
 
 if __name__ == "__main__":
     try:
