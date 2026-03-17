@@ -26,7 +26,9 @@ chmod +x ./run.sh
 
 # Final success message if run.sh succeeded
 if [ $? -eq 0 ]; then
-    echo -e "${GREEN}✓ Update process finished successfully!${NC}"
+    echo -e "${BLUE}>>> Running database migrations...${NC}"
+    cd backend && source venv/bin/activate && python3 migrate_db.py && deactivate && cd ..
+    echo -e "${GREEN}✓ Update and migration process finished successfully!${NC}"
 else
     echo -e "${RED}❌ Update process encountered errors. Please check the logs above.${NC}"
 fi
