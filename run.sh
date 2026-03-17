@@ -275,10 +275,9 @@ log_success "Frontend built successfully"
 #--------------------------------------------------
 log_step "Step 5: Configuring Nginx..."
 
-if [ "$UPDATE_MODE" = false ]; then
-    NGINX_CONF="/etc/nginx/sites-available/brainhalf"
+NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 
-    cat << EOF | sudo tee $NGINX_CONF > /dev/null
+cat << EOF | sudo tee $NGINX_CONF > /dev/null
 server {
     listen 80;
     server_name _;
@@ -295,8 +294,8 @@ server {
         add_header Cache-Control "public, max-age=3600";
     }
 
-    # API Routes - proxy to backend
-    location ~ ^/(chat|upload|ocr|extract|improve|signup|token|users|cv|download) {
+    # API and Uploads - proxy to backend
+    location ~ ^/(chat|upload|uploads|ocr|extract|improve|signup|token|users|cv|download) {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -323,10 +322,9 @@ EOF
         sudo rm /etc/nginx/sites-enabled/default
     fi
 
-    # Enable Brain Half Nginx config
-    if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
-        sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
-    fi
+# Enable Brain Half Nginx config
+if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
+    sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
 fi
 
 # Verify and restart Nginx
