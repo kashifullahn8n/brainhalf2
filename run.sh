@@ -29,6 +29,28 @@ FRONTEND_DIR="$APP_DIR/frontend"
 ACTUAL_USER=${SUDO_USER:-$(whoami)}
 ABS_BACKEND_DIR=$(readlink -f $BACKEND_DIR)
 
+#--------------------------------------------------
+# Helper function for error handling
+#--------------------------------------------------
+check_command() {
+    if ! command -v "$1" &> /dev/null; then
+        echo -e "${RED}❌ $1 not found${NC}"
+        return 1
+    fi
+}
+
+log_step() {
+    echo -e "${BLUE}>>> $1${NC}"
+}
+
+log_success() {
+    echo -e "${GREEN}✓ $1${NC}"
+}
+
+log_error() {
+    echo -e "${RED}❌ $1${NC}"
+}
+
 # Display welcome banner
 clear
 echo -e "${BLUE}"
@@ -57,29 +79,6 @@ if [[ "${1:-}" == "--update" ]]; then
     fi
     echo ""
 fi
-
-
-#--------------------------------------------------
-# Helper function for error handling
-#--------------------------------------------------
-check_command() {
-    if ! command -v "$1" &> /dev/null; then
-        echo -e "${RED}❌ $1 not found${NC}"
-        return 1
-    fi
-}
-
-log_step() {
-    echo -e "${BLUE}>>> $1${NC}"
-}
-
-log_success() {
-    echo -e "${GREEN}✓ $1${NC}"
-}
-
-log_error() {
-    echo -e "${RED}❌ $1${NC}"
-}
 
 #--------------------------------------------------
 # 1. System Update & Dependencies
