@@ -3,7 +3,7 @@
 
 @layer base {
   body {
-    @apply bg-slate-950 text-slate-900 antialiased font-sans;
+    @apply bg-[#F3F4F4] text-slate-900 antialiased font-sans;
   }
 
   /* Refined Selection */
@@ -22,19 +22,25 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-600 rounded-full hover:bg-slate-500 transition-colors;
+    @apply bg-slate-600 rounded-full hover:bg-[#F3F4F4]0 transition-colors;
   }
 }
 
 @layer utilities {
-
-  /* Subtle, Enterprise-grade utilities */
   .mask-fade-b {
     mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
   }
 
   .text-balance {
     text-wrap: balance;
+  }
+
+  .glass-light {
+    @apply bg-[#F3F4F4]/70 backdrop-blur-md border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)];
+  }
+
+  .glass-dark {
+    @apply bg-slate-900/70 backdrop-blur-md border border-slate-800/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
   }
 }
 

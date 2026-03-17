@@ -24,13 +24,14 @@ const TermsOfService = lazy(() => import('./pages/LegalPages').then(m => ({ defa
 const PrivacyPolicy = lazy(() => import('./pages/LegalPages').then(m => ({ default: m.PrivacyPolicy })));
 const Disclaimer = lazy(() => import('./pages/LegalPages').then(m => ({ default: m.Disclaimer })));
 const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
+const Profile = lazy(() => import('./pages/Profile'));
 
 const LoadingSpinner = () => (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
       <motion.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2 }}
-        className="w-20 h-20 bg-white rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
+        className="w-20 h-20 bg-[#F3F4F4] rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
         <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
       </motion.div>
@@ -60,7 +61,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       <motion.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2 }}
-        className="w-20 h-20 bg-white rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
+        className="w-20 h-20 bg-[#F3F4F4] rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
         <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
       </motion.div>
@@ -91,8 +92,13 @@ function App() {
               <Route path="/" element={<Layout />}>
                 <Route index element={<Landing />} />
                 <Route path="ai-assistant" element={<AIAssistant />} />
-
-
+                <Route path="login" element={<Login />} />
+                <Route path="signup" element={<Signup />} />
+                <Route path="forgot-password" element={<ForgotPassword />} />
+                <Route path="reset-password" element={<ResetPassword />} />
+                <Route path="reset-password/:token" element={<ResetPassword />} />
+                
+                <Route path="dashboard" element={<Dashboard />} />
                 <Route path="extractor" element={<Extractor />} />
                 <Route path="cv-builder" element={<CVBuilderRoot />}>
                   <Route index element={<CVGallery />} />
@@ -100,17 +106,12 @@ function App() {
                 </Route>
                 <Route path="pdf-merger" element={<PDFMerger />} />
                 <Route path="redaction-tool" element={<RedactionTool />} />
-
-                <Route path="dashboard" element={<Dashboard />} />
-                <Route path="forgot-password" element={<ForgotPassword />} />
-                <Route path="reset-password" element={<ResetPassword />} />
+                
                 <Route path="terms" element={<TermsOfService />} />
                 <Route path="privacy" element={<PrivacyPolicy />} />
                 <Route path="disclaimer" element={<Disclaimer />} />
                 <Route path="contact" element={<Contact />} />
-
-                <Route path="login" element={<Login />} />
-                <Route path="signup" element={<Signup />} />
+                <Route path="profile" element={<Profile />} />
 
                 {/* Catch-all 404 Route */}
                 <Route path="*" element={<NotFound />} />

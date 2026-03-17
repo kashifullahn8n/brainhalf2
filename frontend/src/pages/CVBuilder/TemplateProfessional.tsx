@@ -195,7 +195,7 @@ const TemplateProfessional: React.FC<TemplateProps> = ({ data }) => {
                         {lang.level}
                       </span>
                     </div>
-                    <div className="h-[2px] bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-[2px] bg-[#F3F4F4]/10 rounded-full overflow-hidden">
                       <div
                         className="h-full rounded-full"
                         style={{

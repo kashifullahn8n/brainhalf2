@@ -7,6 +7,7 @@ interface User {
     email: string;
     first_name?: string;
     last_name?: string;
+    avatar_url?: string;
     created_at?: string;
 }
 
@@ -15,6 +16,9 @@ interface AuthContextType {
     token: string | null;
     login: (email: string, password: string) => Promise<boolean>;
     signup: (userData: any) => Promise<boolean>;
+    updateProfile: (data: any) => Promise<void>;
+    updatePassword: (data: any) => Promise<void>;
+    updatePhoto: (file: File) => Promise<string>;
     logout: () => void;
     loading: boolean;
     isAuthenticated: boolean;
@@ -96,8 +100,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
     };
 
+    const updateProfile = async (data: any) => {
+        await axios.put(`${API_URL}/users/me/profile`, data);
+        await fetchUserProfile();
+    };
+
+    const updatePassword = async (data: any) => {
+        await axios.put(`${API_URL}/users/me/password`, data);
+    };
+
+    const updatePhoto = async (file: File): Promise<string> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await axios.post(`${API_URL}/users/me/photo`, formData);
+        await fetchUserProfile();
+        return res.data.avatar_url;
+    };
+
     return (
-        <AuthContext.Provider value={{ user, token, login, signup, logout, loading, isAuthenticated: !!token }}>
+        <AuthContext.Provider value={{ 
+            user, token, login, signup, logout, 
+            updateProfile, updatePassword, updatePhoto,
+            loading, isAuthenticated: !!token 
+        }}>
             {children}
         </AuthContext.Provider>
     );

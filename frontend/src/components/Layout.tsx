@@ -11,19 +11,20 @@ export const Layout: React.FC = () => {
     const isAIAssistant = location.pathname === '/ai-assistant';
     const isLanding = location.pathname === '/';
     const isLoginOrSignup = location.pathname === '/login' || location.pathname === '/signup';
+    const isAuthPage = isLoginOrSignup || location.pathname.includes('/forgot-password') || location.pathname.includes('/reset-password');
     
     // Pages that take up the full viewport height and hide footer
     const isFullViewport = isCVBuilderEdit || isAIAssistant;
     
-    // Pages that use the dark slate theme
-    const isDarkTheme = isFullViewport || isLoginOrSignup || isLanding;
+    // Pages that use the legacy dark slate theme (Landing + non-light full viewport tools)
+    const isDarkTheme = (isFullViewport && !isAIAssistant) || isLanding;
 
     return (
         <div className={cn(
             "min-h-screen selection:bg-emerald-100 selection:text-emerald-900 font-sans flex flex-col",
             isDarkTheme
                 ? "bg-slate-950 text-white"
-                : "bg-slate-50 text-slate-900"
+                : "bg-[#F3F4F4] text-slate-900"
         )}>
 
             {!isDarkTheme && (
@@ -33,8 +34,8 @@ export const Layout: React.FC = () => {
             <div className="relative z-10 flex flex-col flex-1">
                 <Header />
                 <main className={cn(
-                    "w-full flex-1",
-                    isLoginOrSignup
+                    "w-full flex flex-col flex-1",
+                    isAuthPage
                         ? ""
                         : isFullViewport || isLanding
                             ? ""
@@ -45,7 +46,7 @@ export const Layout: React.FC = () => {
                 )}>
                     <Outlet />
                 </main>
-                <Footer />
+                {!isFullViewport && <Footer />}
             </div>
         </div>
     );

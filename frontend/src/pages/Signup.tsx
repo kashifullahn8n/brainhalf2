@@ -57,92 +57,91 @@ export const Signup: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#020617] relative overflow-hidden font-sans">
+        <div className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#F3F4F4] relative overflow-hidden font-sans">
             <Helmet>
-                <title>Sign Up - Brain Half AI Assistant</title>
+                <title>Create Account | Brain Half</title>
                 <meta name="description" content="Create your Brain Half account to access AI-powered CV builder and professional tools." />
             </Helmet>
 
-            {/* Premium Animated Background */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 2 }}
-                    className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-500/10 rounded-full blur-[120px]" 
-                />
-                <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 2, delay: 0.5 }}
-                    className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 rounded-full blur-[120px]" 
-                />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150" />
+            {/* ── background noise + grid ── */}
+            <div className="fixed inset-0 pointer-events-none z-0">
+                <div style={{
+                    position: 'absolute', inset: 0,
+                    backgroundImage: `
+                        linear-gradient(rgba(15,23,42,0.03) 1px,transparent 1px),
+                        linear-gradient(90deg,rgba(15,23,42,0.03) 1px,transparent 1px)
+                    `,
+                    backgroundSize: '64px 64px',
+                }} />
+                
+                <div style={{
+                    position: 'absolute', top: '-10%', left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '1000px', height: '600px',
+                    background: 'radial-gradient(ellipse,rgba(16,185,129,0.06) 0%,transparent 70%)',
+                }} />
             </div>
 
             <motion.div 
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className="w-full max-w-xl relative z-10"
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full max-w-2xl relative z-10"
             >
-                {/* Brand Logo */}
-                <div className="text-center mb-10">
-                    <motion.div 
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="inline-flex items-center gap-3 mb-4 cursor-pointer"
-                        onClick={() => navigate('/')}
-                    >
-                        <div className="flex items-center justify-center p-1 bg-white rounded-2xl shadow-xl shadow-emerald-500/20 w-16 h-16">
-                            <img src="/logo.png" alt="Brain Half" className="w-14 h-14 object-contain" />
-                        </div>
-
-                        <span className="text-3xl font-extrabold text-white tracking-tighter uppercase">Brain Half</span>
-                    </motion.div>
-                    <h2 className="text-4xl font-bold tracking-tight text-white mb-2 leading-tight">Start Your Journey</h2>
-                    <p className="text-slate-400 text-lg font-medium">Join thousands of professionals using AI</p>
-                </div>
-
                 {/* Main Card */}
-                <div className="bg-slate-900/40 backdrop-blur-3xl rounded-[3rem] border border-white/10 p-10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.6)]">
+                <div className="bg-white/80 backdrop-blur-3xl rounded-[3rem] border border-slate-200/60 p-10 sm:p-14 shadow-[0_32px_64px_-16px_rgba(31,38,135,0.1)]">
+                    <div className="mb-12 flex items-center gap-6">
+                        <motion.img 
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            src="/logo.png" 
+                            alt="Brain Half" 
+                            className="w-24 h-24 object-contain cursor-pointer shrink-0" 
+                            onClick={() => navigate('/')}
+                        />
+                        <div className="flex flex-col">
+                            <h2 className="text-4xl font-black tracking-tight text-slate-900 leading-tight">Create profile</h2>
+                            <p className="text-slate-500 text-sm font-medium mt-1">Join the elite career ecosystem</p>
+                        </div>
+                    </div>
+
                     {error && (
                         <motion.div 
-                            initial={{ opacity: 0, scale: 0.95 }}
+                            initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="mb-6 p-4 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 font-medium"
+                            className="mb-10 p-4 text-xs font-bold text-red-500 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-3 uppercase tracking-wide"
                         >
-                            <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                            <div className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse shrink-0" />
                             {error}
                         </motion.div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <form onSubmit={handleSubmit} className="space-y-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                             <div className="space-y-2">
-                                <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">First Name</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">First Name</label>
                                 <div className="relative group">
-                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                     <input
                                         name="first_name"
                                         required
                                         value={formData.first_name}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
+                                        className="w-full pl-12 pr-6 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none"
                                         placeholder="John"
                                     />
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Last Name</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
                                 <div className="relative group">
-                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                     <input
                                         name="last_name"
                                         required
                                         value={formData.last_name}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
+                                        className="w-full pl-12 pr-6 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none"
                                         placeholder="Doe"
                                     />
                                 </div>
@@ -150,114 +149,112 @@ export const Signup: React.FC = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Email Address</label>
+                            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
                             <div className="relative group">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                 <input
                                     type="email"
                                     name="email"
                                     required
                                     value={formData.email}
                                     onChange={handleChange}
-                                    className="w-full pl-12 pr-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
-                                    placeholder="your@email.com"
+                                    className="w-full pl-12 pr-6 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none"
+                                    placeholder="name@company.com"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                             <div className="space-y-2">
-                                <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Phone</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Phone</label>
                                 <div className="relative group">
-                                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                     <input
                                         type="tel"
                                         name="phone"
                                         required
                                         value={formData.phone}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
-                                        placeholder="+1..."
+                                        className="w-full pl-12 pr-6 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none"
+                                        placeholder="+1 234 567 890"
                                     />
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Gender</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Gender Identity</label>
                                 <select
                                     name="gender"
                                     value={formData.gender}
                                     onChange={handleChange}
-                                    className="w-full px-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none cursor-pointer hover:bg-slate-800/70"
+                                    className="w-full px-6 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none cursor-pointer"
                                 >
-                                    <option className="bg-slate-900">Male</option>
-                                    <option className="bg-slate-900">Female</option>
-                                    <option className="bg-slate-900">Other</option>
-                                    <option className="bg-slate-900">Prefer not to say</option>
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                    <option>Prefer not to say</option>
                                 </select>
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Address</label>
+                            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Address</label>
                             <div className="relative group">
-                                <MapPin className="absolute left-4 top-4 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                <MapPin className="absolute left-4 top-4 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                 <textarea
                                     name="address"
                                     required
                                     rows={2}
                                     value={formData.address}
                                     onChange={handleChange}
-                                    className="w-full pl-12 pr-6 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none resize-none group-hover:bg-slate-800/70"
-                                    placeholder="Your city, country"
+                                    className="w-full pl-12 pr-6 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none resize-none"
+                                    placeholder="City, Country"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                             <div className="space-y-2">
-                                <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Password</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Password</label>
                                 <div className="relative group">
-                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         name="password"
                                         required
                                         value={formData.password}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-12 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
+                                        className="w-full pl-12 pr-12 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none"
                                         placeholder="••••••••"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-400 transition-colors"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                                     >
                                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                     </button>
-
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider ml-1">Confirm</label>
+                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Confirm</label>
                                 <div className="relative group">
-                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                                     <input
                                         type={showConfirmPassword ? 'text' : 'password'}
                                         name="confirm_password"
                                         required
                                         value={formData.confirm_password}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-12 py-4 bg-slate-800/50 border border-slate-700/50 rounded-2xl text-white placeholder-slate-500 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all text-base outline-none group-hover:bg-slate-800/70"
+                                        className="w-full pl-12 pr-12 py-4 bg-slate-50/50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 transition-all text-sm font-medium outline-none"
                                         placeholder="••••••••"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-400 transition-colors"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                                     >
                                         {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                     </button>
-
                                 </div>
                             </div>
                         </div>
@@ -268,30 +265,30 @@ export const Signup: React.FC = () => {
                                     type="checkbox"
                                     checked={agreedToTerms}
                                     onChange={(e) => setAgreedToTerms(e.target.checked)}
-                                    className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-slate-700 bg-slate-800 transition-all checked:bg-emerald-500 checked:border-emerald-500 hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                    className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-slate-200 bg-slate-50 transition-all checked:bg-emerald-500 checked:border-emerald-500 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                 />
                                 <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" strokeWidth="1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" strokeWidth="1">
                                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                     </svg>
                                 </span>
                             </label>
-                            <span className="text-sm text-slate-400 font-medium leading-tight">
-                                I agree to the <Link to="/terms" className="text-emerald-400 hover:text-emerald-300 transition-colors">Terms & Conditions</Link> and <Link to="/privacy" className="text-emerald-400 hover:text-emerald-300 transition-colors">Privacy Policy</Link>
+                            <span className="text-xs text-slate-500 font-medium leading-relaxed">
+                                I agree to the <Link to="/terms" className="text-emerald-600 font-black hover:underline underline-offset-2">Terms & Conditions</Link> and <Link to="/privacy" className="text-emerald-600 font-black hover:underline underline-offset-2">Privacy Policy</Link>
                             </span>
                         </div>
 
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed shadow-2xl shadow-emerald-500/30 active:scale-[0.98] text-xl"
+                            className="w-full py-5 bg-slate-900 hover:bg-black active:scale-[0.98] text-white font-black rounded-2xl transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed shadow-xl shadow-slate-200 text-sm mt-4 uppercase tracking-[0.1em]"
                         >
                             {isLoading ? (
-                                <Loader2 className="w-7 h-7 animate-spin" />
+                                <Loader2 className="w-6 h-6 animate-spin" />
                             ) : (
                                 <>
-                                    Join the Community
-                                    <ArrowRight className="w-6 h-6" />
+                                    Create Account
+                                    <ArrowRight className="w-4 h-4" />
                                 </>
                             )}
                         </button>
@@ -299,9 +296,9 @@ export const Signup: React.FC = () => {
                 </div>
 
                 {/* Bottom Link */}
-                <div className="text-center text-slate-400 mt-10 font-medium pb-10">
+                <div className="text-center text-slate-500 mt-10 font-medium text-sm pb-10">
                     Already have an account?{' '}
-                    <Link to="/login" className="text-white font-bold hover:text-emerald-400 transition-colors underline underline-offset-4 decoration-emerald-500/30 hover:decoration-emerald-500">
+                    <Link to="/login" className="text-slate-900 font-black hover:text-emerald-600 transition-colors">
                         Sign in instead
                     </Link>
                 </div>

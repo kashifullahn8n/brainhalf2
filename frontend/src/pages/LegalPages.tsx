@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Shield, Lock, FileText, Scale, AlertCircle } from 'lucide-react';
 
 const LegalLayout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="min-h-screen bg-slate-50 text-slate-700 py-20 px-6">
+  <div className="min-h-screen bg-[#F3F4F4] text-slate-700 py-20 px-6">
     <Helmet>
       <title>{title} | Brain Half</title>
     </Helmet>
@@ -12,7 +12,7 @@ const LegalLayout: React.FC<{ title: string; children: React.ReactNode }> = ({ t
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white border border-slate-200 rounded-[2.5rem] p-8 sm:p-12 overflow-hidden relative shadow-xl shadow-slate-200/50"
+        className="bg-[#F3F4F4] border border-slate-200 rounded-[2.5rem] p-8 sm:p-12 overflow-hidden relative shadow-xl shadow-slate-200/50"
       >
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500" />
         {children}

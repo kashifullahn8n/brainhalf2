@@ -32,7 +32,7 @@ const Templates = forwardRef<HTMLDivElement, {}>((_props, ref) => {
   }
 
   return (
-    <div ref={ref} className="w-full h-auto bg-white relative overflow-hidden print:overflow-visible print:w-[210mm] print:h-auto text-left">
+    <div ref={ref} className="w-full h-auto bg-[#F3F4F4] relative overflow-hidden print:overflow-visible print:w-[210mm] print:h-auto text-left">
       <TemplateComponent data={cvData} />
     </div>
   );

@@ -8,19 +8,29 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Standard imports only at top level for faster load
 from fastapi import FastAPI, UploadFile, File, HTTPException, Form, status, Depends, Request
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from langchain_groq import ChatGroq
-from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
+
 load_dotenv()
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+
+import database
+import models
+import auth
+from sqlalchemy.orm import Session
+from agent import get_agent_response
+from ocr_service import get_available_engines, extract_text_from_image, extract_text_from_pdf
+from redactor_service import PDFRedactor
+from langchain_core.prompts import ChatPromptTemplate
 
 
 # ---------------------------------------------------------------------------
@@ -30,9 +40,23 @@ from agent import init_checkpointer, close_checkpointer
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await init_checkpointer()   # ✅ runs BEFORE first request
+    # ── Database Initialization ──
+    from database import engine
+    from models import Base
+    await asyncio.to_thread(Base.metadata.create_all, bind=engine)
+    
+    # ── LLM & Agent Initialization ──
+    from agent import init_checkpointer
+    from llm_factory import get_llm
+    
+    await init_checkpointer()
+    # Pre-initialize LLM (lazy initialization happens here)
+    await asyncio.to_thread(get_llm)
+    
     yield
-    await close_checkpointer()  # ✅ runs on shutdown
+    
+    from agent import close_checkpointer
+    await close_checkpointer()
 
 # ---------------------------------------------------------------------------
 # App
@@ -56,26 +80,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# Lazy imports (after app is created to avoid circular issues)
-# ---------------------------------------------------------------------------
-from llm_factory import get_llm
-from agent import get_agent_response
-from ocr_service import get_available_engines, extract_text_from_pdf, extract_text_from_image
-from redactor_service import PDFRedactor
+# ── Routing ──
 from password_reset_routes import router as auth_router
-
 app.include_router(auth_router)
 
-llm = get_llm()
+# Ensure uploads directory exists
+UPLOAD_DIR = "uploads/profiles"
+if not os.path.exists(UPLOAD_DIR):
+    os.makedirs(UPLOAD_DIR)
+
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # ---------------------------------------------------------------------------
-# Auth / DB
+# Lazy Init Utilities
 # ---------------------------------------------------------------------------
-from sqlalchemy.orm import Session
-import models, auth, database
+def _get_llm():
+    from llm_factory import get_llm
+    return get_llm()
 
-models.Base.metadata.create_all(bind=database.engine)
+llm = _get_llm()
 
 # ---------------------------------------------------------------------------
 # Schemas
@@ -94,6 +117,7 @@ class Token(BaseModel):
     token_type: str
 
 class CVSaveRequest(BaseModel):
+    id: Optional[int] = None
     content: dict
     filename: str = "My CV"
 
@@ -118,6 +142,15 @@ class UserResponse(BaseModel):
 
 class TextInput(BaseModel):
     text: str
+
+class UserUpdate(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    email: Optional[str] = None
+
+class PasswordUpdate(BaseModel):
+    old_password: str
+    new_password: str
 
 
 class ImproveRequest(BaseModel):
@@ -494,7 +527,73 @@ async def login(
 
 @app.get("/users/me")
 async def read_users_me(current_user: models.User = Depends(auth.get_current_user)):
-    return {"email": current_user.email, "id": current_user.id}
+    return {
+        "email": current_user.email, 
+        "id": current_user.id,
+        "first_name": current_user.first_name,
+        "last_name": current_user.last_name,
+        "avatar_url": current_user.avatar_url,
+        "created_at": current_user.created_at
+    }
+
+@app.put("/users/me/profile")
+async def update_profile(
+    data: UserUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    if data.first_name is not None:
+        current_user.first_name = data.first_name
+    if data.last_name is not None:
+        current_user.last_name = data.last_name
+    if data.email is not None:
+        # Check if email is already taken
+        if data.email != current_user.email:
+            existing = auth.get_user(db, email=data.email)
+            if existing: raise HTTPException(status_code=400, detail="Email already taken")
+            current_user.email = data.email
+            
+    db.commit()
+    db.refresh(current_user)
+    return {"message": "Profile updated", "user": {"first_name": current_user.first_name, "last_name": current_user.last_name, "email": current_user.email}}
+
+@app.put("/users/me/password")
+async def update_password(
+    data: PasswordUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    if not auth.verify_password(data.old_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Incorrect old password")
+    
+    current_user.hashed_password = auth.get_password_hash(data.new_password)
+    db.commit()
+    return {"message": "Password updated successfully"}
+
+@app.post("/users/me/photo")
+async def upload_photo(
+    file: UploadFile = File(...),
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    if not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only images are allowed")
+    
+    # Save file
+    import uuid
+    ext = file.filename.split(".")[-1]
+    filename = f"{uuid.uuid4()}.{ext}"
+    file_path = f"{UPLOAD_DIR}/{filename}"
+    
+    with open(file_path, "wb") as f:
+        f.write(await file.read())
+    
+    # Update DB
+    avatar_url = f"/uploads/profiles/{filename}"
+    current_user.avatar_url = avatar_url
+    db.commit()
+    
+    return {"avatar_url": avatar_url}
 
 
 # ---------------------------------------------------------------------------
@@ -508,44 +607,88 @@ async def save_cv(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     content_str = json.dumps(cv_data.content)
-    existing = (
-        db.query(models.CV)
-        .filter(models.CV.user_id == current_user.id)
-        .order_by(models.CV.created_at.desc())
-        .first()
-    )
-
-    if existing:
+    
+    if cv_data.id:
+        existing = (
+            db.query(models.CV)
+            .filter(models.CV.id == cv_data.id, models.CV.user_id == current_user.id)
+            .first()
+        )
+        if not existing:
+            raise HTTPException(status_code=404, detail="CV not found or access denied")
+        
         existing.content = content_str
         existing.filename = cv_data.filename
+        db.commit()
+        return {"status": "success", "message": "CV updated successfully", "cv_id": existing.id}
     else:
-        db.add(models.CV(
+        new_cv = models.CV(
             user_id=current_user.id,
             filename=cv_data.filename,
             content=content_str,
-        ))
+        )
+        db.add(new_cv)
+        db.commit()
+        db.refresh(new_cv)
+        return {"status": "success", "message": "New CV created successfully", "cv_id": new_cv.id}
 
-    db.commit()
-    return {"status": "success", "message": "CV saved successfully"}
-
+@app.get("/cv/list")
+async def list_cvs(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    cvs = (
+        db.query(models.CV)
+        .filter(models.CV.user_id == current_user.id)
+        .order_by(models.CV.updated_at.desc())
+        .all()
+    )
+    return [
+        {
+            "id": cv.id,
+            "filename": cv.filename,
+            "updated_at": cv.updated_at.isoformat() if cv.updated_at else cv.created_at.isoformat(),
+            "type": "Professional"
+        }
+        for cv in cvs
+    ]
 
 @app.get("/cv")
 @app.get("/cv/load")
 async def load_cv(
+    cv_id: Optional[int] = None,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    query = db.query(models.CV).filter(models.CV.user_id == current_user.id)
+    
+    if cv_id:
+        cv = query.filter(models.CV.id == cv_id).first()
+    else:
+        cv = query.order_by(models.CV.created_at.desc()).first()
+
+    if not cv or not cv.content:
+        return {"content": None}
+
+    return {"content": json.loads(cv.content), "filename": cv.filename, "id": cv.id}
+
+@app.delete("/cv/{cv_id}")
+async def delete_cv(
+    cv_id: int,
     db: Session = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
     cv = (
         db.query(models.CV)
-        .filter(models.CV.user_id == current_user.id)
-        .order_by(models.CV.created_at.desc())
+        .filter(models.CV.id == cv_id, models.CV.user_id == current_user.id)
         .first()
     )
+    if not cv:
+        raise HTTPException(status_code=404, detail="CV not found or access denied")
 
-    if not cv or not cv.content:
-        return {"content": None}
-
-    return {"content": json.loads(cv.content), "filename": cv.filename}
+    db.delete(cv)
+    db.commit()
+    return {"status": "success", "message": "CV deleted successfully"}
 
 
 from fastapi.responses import StreamingResponse

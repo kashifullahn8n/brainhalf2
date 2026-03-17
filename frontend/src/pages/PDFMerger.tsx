@@ -28,6 +28,7 @@ import {
     FileArchive
 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { cn } from '../lib/utils';
 
 interface PDFFile {
     file: File;
@@ -105,7 +106,6 @@ const PDFMerger: React.FC = () => {
                 const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
                 copiedPages.forEach((page) => mergedPdf.addPage(page));
                 
-                // Update progress based on files processed
                 setMergeProgress(Math.round(10 + (i + 1) / files.length * 80));
             }
 
@@ -126,7 +126,6 @@ const PDFMerger: React.FC = () => {
             URL.revokeObjectURL(url);
             setMergeProgress(100);
             
-            // Success reset
             setTimeout(() => setMergeProgress(0), 3000);
         } catch (err) {
             console.error('Merge failed:', err);
@@ -138,104 +137,128 @@ const PDFMerger: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#fcfdfe] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
+        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <Helmet>
                 <title>PDF Merger | Brain Half Career Tools</title>
                 <meta name="description" content="Combine multiple PDF documents into a single professional file. Secure, browser-based merging." />
             </Helmet>
 
-            {/* Header Area */}
-            <div className="bg-white border-b border-slate-100 pt-12 pb-12">
-                <div className="max-w-6xl mx-auto px-6">
-                    <div className="flex items-center gap-2.5 mb-5">
-                        <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-100 shadow-sm">
-                            <Library className="w-5 h-5 text-emerald-600" />
-                        </div>
-                        <span className="text-xs font-black text-emerald-600 uppercase tracking-widest">Digital Document Assembler</span>
-                    </div>
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                        <div className="max-w-3xl">
-                            <h1 className="text-4xl font-black text-slate-900 tracking-tight sm:text-6xl mb-5">
-                                Simple <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-500">PDF Merger</span>
-                            </h1>
-                            <p className="text-xl text-slate-500 font-medium leading-relaxed max-w-2xl">
-                                Combine multiple files into a single, high-quality PDF in seconds. 
-                                Rearrange with ease and preview pages before finalizing—all with 100% privacy-first processing.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+            {/* Background Effects */}
+            <div className="fixed inset-0 z-0">
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px] transition-all duration-1000" />
+                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
             </div>
 
-            <main className="max-w-5xl mx-auto px-6 py-16">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                    
-                    {/* LEFT: Controls & Info */}
-                    <div className="lg:col-span-4 space-y-6">
-                        <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 space-y-8">
-                            <div>
-                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Guidelines</h3>
-                                <ul className="space-y-4">
-                                    {[
-                                        { icon: <Lock className="w-4 h-4 text-emerald-500" />, text: "Zero-Knowledge: Files never leave your browser." },
-                                        { icon: <ShieldCheck className="w-4 h-4 text-emerald-500" />, text: "High Integrity: Maintains original formatting." },
-                                        { icon: <FileArchive className="w-4 h-4 text-emerald-500" />, text: "Optimized: Clean metadata assembly." }
-                                    ].map((item, idx) => (
-                                        <li key={idx} className="flex gap-3 text-sm text-slate-600 font-medium">
-                                            <span className="mt-0.5">{item.icon}</span>
-                                            {item.text}
-                                        </li>
-                                    ))}
-                                </ul>
+            <div className="relative z-10 container mx-auto px-4 pt-16 pb-32">
+                {/* Hero Section */}
+                <div className="text-center mb-16 max-w-4xl mx-auto">
+
+                    <motion.h1 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        className="text-4xl md:text-7xl font-black text-slate-900 tracking-tight mb-8 leading-[1.1]"
+                    >
+                        Simple <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600">PDF Merger</span>
+                    </motion.h1>
+
+                    <motion.p 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="text-lg md:text-xl text-slate-500 font-medium leading-relaxed max-w-3xl mx-auto"
+                    >
+                        Combine multiple files into a single, high-quality PDF in seconds. 
+                        Rearrange with ease and preview pages before finalizing—all with privacy-first processing.
+                    </motion.p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-7xl mx-auto">
+                    {/* LEFT: Information Panel */}
+                    <motion.div 
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.3 }}
+                        className="lg:col-span-4 space-y-6"
+                    >
+                        <div className="bg-[#F3F4F4]/80 backdrop-blur-md rounded-[2.5rem] p-10 border border-slate-200/60 shadow-xl shadow-slate-200/40">
+                            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] mb-8">Security & Integrity</h3>
+                            <div className="space-y-8">
+                                {[
+                                    { icon: <Lock className="w-5 h-5" />, title: "Zero-Knowledge", desc: "Files never leave your local browser sandbox." },
+                                    { icon: <ShieldCheck className="w-5 h-5" />, title: "High Integrity", desc: "Maintains original document formatting & layers." },
+                                    { icon: <FileArchive className="w-5 h-5" />, title: "Clean Assembly", desc: "Optimized metadata for professional results." }
+                                ].map((item, idx) => (
+                                    <div key={idx} className="flex gap-5 group">
+                                        <div className="w-12 h-12 bg-[#F3F4F4] rounded-2xl flex items-center justify-center border border-slate-100 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-500">
+                                            {item.icon}
+                                        </div>
+                                        <div className="flex-1">
+                                            <h4 className="text-sm font-black text-slate-900 group-hover:text-emerald-700 transition-colors uppercase tracking-wider">{item.title}</h4>
+                                            <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1.5">{item.desc}</p>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
 
-                            <div className="pt-8 border-t border-slate-50">
-                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Security Metrics</h3>
-                                <div className="space-y-3">
-                                    <div className="flex items-center justify-between text-xs font-bold px-4 py-3 bg-emerald-50/50 rounded-xl border border-emerald-100/50">
-                                        <span className="text-emerald-700">AES-256 Transit</span>
-                                        <CheckCircle2 size={14} className="text-emerald-500" />
+                            <div className="mt-12 pt-10 border-t border-slate-100">
+                                <div className="grid grid-cols-1 gap-3">
+                                    <div className="flex items-center justify-between px-5 py-4 bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest rounded-2xl border border-emerald-100/50">
+                                        <span>AES-256 Verified</span>
+                                        <CheckCircle2 size={16} />
                                     </div>
-                                    <div className="flex items-center justify-between text-xs font-bold px-4 py-3 bg-blue-50/50 rounded-xl border border-blue-100/50">
-                                        <span className="text-blue-700">No Server Storage</span>
-                                        <EyeOff size={14} className="text-blue-500" />
+                                    <div className="flex items-center justify-between px-5 py-4 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl border border-slate-800">
+                                        <span>Private Session</span>
+                                        <Lock size={14} />
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        {files.length > 0 && (
+                        {files.length > 0 && !isMerging && (
                             <button 
                                 onClick={clearAll}
-                                className="w-full py-4 text-sm font-bold text-slate-400 hover:text-red-500 bg-white hover:bg-red-50 border border-slate-100 hover:border-red-100 rounded-2xl transition-all flex items-center justify-center gap-2"
+                                className="w-full py-5 rounded-2xl border border-slate-200/80 bg-[#F3F4F4] text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] hover:text-red-500 hover:border-red-100 hover:bg-red-50 transition-all flex items-center justify-center gap-2 shadow-sm"
                             >
-                                <Trash2 size={16} />
-                                Remove All Files
+                                <Trash2 size={14} />
+                                Purge All Documents
                             </button>
                         )}
-                    </div>
+                    </motion.div>
 
                     {/* RIGHT: Merge Interface */}
-                    <div className="lg:col-span-8 space-y-8">
-                        
+                    <motion.div 
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="lg:col-span-8 space-y-10"
+                    >
                         {/* Dropzone */}
                         <div 
                             {...getRootProps()} 
-                            className={`relative group bg-white border-2 border-dashed rounded-[3rem] p-16 text-center transition-all cursor-pointer ${
-                                isDragActive ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200 hover:border-slate-300 shadow-sm'
-                            }`}
+                            className={cn(
+                                "group bg-[#F3F4F4] rounded-[3.5rem] p-16 md:p-24 border-2 border-dashed transition-all duration-700 cursor-pointer overflow-hidden relative",
+                                isDragActive 
+                                    ? "border-emerald-500 bg-emerald-50 shadow-[0_32px_64px_-16px_rgba(16,185,129,0.1)] scale-[1.01]" 
+                                    : "border-slate-200 hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-slate-200/50"
+                            )}
                         >
+                            <div className="absolute inset-0 bg-gradient-to-tr from-emerald-50/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                             <input {...getInputProps()} />
-                            <div className="max-w-sm mx-auto space-y-6">
-                                <div className="w-24 h-24 bg-slate-50 rounded-[2.5rem] flex items-center justify-center mx-auto text-slate-300 group-hover:bg-emerald-50 group-hover:text-emerald-400 group-hover:scale-110 transition-all duration-500">
-                                    <Plus size={40} strokeWidth={1.5} />
+                            
+                            <div className="max-w-md mx-auto text-center space-y-8 relative z-10">
+                                <div className="w-24 h-24 bg-[#F3F4F4] rounded-3xl flex items-center justify-center mx-auto border border-slate-100 shadow-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-700 group-hover:border-emerald-100 group-hover:shadow-emerald-500/10">
+                                    <Plus size={48} className="text-slate-300 group-hover:text-emerald-500 transition-colors duration-700" strokeWidth={1} />
                                 </div>
-                                <div className="space-y-2">
-                                    <h2 className="text-2xl font-black text-slate-900">Add PDF Files</h2>
-                                    <p className="text-slate-500 font-medium">Drag and drop documents or click to browse</p>
+                                <div className="space-y-3">
+                                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Add Documents</h2>
+                                    <p className="text-slate-500 font-medium text-lg">Drag and drop PDF files to start assembly</p>
                                 </div>
-                                <div className="flex items-center justify-center gap-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                                    <Files size={14} /> Unlimited Files Supported
+                                <div className="flex items-center justify-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.25em]">
+                                    <span className="px-3 py-1 bg-[#F3F4F4] rounded-lg group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">PDF ONLY</span>
+                                    <span className="px-3 py-1 bg-[#F3F4F4] rounded-lg group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">UNLIMITED</span>
                                 </div>
                             </div>
                         </div>
@@ -246,19 +269,18 @@ const PDFMerger: React.FC = () => {
                                 <motion.div 
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="space-y-4"
+                                    className="space-y-6"
                                 >
-                                    <div className="flex items-center justify-between px-4">
-                                        <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
-                                            <History className="w-3.5 h-3.5" />
-                                            Assembly Queue
-                                        </h3>
-                                        <span className="text-[11px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100/50">
-                                            {files.length} {files.length === 1 ? 'FILE' : 'FILES'} LOADED
-                                        </span>
+                                    <div className="flex items-center justify-between px-6">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 bg-slate-900 rounded-xl flex items-center justify-center text-white text-[10px] font-black">
+                                                {files.length}
+                                            </div>
+                                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.25em]">Assembly Queue</h3>
+                                        </div>
                                     </div>
 
-                                    <div className="space-y-3">
+                                    <div className="grid grid-cols-1 gap-4">
                                         {files.map((file, index) => (
                                             <motion.div
                                                 key={file.id}
@@ -266,180 +288,203 @@ const PDFMerger: React.FC = () => {
                                                 initial={{ opacity: 0, x: -20 }}
                                                 animate={{ opacity: 1, x: 0 }}
                                                 exit={{ opacity: 0, scale: 0.95 }}
-                                                className="bg-white border border-slate-100 rounded-3xl p-5 flex items-center gap-5 group hover:shadow-xl hover:border-emerald-200/50 transition-all duration-300 relative"
+                                                className="bg-[#F3F4F4] border border-slate-200/60 rounded-[2.5rem] p-6 flex items-center gap-6 group hover:shadow-xl hover:shadow-slate-200/40 hover:border-emerald-500/30 transition-all duration-300 relative"
                                             >
-                                                <div className="flex items-center gap-4 shrink-0">
-                                                    <div className="w-8 h-8 flex cursor-move items-center justify-center text-slate-200 group-hover:text-slate-400 transition-colors">
-                                                        <GripVertical size={20} />
+                                                <div className="hidden sm:flex items-center gap-6 shrink-0 border-r border-slate-100 pr-6">
+                                                    <div className="w-6 h-10 flex cursor-grab active:cursor-grabbing items-center justify-center text-slate-200 group-hover:text-slate-400 transition-colors">
+                                                        <GripVertical size={24} />
                                                     </div>
-                                                    <div className="w-12 h-12 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center font-black text-sm border border-slate-100 group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">
+                                                    <div className="w-10 h-10 bg-[#F3F4F4] text-slate-400 rounded-2xl flex items-center justify-center font-black text-xs border border-slate-100 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-500 group-hover:border-emerald-400">
                                                         {index + 1}
                                                     </div>
                                                 </div>
 
                                                 <div className="flex-1 min-w-0">
-                                                    <h4 className="font-bold text-slate-900 truncate pr-4">{file.file.name}</h4>
-                                                    <p className="text-xs text-slate-400 font-medium mt-1">{(file.file.size / 1024 / 1024).toFixed(2)} MB • PDF Document</p>
+                                                    <div className="flex items-center gap-3 mb-1">
+                                                        <FileText className="w-4 h-4 text-emerald-500 sm:hidden" />
+                                                        <h4 className="font-black text-slate-900 truncate pr-4 text-lg">{file.file.name}</h4>
+                                                    </div>
+                                                    <div className="flex items-center gap-3">
+                                                        <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2.5 py-1 rounded-lg">PDF</span>
+                                                        <span className="text-xs text-slate-400 font-bold">{(file.file.size / 1024 / 1024).toFixed(2)} MB</span>
+                                                    </div>
                                                 </div>
                                                 
-                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <div className="flex gap-0.5">
+                                                <div className="flex items-center gap-1.5 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <div className="flex gap-1 pr-3 border-r border-slate-100">
                                                         <button 
                                                             onClick={() => moveFile(index, 'up')}
                                                             disabled={index === 0}
-                                                            className="p-2.5 rounded-xl hover:bg-slate-50 text-slate-400 disabled:opacity-10 transition-all"
+                                                            className="p-3 rounded-2xl bg-[#F3F4F4] border border-slate-100 text-slate-400 hover:text-slate-900 hover:border-slate-300 disabled:opacity-30 disabled:hover:border-slate-100 transition-all"
                                                         >
                                                             <ArrowUp size={16} />
                                                         </button>
                                                         <button 
                                                             onClick={() => moveFile(index, 'down')}
                                                             disabled={index === files.length - 1}
-                                                            className="p-2.5 rounded-xl hover:bg-slate-50 text-slate-400 disabled:opacity-10 transition-all"
+                                                            className="p-3 rounded-2xl bg-[#F3F4F4] border border-slate-100 text-slate-400 hover:text-slate-900 hover:border-slate-300 disabled:opacity-30 disabled:hover:border-slate-100 transition-all"
                                                         >
                                                             <ArrowDown size={16} />
                                                         </button>
                                                     </div>
-                                                    <div className="w-px h-6 bg-slate-100 mx-1" />
                                                     <button 
                                                         onClick={() => setPreviewFile(file)}
-                                                        className="p-2.5 rounded-xl hover:bg-emerald-50 text-emerald-600 transition-all"
-                                                        title="Preview PDF"
+                                                        className="p-3.5 rounded-2xl bg-[#F3F4F4] border border-slate-100 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-all"
                                                     >
-                                                        <Eye size={20} />
+                                                        <Eye size={18} />
                                                     </button>
                                                     <button 
                                                         onClick={() => removeFile(file.id)}
-                                                        className="p-2.5 rounded-xl hover:bg-red-50 text-red-400 transition-all"
+                                                        className="p-3.5 rounded-2xl bg-[#F3F4F4] border border-slate-100 text-slate-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all"
                                                     >
-                                                        <Trash2 size={20} />
+                                                        <Trash2 size={18} />
                                                     </button>
                                                 </div>
                                             </motion.div>
                                         ))}
                                     </div>
 
-                                    {/* Action Bar */}
+                                    {/* Action Footbar */}
                                     <div className="pt-10">
-                                        <div className="bg-white rounded-[2.5rem] p-4 shadow-2xl shadow-emerald-900/5 border border-slate-100/50">
+                                        <div className="bg-[#F3F4F4] rounded-[3rem] p-5 shadow-2xl shadow-slate-200/50 border border-slate-200/60 overflow-hidden relative">
                                             {isMerging && (
-                                                <div className="mb-4 space-y-2">
-                                                    <div className="flex justify-between text-[10px] font-black text-emerald-600 uppercase tracking-widest px-4">
-                                                        <span>Assembling Pages</span>
-                                                        <span>{mergeProgress}%</span>
-                                                    </div>
-                                                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                                                        <motion.div 
-                                                            className="h-full bg-emerald-500 rounded-full"
-                                                            initial={{ width: 0 }}
-                                                            animate={{ width: `${mergeProgress}%` }}
-                                                        />
-                                                    </div>
+                                                <div className="absolute inset-x-0 top-0 h-1.5 bg-[#F3F4F4]">
+                                                    <motion.div 
+                                                        className="h-full bg-emerald-500"
+                                                        initial={{ width: 0 }}
+                                                        animate={{ width: `${mergeProgress}%` }}
+                                                    />
                                                 </div>
                                             )}
+
+                                            <div className="flex flex-col md:flex-row items-center gap-6 p-3">
+                                                <div className="flex-1 text-center md:text-left">
+                                                    {isMerging ? (
+                                                        <div className="flex items-center justify-center md:justify-start gap-4">
+                                                            <Loader2 size={24} className="animate-spin text-emerald-600" />
+                                                            <div>
+                                                                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] mb-0.5">Assembling {files.length} Pages</p>
+                                                                <p className="text-xl font-black text-slate-900 tracking-tight">{mergeProgress}% Completed</p>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div>
+                                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Assembly Parameters</p>
+                                                            <h4 className="text-2xl font-black text-slate-900 tracking-tight">Final PDF Ready for Generation</h4>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <button
+                                                    onClick={mergePDFs}
+                                                    disabled={isMerging || files.length < 2}
+                                                    className={cn(
+                                                        "w-full md:w-auto px-12 py-6 rounded-[2rem] font-black text-lg transition-all active:scale-[0.98] flex items-center justify-center gap-4 relative overflow-hidden group",
+                                                        isMerging || files.length < 2
+                                                            ? "bg-[#F3F4F4] text-slate-400 cursor-not-allowed border border-slate-100" 
+                                                            : "bg-slate-900 text-white hover:bg-black shadow-2xl shadow-slate-200"
+                                                    )}
+                                                >
+                                                    {isMerging ? "Exporting..." : (
+                                                        <>
+                                                            <Download size={24} />
+                                                            Merge & Download PDF
+                                                        </>
+                                                    )}
+                                                </button>
+                                            </div>
 
                                             {error && (
-                                                <div className="mb-4 px-6 py-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-center gap-3 text-rose-700 text-sm animate-pulse">
-                                                    <AlertCircle size={18} className="flex-shrink-0" />
-                                                    <p className="font-bold">{error}</p>
-                                                </div>
+                                                <motion.div 
+                                                    initial={{ height: 0, opacity: 0 }}
+                                                    animate={{ height: "auto", opacity: 1 }}
+                                                    className="mt-4 mx-3 px-6 py-4 bg-red-50 text-red-700 text-xs font-bold rounded-2xl border border-red-100 flex items-center gap-3"
+                                                >
+                                                    <AlertCircle size={16} />
+                                                    {error}
+                                                </motion.div>
                                             )}
-
-                                            <button
-                                                onClick={mergePDFs}
-                                                disabled={isMerging || files.length < 2}
-                                                className={`
-                                                    w-full py-6 rounded-[2rem] font-black text-xl flex items-center justify-center gap-4 shadow-xl transition-all relative overflow-hidden group
-                                                    ${isMerging || files.length < 2
-                                                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
-                                                        : 'bg-slate-900 text-white hover:bg-black active:scale-[0.98] shadow-slate-200'
-                                                    }
-                                                `}
-                                            >
-                                                {isMerging ? (
-                                                    <>
-                                                        <Loader2 size={24} className="animate-spin" />
-                                                        Generating Document...
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Download size={26} className="group-hover:translate-y-0.5 transition-transform" />
-                                                        Merge & Download Final PDF
-                                                    </>
-                                                )}
-                                            </button>
                                         </div>
-                                        <p className="text-center text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-6">
-                                            Processing occurs locally in your sandbox browser.
+                                        <p className="text-center text-slate-400 text-[10px] font-black uppercase tracking-[0.25em] mt-8">
+                                            Browser Processing Engine • No Data is Uploaded to Cloud
                                         </p>
                                     </div>
                                 </motion.div>
                             )}
                         </AnimatePresence>
-                    </div>
+                    </motion.div>
                 </div>
-            </main>
+            </div>
 
-            {/* PDF Preview Modal */}
+            {/* Premium Preview Modal */}
             <AnimatePresence>
                 {previewFile && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-10">
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-12 overflow-hidden">
                         <motion.div 
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setPreviewFile(null)}
-                            className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+                            className="absolute inset-0 bg-slate-900/80 backdrop-blur-xl"
                         />
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            initial={{ opacity: 0, scale: 0.9, y: 40 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="bg-white w-full max-w-5xl h-full max-h-[90vh] rounded-[3rem] shadow-2xl relative flex flex-col overflow-hidden border border-white/20"
+                            exit={{ opacity: 0, scale: 0.9, y: 40 }}
+                            className="bg-[#F3F4F4] w-full max-w-7xl h-full rounded-[4rem] shadow-2xl relative flex flex-col md:flex-row overflow-hidden border border-white/20"
                         >
-                            <div className="flex items-center justify-between px-10 py-8 border-b border-slate-50">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600">
-                                        <FileSearch size={24} />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-2xl font-black text-slate-900 leading-tight">
-                                            {previewFile.file.name}
-                                        </h3>
-                                        <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mt-1">
-                                            Pre-Assembly Document Inspector
-                                        </p>
-                                    </div>
-                                </div>
+                            <div className="flex-1 relative bg-[#F3F4F4] flex items-center justify-center">
+                                <iframe
+                                    src={previewFile.url}
+                                    className="w-full h-full border-none"
+                                    title="PDF Preview"
+                                />
+                                {/* Glass Overlay for close on small screens */}
                                 <button 
                                     onClick={() => setPreviewFile(null)}
-                                    className="w-14 h-14 bg-slate-50 border border-slate-100 rounded-3xl flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-all shadow-sm active:scale-90"
+                                    className="md:hidden absolute top-6 right-6 w-14 h-14 bg-[#F3F4F4]/50 backdrop-blur-md rounded-2xl flex items-center justify-center text-slate-900 shadow-xl"
                                 >
                                     <X size={24} />
                                 </button>
                             </div>
                             
-                            <div className="flex-1 bg-slate-50 p-8">
-                                <iframe
-                                    src={previewFile.url}
-                                    className="w-full h-full rounded-3xl border border-slate-200 bg-white shadow-2xl"
-                                    title="PDF Preview"
-                                />
-                            </div>
-
-                            <div className="px-10 py-8 border-t border-slate-50 flex items-center justify-between bg-white">
-                                <div className="flex items-center gap-4">
-                                    <div className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200/50">
-                                        Encrypted Viewer
+                            <div className="w-full md:w-96 bg-[#F3F4F4] border-l border-slate-100 p-12 flex flex-col">
+                                <div className="flex-1 space-y-10">
+                                    <div className="space-y-4">
+                                        <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 border border-emerald-100 shadow-sm">
+                                            <Eye size={28} />
+                                        </div>
+                                        <h3 className="text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                                            Document Inspector
+                                        </h3>
+                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Verify content before merging</p>
                                     </div>
-                                    <span className="text-xs text-slate-500 font-bold italic tracking-wide">{(previewFile.file.size / 1024 / 1024).toFixed(2)} MB</span>
+
+                                    <div className="space-y-6">
+                                        <div className="p-6 bg-[#F3F4F4] rounded-[2rem] border border-slate-100 space-y-4">
+                                            <div className="space-y-1">
+                                                <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Filename</p>
+                                                <p className="text-sm font-black text-slate-900 break-all">{previewFile.file.name}</p>
+                                            </div>
+                                            <div className="flex items-center gap-8 pt-4 border-t border-slate-100/50">
+                                                <div className="space-y-1">
+                                                    <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Filesize</p>
+                                                    <p className="text-xs font-black text-slate-900">{(previewFile.file.size / 1024 / 1024).toFixed(2)} MB</p>
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Type</p>
+                                                    <p className="text-xs font-black text-emerald-600 uppercase tracking-widest">Portable Doc</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-3 px-6 py-4 bg-emerald-50 rounded-2xl text-emerald-700 text-[10px] font-black uppercase tracking-widest border border-emerald-100/50">
+                                            <ShieldCheck size={16} />
+                                            <span>Private Sandbox Viewer</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="flex gap-3">
-                                    <button
-                                        onClick={() => setPreviewFile(null)}
-                                        className="px-8 py-3.5 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition-all text-sm"
-                                    >
-                                        Close Preview
-                                    </button>
+
+                                <div className="space-y-4 pt-10">
                                     <button
                                         onClick={() => {
                                             const link = document.createElement('a');
@@ -447,10 +492,16 @@ const PDFMerger: React.FC = () => {
                                             link.download = previewFile.file.name;
                                             link.click();
                                         }}
-                                        className="flex items-center gap-2 px-8 py-3.5 bg-emerald-600 text-white font-black rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-500/20 text-sm"
+                                        className="w-full py-5 bg-slate-900 text-white font-black rounded-3xl hover:bg-black transition-all flex items-center justify-center gap-3 shadow-xl shadow-slate-200"
                                     >
                                         <Download size={18} />
-                                        Download Current
+                                        Download PDF
+                                    </button>
+                                    <button
+                                        onClick={() => setPreviewFile(null)}
+                                        className="w-full py-5 bg-[#F3F4F4] text-slate-400 font-black rounded-3xl hover:bg-[#F3F4F4] hover:text-slate-900 transition-all border border-slate-100"
+                                    >
+                                        Back to Assembly
                                     </button>
                                 </div>
                             </div>

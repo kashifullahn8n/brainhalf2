@@ -11,9 +11,11 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from llm_factory import get_llm
 
 # ---------------------------------------------------------------------------
-# LLM
+# Lazy LLM
 # ---------------------------------------------------------------------------
-llm = get_llm()
+def _get_llm():
+    from llm_factory import get_llm
+    return get_llm()
 
 # ---------------------------------------------------------------------------
 # Pydantic Models
@@ -180,7 +182,7 @@ def _build_agent():
         )
     # LangGraph 1.0.x: use prompt= for system prompt.
     return create_react_agent(
-        llm,
+        _get_llm(),
         TOOLS,
         prompt=SYSTEM_PROMPT,
         checkpointer=_checkpointer,
@@ -206,7 +208,7 @@ def _trim(messages: list, max_tokens: int = 6000) -> list:
             messages,
             max_tokens=max_tokens,
             strategy="last",
-            token_counter=llm,
+            token_counter=_get_llm(),
             include_system=True,
             allow_partial=False,
             start_on="human",

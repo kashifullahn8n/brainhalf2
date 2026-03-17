@@ -95,46 +95,40 @@ export const Extractor: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
+        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
             <Helmet>
-                <title>AI Document Extractor - Brain Half</title>
+                <title>Brain Half | AI Document Extractor</title>
                 <meta name="description" content="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology." />
             </Helmet>
 
             {/* Background Effects */}
-            <div className="fixed inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-500/5 rounded-full blur-[120px] animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/5 rounded-full blur-[120px] animate-pulse [animation-delay:2s]" />
+            <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]" />
+                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
             </div>
 
             <div className="relative z-10 container mx-auto px-4 pt-16 pb-24">
                 {/* Hero Section */}
-                <div className="text-center mb-16">
-                    <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-bold uppercase tracking-widest mb-8"
-                    >
-                        <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-                        Next-Gen OCR Intelligence
-                    </motion.div>
+                <div className="text-center mb-16 max-w-4xl mx-auto">
 
                     <motion.h1 
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="text-5xl md:text-7xl font-black text-slate-900 tracking-tight mb-8"
+                        className="text-4xl md:text-7xl font-black text-slate-900 tracking-tight mb-8 leading-[1.1]"
                     >
-                        Precision <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-cyan-600">Data Extraction</span>
+                        Intelligent <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600">Data Extraction</span>
                     </motion.h1>
 
                     <motion.p 
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="text-lg md:text-xl text-slate-500 max-w-3xl mx-auto leading-relaxed font-medium"
+                        className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed font-medium"
                     >
-                        Instantly transform messy documents into structured JSON. Upload invoices, IDs, or forms and let Brain Half do the manual work for you.
+                        Instantly transform complex documents into structured assets. Upload profiles, invoices, or forms and eliminate manual data entry.
                     </motion.p>
                 </div>
 
@@ -154,15 +148,22 @@ export const Extractor: React.FC = () => {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
-                            className="flex flex-col items-center justify-center gap-4 py-12"
+                            className="flex flex-col items-center justify-center gap-6 py-16"
                         >
                             <div className="relative">
-                                <Loader2 className="w-12 h-12 text-emerald-500 animate-spin" />
-                                <div className="absolute inset-0 bg-emerald-500/20 blur-xl rounded-full animate-pulse" />
+                                <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full scale-110" />
+                                <div className="relative w-16 h-16 rounded-2xl bg-[#F3F4F4] border border-slate-100 shadow-xl flex items-center justify-center">
+                                    <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+                                </div>
                             </div>
-                            <span className="text-emerald-600 font-bold tracking-widest uppercase text-xs animate-pulse">
-                                AI is analyzing your documents...
-                            </span>
+                            <div className="flex flex-col items-center gap-2">
+                                <span className="text-emerald-700 font-black tracking-[0.25em] uppercase text-[10px]">
+                                    Engine Status: Active
+                                </span>
+                                <span className="text-slate-400 font-bold text-xs">
+                                    Parsing document geometry and text structures...
+                                </span>
+                            </div>
                         </motion.div>
                     )}
 

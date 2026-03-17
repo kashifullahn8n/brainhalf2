@@ -4,7 +4,9 @@ import { CVData, CustomField } from '../pages/CVBuilder/types';
 
 export interface CVStore {
   cvData: CVData;
+  cvId: number | null;
   selectedTemplate: string;
+  setCVId: (id: number | null) => void;
   updatePersonalInfo: (data: Partial<CVData['personalInfo']>) => void;
   addExperience: (exp: CVData['experience'][0]) => void;
   updateExperience: (index: number, data: Partial<CVData['experience'][0]>) => void;
@@ -123,7 +125,10 @@ const useCVStore = create<CVStore>()(
   persist(
     (set) => ({
       cvData: defaultCVData,
+      cvId: null,
       selectedTemplate: 'modern',
+
+      setCVId: (id) => set({ cvId: id }),
 
       updatePersonalInfo: (data) =>
         set((state) => ({
@@ -248,8 +253,8 @@ const useCVStore = create<CVStore>()(
         })),
 
       // loadDummyData and clearData still do a full replace — intentional
-      loadDummyData: () => set({ cvData: dummyCVData }),
-      clearData: () => set({ cvData: defaultCVData }),
+      loadDummyData: () => set({ cvData: dummyCVData, cvId: null }),
+      clearData: () => set({ cvData: defaultCVData, cvId: null }),
 
       addCustomField: (field) =>
         set((state) => ({
@@ -275,6 +280,7 @@ const useCVStore = create<CVStore>()(
       name: 'cv-builder-store',
       partialize: (state) => ({
         cvData: state.cvData,
+        cvId: state.cvId,
         selectedTemplate: state.selectedTemplate,
       }),
       merge: (persistedState, currentState) => {

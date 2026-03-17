@@ -15,6 +15,7 @@ class User(Base):
     phone = Column(String, nullable=True)
     gender = Column(String, nullable=True)
     address = Column(String, nullable=True)
+    avatar_url = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     cvs = relationship("CV", back_populates="owner")
@@ -24,7 +25,7 @@ class CV(Base):
     __tablename__ = "brainhalf_cvs"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("brainhalf_users.id"))
+    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), index=True)
     filename = Column(String, nullable=True)
     content = Column(Text, nullable=True)
     original_pdf_path = Column(String, nullable=True)
@@ -38,7 +39,7 @@ class ChatThread(Base):
     __tablename__ = "brainhalf_chat_threads"
 
     id = Column(String, primary_key=True)
-    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), nullable=False, index=True)
     title = Column(String, default="New Chat")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -50,8 +51,8 @@ class ChatMessage(Base):
     __tablename__ = "brainhalf_chat_messages"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    thread_id = Column(String, ForeignKey("brainhalf_chat_threads.id"), nullable=False)
-    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), nullable=False)
+    thread_id = Column(String, ForeignKey("brainhalf_chat_threads.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("brainhalf_users.id"), nullable=False, index=True)
     role = Column(String)
     content = Column(Text)
     cv_snapshot = Column(JSON, nullable=True)

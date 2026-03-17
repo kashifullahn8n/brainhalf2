@@ -9,14 +9,16 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+_llm_instance = None
+
 def get_llm():
     """
     Returns an LLM instance with a robust multi-tier fallback chain.
-    Tier 1: Groq (Primary)
-    Tier 2: Google Gemini (Native)
-    Tier 3: OpenRouter (Stability Backup)
-    Tier 4: OpenRouter Free Pool (Extreme Resilience)
     """
+    global _llm_instance
+    if _llm_instance is not None:
+        return _llm_instance
+
     fallback_chain = []
 
     # --- TIER 1: GROQ (Primary) ---
@@ -103,4 +105,5 @@ def get_llm():
     logger.info(f"Configuring LLM with {len(fallback_chain)} fallback stages.")
     # The first model is the primary, the rest are fallbacks
     primary = fallback_chain[0]
-    return primary.with_fallbacks(fallback_chain[1:])
+    _llm_instance = primary.with_fallbacks(fallback_chain[1:])
+    return _llm_instance

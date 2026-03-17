@@ -87,20 +87,19 @@ const Landing: React.FC = () => {
   const fadeUp = (delay = 0) => ({
     initial: { opacity: 0, y: 28 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as any },
   });
 
   const inView = (delay = 0) => ({
     initial: { opacity: 0, y: 28 },
     whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, margin: '-60px' },
-    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as any },
   });
 
   return (
     <div
-      className="min-h-screen text-white overflow-x-hidden"
-      style={{ background: 'linear-height(180deg,#020817 0%,#0a1628 100%)', backgroundColor: '#020817' }}
+      className="min-h-screen text-slate-900 overflow-x-hidden bg-[#F3F4F4]"
     >
       <Helmet>
         <title>Brain Half | AI CV Builder & Career Tools</title>
@@ -113,23 +112,23 @@ const Landing: React.FC = () => {
         <div style={{
           position: 'absolute', inset: 0,
           backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
-            linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)
+            linear-gradient(rgba(15,23,42,0.02) 1px,transparent 1px),
+            linear-gradient(90deg,rgba(15,23,42,0.02) 1px,transparent 1px)
           `,
-          backgroundSize: '80px 80px',
+          backgroundSize: '60px 60px',
         }} />
         {/* Radial glow top */}
         <div style={{
           position: 'absolute', top: '-20%', left: '50%',
           transform: 'translateX(-50%)',
           width: '800px', height: '500px',
-          background: 'radial-gradient(ellipse,rgba(16,185,129,0.12) 0%,transparent 70%)',
+          background: 'radial-gradient(ellipse,rgba(16,185,129,0.05) 0%,transparent 70%)',
         }} />
         {/* Radial glow bottom right */}
         <div style={{
           position: 'absolute', bottom: '10%', right: '-10%',
           width: '500px', height: '500px',
-          background: 'radial-gradient(ellipse,rgba(59,130,246,0.08) 0%,transparent 70%)',
+          background: 'radial-gradient(ellipse,rgba(59,130,246,0.05) 0%,transparent 70%)',
         }} />
       </div>
 
@@ -139,40 +138,20 @@ const Landing: React.FC = () => {
       <section className="relative z-10 flex flex-col items-center justify-center text-center px-5 pt-28 pb-24 sm:pt-36 sm:pb-32">
 
         {/* Badge */}
-        <motion.div {...fadeUp(0)} className="mb-8">
-          <span
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold"
-            style={{
-              background: 'rgba(16,185,129,0.1)',
-              border: '1px solid rgba(16,185,129,0.25)',
-              color: '#10b981',
-              fontFamily: 'system-ui,sans-serif',
-              letterSpacing: '0.05em',
-            }}
-          >
-            <Zap size={11} style={{ fill: '#10b981' }} />
-            AI-Powered Career Suite
-          </span>
-        </motion.div>
 
         {/* Headline */}
         <motion.h1
           {...fadeUp(0.1)}
-          className="font-black leading-none tracking-tight mb-6"
+          className="font-black leading-[1.1] tracking-tight mb-6 text-slate-900"
           style={{
-            fontSize: 'clamp(2.8rem,9vw,7.5rem)',
+            fontSize: 'clamp(2.5rem,8vw,6.5rem)',
             fontFamily: 'system-ui, -apple-system, sans-serif',
-            letterSpacing: '-0.03em',
+            letterSpacing: '-0.04em',
           }}
         >
           Build Your Career
           <br />
-          <span style={{
-            background: 'linear-gradient(135deg,#10b981 0%,#3b82f6 50%,#a855f7 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }}>
+          <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600 bg-clip-text text-transparent">
             With AI Precision.
           </span>
         </motion.h1>
@@ -180,40 +159,27 @@ const Landing: React.FC = () => {
         {/* Sub */}
         <motion.p
           {...fadeUp(0.2)}
-          className="max-w-xl text-lg leading-relaxed mb-10"
+          className="max-w-xl text-lg leading-relaxed mb-10 text-slate-500 font-medium"
           style={{
-            color: 'rgba(255,255,255,0.5)',
             fontFamily: 'system-ui,sans-serif',
           }}
         >
-          Five professional tools to create, optimise, extract
+          Five professional tools to create, optimize, extract
           and protect your career documents. Free. Fast. Private.
         </motion.p>
 
         {/* CTAs */}
-        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-4 mb-20">
+        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-4 mb-20 relative">
           <button
             onClick={() => navigate('/ai-assistant')}
-            className="group relative flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm overflow-hidden transition-all active:scale-[0.97]"
-            style={{
-              background: 'linear-gradient(135deg,#10b981,#059669)',
-              color: '#fff',
-              boxShadow: '0 0 32px rgba(16,185,129,0.35)',
-              fontFamily: 'system-ui,sans-serif',
-            }}
+            className="group relative flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm overflow-hidden transition-all active:scale-[0.97] bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black"
           >
             <span>Start for free</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </button>
           <button
             onClick={() => navigate('/cv-builder')}
-            className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97]"
-            style={{
-              background: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              color: 'rgba(255,255,255,0.8)',
-              fontFamily: 'system-ui,sans-serif',
-            }}
+            className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97] bg-[#F3F4F4] border border-slate-200 text-slate-600 hover:bg-[#F3F4F4] shadow-sm"
           >
             Browse templates
           </button>
@@ -222,7 +188,7 @@ const Landing: React.FC = () => {
         {/* Social proof strip */}
         <motion.div
           {...fadeUp(0.45)}
-          className="flex flex-wrap items-center justify-center gap-6"
+          className="flex flex-wrap items-center justify-center gap-8"
           style={{ fontFamily: 'system-ui,sans-serif' }}
         >
           {[
@@ -230,7 +196,7 @@ const Landing: React.FC = () => {
             { icon: <Lock size={13} color="#10b981" />, text: 'Zero data stored' },
             { icon: <Zap size={13} color="#3b82f6" fill="#3b82f6" />, text: '100% free to use' },
           ].map((item, i) => (
-            <span key={i} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+            <span key={i} className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
               {item.icon}
               {item.text}
             </span>
@@ -245,12 +211,12 @@ const Landing: React.FC = () => {
 
         {/* Section label */}
         <motion.div {...inView(0)} className="flex items-center gap-4 mb-10">
-          <div style={{ height: 1, width: 32, background: 'rgba(255,255,255,0.15)' }} />
+          <div style={{ height: 1, width: 32, background: 'rgba(15,23,42,0.1)' }} />
           <span
-            className="text-xs font-semibold uppercase"
+            className="text-xs font-black uppercase"
             style={{
-              color: 'rgba(255,255,255,0.3)',
-              letterSpacing: '0.2em',
+              color: 'rgba(15,23,42,0.4)',
+              letterSpacing: '0.25em',
               fontFamily: 'system-ui,sans-serif',
             }}
           >
@@ -267,15 +233,11 @@ const Landing: React.FC = () => {
                 key={tool.title}
                 {...inView(i * 0.07)}
                 onClick={() => navigate(tool.path)}
-                className="group relative cursor-pointer rounded-2xl p-6 transition-all duration-300"
-                style={{
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                }}
+                className="group relative cursor-pointer rounded-3xl p-6 transition-all duration-500 overflow-hidden bg-[#F3F4F4] border border-slate-200/60 shadow-sm"
                 whileHover={{
-                  background: 'rgba(255,255,255,0.06)',
-                  borderColor: `${tool.accent}40`,
-                  y: -4,
+                  borderColor: `${tool.accent}30`,
+                  y: -6,
+                  boxShadow: '0 20px 40px -12px rgba(0,0,0,0.08)'
                 }}
               >
                 {/* Glow on hover */}
@@ -299,15 +261,14 @@ const Landing: React.FC = () => {
 
                 {/* Text */}
                 <h3
-                  className="font-bold text-base mb-2 text-white"
+                  className="font-bold text-lg mb-2 text-slate-900"
                   style={{ fontFamily: 'system-ui,sans-serif' }}
                 >
                   {tool.title}
                 </h3>
                 <p
-                  className="text-sm leading-relaxed"
+                  className="text-sm leading-relaxed text-slate-500 font-medium"
                   style={{
-                    color: 'rgba(255,255,255,0.45)',
                     fontFamily: 'system-ui,sans-serif',
                   }}
                 >
@@ -329,38 +290,33 @@ const Landing: React.FC = () => {
           <motion.div
             {...inView(TOOLS.length * 0.07)}
             onClick={() => navigate('/signup')}
-            className="group cursor-pointer rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 sm:col-span-2 lg:col-span-1"
-            style={{
-              background: 'linear-gradient(135deg,rgba(16,185,129,0.15),rgba(59,130,246,0.10))',
-              border: '1px solid rgba(16,185,129,0.25)',
-            }}
-            whileHover={{ y: -4 }}
+            className="group cursor-pointer rounded-3xl p-6 flex flex-col justify-between transition-all duration-500 sm:col-span-2 lg:col-span-1 bg-gradient-to-br from-emerald-600 to-teal-700 border border-emerald-500/20 shadow-xl shadow-emerald-500/10"
+            whileHover={{ y: -6, scale: 1.01 }}
           >
             <div>
               <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
-                style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(16,185,129,0.4)' }}
+                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 bg-[#F3F4F4]/20 border border-white/30"
               >
-                <Zap size={20} fill="#10b981" color="#10b981" />
+                <Zap size={20} fill="#fff" color="#fff" />
               </div>
               <h3
-                className="font-bold text-base mb-2 text-white"
+                className="font-black text-lg mb-2 text-white"
                 style={{ fontFamily: 'system-ui,sans-serif' }}
               >
                 Get started free
               </h3>
               <p
-                className="text-sm leading-relaxed"
-                style={{ color: 'rgba(255,255,255,0.5)', fontFamily: 'system-ui,sans-serif' }}
+                className="text-sm leading-relaxed text-emerald-50/80 font-medium"
+                style={{ fontFamily: 'system-ui,sans-serif' }}
               >
                 Create your account and access all five tools instantly.
               </p>
             </div>
             <div
-              className="mt-6 flex items-center gap-2 text-sm font-bold group-hover:gap-3 transition-all"
-              style={{ color: '#10b981', fontFamily: 'system-ui,sans-serif' }}
+              className="mt-6 flex items-center gap-3 text-sm font-black text-white group-hover:gap-4 transition-all"
+              style={{ fontFamily: 'system-ui,sans-serif' }}
             >
-              Sign up for free <ArrowRight size={15} />
+              Sign up now <ArrowRight size={16} />
             </div>
           </motion.div>
         </div>
@@ -371,7 +327,7 @@ const Landing: React.FC = () => {
       ════════════════════════════════ */}
       <section
         className="relative z-10 px-5 sm:px-8 lg:px-16 py-16 max-w-7xl mx-auto"
-        style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+        style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}
       >
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
           {[
@@ -394,8 +350,8 @@ const Landing: React.FC = () => {
                 <Counter to={s.value} suffix={s.suffix} />
               </div>
               <div
-                className="text-xs"
-                style={{ color: 'rgba(255,255,255,0.35)', fontFamily: 'system-ui,sans-serif' }}
+                className="text-[10px] font-black uppercase tracking-widest text-slate-400"
+                style={{ fontFamily: 'system-ui,sans-serif' }}
               >
                 {s.label}
               </div>
@@ -409,7 +365,7 @@ const Landing: React.FC = () => {
       ════════════════════════════════ */}
       <section
         className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-7xl mx-auto"
-        style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+        style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
@@ -422,8 +378,8 @@ const Landing: React.FC = () => {
               Why Brain Half
             </span>
             <h2
-              className="text-4xl sm:text-5xl font-black leading-tight text-white mb-10"
-              style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.02em' }}
+              className="text-4xl sm:text-6xl font-black leading-tight text-slate-900 mb-10"
+              style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.04em' }}
             >
               Everything a modern<br />professional needs.
             </h2>
@@ -466,16 +422,16 @@ const Landing: React.FC = () => {
                   >
                     {item.icon}
                   </div>
-                  <div>
+                   <div>
                     <p
-                      className="text-sm font-bold text-white mb-0.5"
+                      className="text-sm font-black text-slate-900 mb-0.5"
                       style={{ fontFamily: 'system-ui,sans-serif' }}
                     >
                       {item.label}
                     </p>
                     <p
-                      className="text-xs leading-relaxed"
-                      style={{ color: 'rgba(255,255,255,0.4)', fontFamily: 'system-ui,sans-serif' }}
+                      className="text-xs leading-relaxed text-slate-500 font-medium"
+                      style={{ fontFamily: 'system-ui,sans-serif' }}
                     >
                       {item.sub}
                     </p>
@@ -491,25 +447,25 @@ const Landing: React.FC = () => {
               style={{ background: 'radial-gradient(ellipse,rgba(16,185,129,0.12),transparent 70%)' }}
             />
             <div
-              className="relative w-full max-w-sm rounded-2xl overflow-hidden"
+              className="relative w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl shadow-slate-200"
               style={{
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: '#F3F4F4',
+                border: '1px solid rgba(15,23,42,0.08)',
               }}
             >
               {/* Terminal bar */}
               <div
-                className="flex items-center gap-2 px-4 py-3"
-                style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.03)' }}
+                className="flex items-center gap-2 px-4 py-4"
+                style={{ borderBottom: '1px solid rgba(15,23,42,0.05)', background: 'rgba(15,23,42,0.02)' }}
               >
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
-                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
-                <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
+                <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
+                <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
+                <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                 <span
-                  className="ml-2 text-xs"
-                  style={{ color: 'rgba(255,255,255,0.3)', fontFamily: 'monospace' }}
+                  className="ml-2 text-[10px] font-black uppercase tracking-tighter"
+                  style={{ color: 'rgba(15,23,42,0.3)', fontFamily: 'monospace' }}
                 >
-                  brain-half — cv-generator
+                  brain-half — engine.v1
                 </span>
               </div>
 
@@ -556,14 +512,14 @@ const Landing: React.FC = () => {
                   <FileText size={15} color="#10b981" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white" style={{ fontFamily: 'system-ui' }}>CV Ready</p>
-                  <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.4)', fontFamily: 'system-ui' }}>
+                  <p className="text-xs font-black text-slate-900" style={{ fontFamily: 'system-ui' }}>CV Ready</p>
+                  <p className="text-[10px] text-slate-500 font-medium" style={{ fontFamily: 'system-ui' }}>
                     ATS score: 94% · 2 pages
                   </p>
                 </div>
                 <div
-                  className="ml-auto text-xs font-semibold"
-                  style={{ color: '#10b981', fontFamily: 'system-ui' }}
+                  className="ml-auto text-xs font-black"
+                  style={{ color: '#059669', fontFamily: 'system-ui' }}
                 >
                   Download
                 </div>
@@ -578,14 +534,14 @@ const Landing: React.FC = () => {
       ════════════════════════════════ */}
       <section
         className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-5xl mx-auto"
-        style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+        style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}
       >
         <motion.div
           {...inView(0)}
-          className="relative rounded-3xl overflow-hidden text-center px-8 py-16 sm:py-20"
+          className="relative rounded-[3rem] overflow-hidden text-center px-8 py-16 sm:py-20"
           style={{
-            background: 'linear-gradient(135deg,rgba(16,185,129,0.12) 0%,rgba(59,130,246,0.08) 50%,rgba(168,85,247,0.08) 100%)',
-            border: '1px solid rgba(16,185,129,0.2)',
+            background: 'linear-gradient(135deg,rgba(16,185,129,0.08) 0%,rgba(59,130,246,0.05) 50%,rgba(168,85,247,0.05) 100%)',
+            border: '1px solid rgba(16,185,129,0.15)',
           }}
         >
           {/* Top glow */}
@@ -596,16 +552,16 @@ const Landing: React.FC = () => {
 
           <motion.h2
             {...inView(0.1)}
-            className="text-3xl sm:text-5xl font-black text-white mb-4"
-            style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.02em' }}
+            className="text-4xl sm:text-6xl font-black text-slate-900 mb-4"
+            style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.04em' }}
           >
             Ready to level up?
           </motion.h2>
 
           <motion.p
             {...inView(0.2)}
-            className="text-base mb-10 max-w-md mx-auto"
-            style={{ color: 'rgba(255,255,255,0.45)', fontFamily: 'system-ui,sans-serif' }}
+            className="text-base mb-10 max-w-md mx-auto text-slate-500 font-medium"
+            style={{ fontFamily: 'system-ui,sans-serif' }}
           >
             Join professionals building better careers with Brain Half.
             Free, fast and completely private.
@@ -614,25 +570,13 @@ const Landing: React.FC = () => {
           <motion.div {...inView(0.3)} className="flex flex-wrap items-center justify-center gap-4">
             <button
               onClick={() => navigate('/signup')}
-              className="flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97]"
-              style={{
-                background: 'linear-gradient(135deg,#10b981,#059669)',
-                color: '#fff',
-                boxShadow: '0 0 32px rgba(16,185,129,0.3)',
-                fontFamily: 'system-ui,sans-serif',
-              }}
+              className="flex items-center gap-2.5 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black"
             >
               Create free account <ArrowRight size={16} />
             </button>
             <button
               onClick={() => navigate('/cv-builder')}
-              className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97]"
-              style={{
-                background: 'rgba(255,255,255,0.07)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                color: 'rgba(255,255,255,0.7)',
-                fontFamily: 'system-ui,sans-serif',
-              }}
+              className="flex items-center gap-2 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-[#F3F4F4] border border-slate-200 text-slate-600 hover:bg-[#F3F4F4]"
             >
               Explore CV Builder
             </button>

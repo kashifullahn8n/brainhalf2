@@ -1,15 +1,17 @@
-# Brain Half - AI-Powered Platform
+# Brain Half - AI-Powered Career Suite
 # https://brainhalf.com
 
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /cv-builder/edit
 
 # Sitemap
 Sitemap: https://brainhalf.com/sitemap.xml
 
 # Crawl-delay
 Crawl-delay: 1
-
-# Disallow admin/private paths
-Disallow: /api/
-Disallow: /admin/

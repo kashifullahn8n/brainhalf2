@@ -216,7 +216,7 @@ const AIAssistant: React.FC = () => {
      RENDER
   ================================================================ */
   return (
-    <div className="flex h-[calc(100vh-56px)] bg-slate-950 overflow-hidden text-white">
+    <div className="flex-1 flex flex-col lg:flex-row bg-[#F3F4F4] h-[calc(100vh-80px)] overflow-hidden text-slate-900 font-sans relative">
       <Helmet>
         <title>AI Assistant | Brain Half</title>
         <meta name="description" content="AI-powered career assistant. Build and optimise your CV through conversation." />
@@ -230,21 +230,21 @@ const AIAssistant: React.FC = () => {
           <motion.aside
             key="sidebar"
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 220, opacity: 1 }}
+            animate={{ width: 280, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="hidden xl:flex flex-col bg-slate-900 border-r border-slate-800 shrink-0 overflow-hidden"
+            transition={{ duration: 0.3, ease: 'circOut' }}
+            className="hidden xl:flex flex-col bg-[#F3F4F4] border-r border-slate-200 shrink-0 overflow-hidden shadow-sm"
           >
             {/* Sidebar header */}
-            <div className="flex items-center justify-between px-4 py-4 border-b border-slate-800 shrink-0">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-                Chat History
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                Recent Conversations
               </span>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="p-1 rounded-lg text-slate-600 hover:text-slate-300 hover:bg-slate-800 transition-all"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-[#F3F4F4] transition-all"
               >
-                <PanelLeftClose size={14} />
+                <PanelLeftClose size={16} />
               </button>
             </div>
 
@@ -257,34 +257,34 @@ const AIAssistant: React.FC = () => {
                 </div>
               ) : (
                 history.map(chat => (
-                  <div
-                    key={chat.id}
-                    onClick={() => setActiveThreadId(chat.id)}
-                    className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer transition-all ${activeThreadId === chat.id
-                        ? 'bg-emerald-500/10 text-emerald-400'
-                        : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
-                      }`}
-                  >
-                    <MessageSquare size={12} className="shrink-0" />
-                    <span className="text-[11px] font-medium truncate flex-1">{chat.title}</span>
-                    <button
-                      onClick={e => deleteThread(chat.id, e)}
-                      className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-red-400 transition-all shrink-0"
+                    <div
+                      key={chat.id}
+                      onClick={() => setActiveThreadId(chat.id)}
+                      className={`group flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 ${activeThreadId === chat.id
+                        ? 'bg-emerald-50 text-emerald-700 font-semibold ring-1 ring-emerald-100'
+                        : 'text-slate-500 hover:bg-[#F3F4F4] hover:text-slate-900'
+                        }`}
                     >
-                      <Trash2 size={11} />
-                    </button>
-                  </div>
+                      <MessageSquare size={14} className={activeThreadId === chat.id ? 'text-emerald-500' : 'text-slate-400'} />
+                      <span className="text-xs truncate flex-1">{chat.title}</span>
+                      <button
+                        onClick={e => deleteThread(chat.id, e)}
+                        className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-500 hover:bg-red-50 rounded-md transition-all shrink-0"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                 ))
               )}
             </div>
 
             {/* New chat button */}
-            <div className="p-3 border-t border-slate-800 shrink-0">
+            <div className="p-4 border-t border-slate-100 shrink-0 bg-[#F3F4F4]/50 backdrop-blur-sm">
               <button
                 onClick={startNewChat}
-                className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all"
+                className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/20 active:scale-[0.98]"
               >
-                <Plus size={13} /> New Chat
+                <Plus size={16} /> New Conversation
               </button>
             </div>
           </motion.aside>
@@ -294,34 +294,43 @@ const AIAssistant: React.FC = () => {
       {/* ══════════════════════════════════════════
           MAIN CHAT PANEL
       ══════════════════════════════════════════ */}
-      <div className="flex flex-col flex-1 min-w-0 bg-slate-900 border-r border-slate-800 overflow-hidden">
+      <div className="flex flex-col flex-1 lg:flex-[0.7] min-w-0 bg-[#F3F4F4] border-r border-slate-200 overflow-hidden relative shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
 
         {/* Chat header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100 bg-[#F3F4F4]/80 backdrop-blur-md sticky top-0 z-10 shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4">
             {/* Sidebar toggle */}
             <button
               onClick={() => setSidebarOpen(p => !p)}
-              className="hidden xl:flex p-2 rounded-lg text-slate-600 hover:text-slate-300 hover:bg-slate-800 transition-all"
+              className="hidden xl:flex p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#F3F4F4] transition-all border border-transparent hover:border-slate-100"
               title="Toggle history"
             >
               {sidebarOpen
-                ? <PanelLeftClose size={16} />
-                : <PanelLeftOpen size={16} />
+                ? <PanelLeftClose size={20} />
+                : <PanelLeftOpen size={20} />
               }
             </button>
 
-            {/* Avatar */}
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-              <img src="/logo.png" alt="Brain Half" className="w-6 h-6 object-contain" />
+            {/* Avatar Cluster */}
+            <div className="relative">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-100 flex items-center justify-center shrink-0 shadow-inner -translate-y-[2px]">
+                <img src="/logo.png" alt="Brain Half" className="w-5 h-5 sm:w-7 sm:h-7 object-contain drop-shadow-sm" />
+              </div>
+              <div className="absolute bottom-1 -right-0.5 w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-[#F3F4F4] rounded-full flex items-center justify-center shadow-sm border border-white">
+                <div className="w-1.5 h-1.5 sm:w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              </div>
             </div>
 
             <div>
-              <p className="text-sm font-bold text-white leading-none">Brain Half AI</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[10px] text-slate-500 font-medium">Online · Multilingual</span>
-              </div>
+              <p className="text-xs sm:text-sm font-bold text-slate-900 leading-none flex items-center gap-1 sm:gap-1.5">
+                Brain Half AI
+                <span className="px-1.5 py-0.5 bg-emerald-50 text-[9px] text-emerald-600 font-black rounded text-center leading-none uppercase tracking-tighter shrink-0">
+                  Plus
+                </span>
+              </p>
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-0.5 sm:mt-1 truncate max-w-[140px] sm:max-w-none">
+                Your Career Success Partner
+              </p>
             </div>
           </div>
 
@@ -338,42 +347,46 @@ const AIAssistant: React.FC = () => {
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-5 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 sm:py-8 space-y-4 sm:space-y-6 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
+          <div className="max-w-4xl mx-auto space-y-6">
 
           {/* ── Empty state ── */}
           {messages.length === 0 && !isLoadingThread && (
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col items-center justify-center h-full text-center px-4 pt-8 pb-4"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4"
             >
-              {/* Icon */}
-              <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-5">
-                <Bot size={28} className="text-emerald-400" />
+              {/* Decorative background */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-400/5 blur-[100px] rounded-full pointer-events-none" />
+              
+              <div className="relative group">
+                <div className="absolute -inset-4 bg-emerald-500/10 rounded-[2.5rem] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="relative w-24 h-24 rounded-[2rem] bg-[#F3F4F4] shadow-xl shadow-emerald-500/10 border border-emerald-50/50 flex items-center justify-center mb-8 mx-auto rotate-1 group-hover:rotate-0 transition-transform duration-500">
+                  <Sparkles size={42} className="text-emerald-500" />
+                </div>
               </div>
 
-              <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">
-                How can I help you?
+              <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">
+                Unlock Your Potential
               </h2>
-              <p className="text-sm text-slate-500 max-w-xs mb-8 leading-relaxed">
-                I can build your CV, improve your summary, match ATS keywords, and more.
+              <p className="text-slate-500 max-w-[280px] mx-auto mb-10 text-sm leading-relaxed font-medium">
+                I'm your AI career coach. Let's create a CV that gets you hired by your dream company.
               </p>
 
-              {/* Quick prompt pills */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg relative">
                 {QUICK_PROMPTS.map((p, i) => (
                   <motion.button
                     key={i}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.07 }}
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => handleSend(p.label)}
-                    className="flex items-center gap-2.5 px-4 py-3 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-emerald-500/30 rounded-xl text-left transition-all group"
+                    className="flex items-center gap-3.5 px-5 py-4 bg-[#F3F4F4] hover:bg-emerald-50/30 border border-slate-200 hover:border-emerald-200 rounded-2xl text-left transition-all shadow-sm shadow-slate-200/50"
                   >
-                    <span className="text-slate-600 group-hover:text-emerald-400 transition-colors shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                       {p.icon}
-                    </span>
-                    <span className="text-xs font-medium text-slate-400 group-hover:text-slate-200 transition-colors">
+                    </div>
+                    <span className="text-xs font-bold text-slate-700 leading-tight">
                       {p.label}
                     </span>
                   </motion.button>
@@ -389,75 +402,72 @@ const AIAssistant: React.FC = () => {
             </div>
           )}
 
-          {/* ── Message list ── */}
           {messages.map((msg, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className={`flex items-end gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+              initial={{ opacity: 0, x: msg.role === 'user' ? 20 : msg.role === 'assistant' ? -20 : 0 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              className={`flex items-start gap-3.5 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
             >
-              {/* Avatar */}
-              {msg.role !== 'system' && (
-                <div className="shrink-0 mb-0.5">
-                  {msg.role === 'user' ? (
-                    <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center">
-                      <User size={15} color="white" />
-                    </div>
-                  ) : (
-                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center p-1">
-                      <img src="/logo.png" alt="AI" className="w-full h-full object-contain" />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Bubble */}
               {msg.role === 'system' ? (
-                <div className="mx-auto px-4 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                <div className="mx-auto px-4 py-1 bg-[#F3F4F4] border border-slate-200 text-[10px] font-black text-slate-400 rounded-full uppercase tracking-widest">
                   {msg.content}
                 </div>
               ) : (
-                <div
-                  dir={isRTL(msg.content) ? 'rtl' : 'ltr'}
-                  className={`max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${msg.role === 'user'
-                      ? 'bg-emerald-600 text-white rounded-br-sm'
-                      : 'bg-slate-800 border border-slate-700/50 text-slate-100 rounded-bl-sm'
-                    }`}
-                >
-                  {msg.role === 'assistant' ? (
-                    <div className="prose prose-invert prose-emerald prose-sm max-w-none prose-p:my-1.5 prose-li:my-0.5 prose-headings:text-emerald-400 prose-strong:text-white prose-a:text-emerald-400 break-words">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {msg.content.split('DOWNLOAD_PATH:')[0]}
-                      </ReactMarkdown>
-                    </div>
-                  ) : (
-                    <span>{msg.content.split('DOWNLOAD_PATH:')[0]}</span>
-                  )}
-                </div>
+                <>
+                  {/* Avatar */}
+                  <div className="shrink-0 mt-1">
+                    {msg.role === 'user' ? (
+                      <div className="w-9 h-9 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg shadow-slate-200">
+                        <User size={18} className="text-white" />
+                      </div>
+                    ) : (
+                      <div className="w-9 h-9 rounded-2xl bg-emerald-100 flex items-center justify-center p-1.5 shadow-sm ring-1 ring-emerald-50">
+                        <img src="/logo.png" alt="AI" className="w-full h-full object-contain" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bubble */}
+                  <div
+                    dir={isRTL(msg.content) ? 'rtl' : 'ltr'}
+                    className={`max-w-[88%] sm:max-w-[80%] lg:max-w-[75%] rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5 text-sm leading-relaxed shadow-sm transition-all ${msg.role === 'user'
+                      ? 'bg-emerald-600 text-white rounded-tr-none font-medium'
+                      : 'bg-[#F1F5F9] border border-slate-200 text-slate-800 rounded-tl-none'
+                      }`}
+                  >
+                    {msg.role === 'assistant' ? (
+                      <div className="prose prose-slate prose-sm max-w-none prose-p:my-1 prose-li:my-0.5 prose-headings:text-slate-900 prose-strong:text-slate-900 prose-a:text-emerald-600 break-words">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {msg.content.split('DOWNLOAD_PATH:')[0]}
+                        </ReactMarkdown>
+                      </div>
+                    ) : (
+                      <span className="whitespace-pre-wrap">{msg.content.split('DOWNLOAD_PATH:')[0]}</span>
+                    )}
+                  </div>
+                </>
               )}
             </motion.div>
           ))}
 
-          {/* ── Typing indicator ── */}
           {isLoading && (
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-end gap-3"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex items-start gap-3.5"
             >
-              <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center p-1 shrink-0">
+              <div className="w-9 h-9 rounded-2xl bg-emerald-100 flex items-center justify-center p-1.5 shadow-sm ring-1 ring-emerald-50 shrink-0 mt-1">
                 <img src="/logo.png" alt="AI" className="w-full h-full object-contain" />
               </div>
-              <div className="bg-slate-800 border border-slate-700/50 rounded-2xl rounded-bl-sm px-5 py-4">
+              <div className="bg-[#F1F5F9] border border-slate-200 rounded-2xl rounded-tl-none px-6 py-4 shadow-sm">
                 <div className="flex items-center gap-1.5">
                   {[0, 1, 2].map(j => (
                     <motion.div
                       key={j}
-                      animate={{ y: [0, -5, 0] }}
-                      transition={{ duration: 0.6, delay: j * 0.15, repeat: Infinity }}
-                      className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                      animate={{ opacity: [0.4, 1, 0.4], scale: [0.8, 1.1, 0.8] }}
+                      transition={{ duration: 1, delay: j * 0.2, repeat: Infinity }}
+                      className="w-2 h-2 rounded-full bg-emerald-500"
                     />
                   ))}
                 </div>
@@ -465,45 +475,54 @@ const AIAssistant: React.FC = () => {
             </motion.div>
           )}
 
-          <div ref={messagesEndRef} />
+            <div ref={messagesEndRef} />
+          </div>
         </div>
 
-        {/* ── Input area ── */}
-        <div className="px-4 sm:px-6 py-4 border-t border-slate-800 shrink-0">
-          <div className="flex gap-3 items-end max-w-3xl mx-auto">
-            <div className="flex-1 flex items-end bg-slate-800 border border-slate-700 focus-within:border-emerald-500/50 focus-within:ring-2 focus-within:ring-emerald-500/10 rounded-2xl px-4 py-2 transition-all">
-              <textarea
-                ref={textareaRef}
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                dir={isRTL(input) ? 'rtl' : 'ltr'}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
-                }}
-                placeholder="Message Brain Half AI…"
-                rows={1}
-                className="flex-1 bg-transparent border-none outline-none focus:ring-0 py-2 text-sm text-white placeholder-slate-500 resize-none min-h-[36px] max-h-[148px]"
-              />
-              <button
-                onClick={() => handleSend()}
-                disabled={!input.trim() || isLoading}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 mb-0.5 ${!input.trim() || isLoading
-                    ? 'bg-slate-700 text-slate-500 cursor-not-allowed'
-                    : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
-                  }`}
-              >
-                {isLoading
-                  ? <Loader2 size={15} className="animate-spin" />
-                  : <Send size={15} />
-                }
-              </button>
+        <div className="px-4 sm:px-6 py-5 border-t border-slate-200 shrink-0 bg-[#F3F4F4] shadow-[0_-10px_30px_rgba(0,0,0,0.02)]">
+          <div className="max-w-4xl mx-auto flex flex-col gap-3">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-2xl blur-lg transition duration-500 group-focus-within:opacity-100 opacity-0" />
+              <div className="relative flex items-end gap-2 bg-white border border-slate-200 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/5 rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 transition-all duration-300 shadow-sm">
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  dir={isRTL(input) ? 'rtl' : 'ltr'}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+                  }}
+                  placeholder="Type a message or ask a question..."
+                  rows={1}
+                  className="flex-1 bg-transparent border-none outline-none focus:ring-0 py-1.5 text-sm text-slate-800 placeholder-slate-400 font-medium resize-none min-h-[24px] max-h-[160px]"
+                />
+                <button
+                  onClick={() => handleSend()}
+                  disabled={!input.trim() || isLoading}
+                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition-all shrink-0 shadow-lg ${!input.trim() || isLoading
+                    ? 'bg-slate-50 text-slate-300 cursor-not-allowed shadow-none'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 shadow-emerald-500/20'
+                    }`}
+                >
+                  {isLoading
+                    ? <Loader2 size={16} className="animate-spin" />
+                    : <Send size={16} />
+                  }
+                </button>
+              </div>
+            </div>
+
+            {/* Footer hint */}
+            <div className="flex items-center justify-center gap-6">
+               <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest flex items-center gap-1.5">
+                  <Sparkles size={10} className="text-emerald-500" /> AI Enhanced
+               </p>
+               <p className="hidden sm:flex text-[10px] text-slate-400 font-black uppercase tracking-widest items-center gap-1.5">
+                  <RotateCcw size={10} className="text-emerald-500" /> Real-time Sync
+               </p>
+               <span className="text-[10px] text-slate-300 font-bold hidden md:inline">Shift + Enter for new line</span>
             </div>
           </div>
-
-          {/* Footer hint */}
-          <p className="text-center text-[10px] text-slate-600 mt-2.5">
-            Supports Arabic, Urdu, French, Spanish and more · Enter to send · Shift+Enter for new line
-          </p>
         </div>
       </div>
 

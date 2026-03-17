@@ -94,14 +94,15 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
     return (
         <div className="w-full max-w-7xl mx-auto space-y-8 pb-32">
             {/* Header Control Panel */}
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-slate-200 shadow-xl">
-                        <Database className="w-6 h-6 text-emerald-600" />
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 px-4">
+                <div className="flex items-center gap-5">
+                    <div className="w-14 h-14 bg-[#F3F4F4] rounded-2xl flex items-center justify-center border border-slate-200/60 shadow-xl shadow-slate-200/50">
+                        <Database className="w-7 h-7 text-emerald-600" />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-black text-slate-900 tracking-tight uppercase">Extracted Insights</h2>
-                        <p className="text-slate-500 text-sm font-bold uppercase tracking-[0.15em] mt-1">
+                        <h2 className="text-3xl font-black text-slate-900 tracking-tight">Extracted Data</h2>
+                        <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                             {data.length} document{data.length !== 1 && 's'} in session
                         </p>
                     </div>
@@ -109,12 +110,12 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
 
                 <div className="flex flex-wrap items-center gap-3">
                     {/* View Switcher */}
-                    <div className="bg-white border border-slate-200 p-1 rounded-xl flex items-center gap-1 shadow-sm">
+                    <div className="bg-[#F3F4F4]/80 backdrop-blur-md border border-slate-200/60 p-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
                         <button
                             onClick={() => setViewMode('table')}
                             className={cn(
-                                "p-2 rounded-lg transition-all",
-                                viewMode === 'table' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-slate-600"
+                                "p-2.5 rounded-xl transition-all",
+                                viewMode === 'table' ? "bg-slate-900 text-white shadow-xl shadow-slate-200" : "text-slate-400 hover:text-slate-600 hover:bg-[#F3F4F4]"
                             )}
                         >
                             <Table size={18} />
@@ -122,22 +123,22 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                         <button
                             onClick={() => setViewMode('cards')}
                             className={cn(
-                                "p-2 rounded-lg transition-all",
-                                viewMode === 'cards' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-slate-600"
+                                "p-2.5 rounded-xl transition-all",
+                                viewMode === 'cards' ? "bg-slate-900 text-white shadow-xl shadow-slate-200" : "text-slate-400 hover:text-slate-600 hover:bg-[#F3F4F4]"
                             )}
                         >
                             <FileText size={18} />
                         </button>
                     </div>
 
-                    <div className="w-px h-8 bg-slate-200 mx-2 hidden md:block" />
+                    <div className="w-px h-10 bg-slate-200/60 mx-2 hidden md:block" />
 
                     <button
                         onClick={handleCopyAll}
-                        className="flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-sm"
+                        className="flex items-center gap-2.5 px-6 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 bg-[#F3F4F4] border border-slate-200/80 rounded-2xl hover:bg-[#F3F4F4] transition-all shadow-sm active:scale-95"
                     >
-                        {copiedAll ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                        {copiedAll ? 'Copied!' : 'Copy JSON'}
+                        {copiedAll ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedAll ? 'Copied' : 'JSON'}
                     </button>
 
                     <button
@@ -159,60 +160,53 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                             a.click();
                             document.body.removeChild(a);
                         }}
-                        className="flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-widest text-emerald-600 bg-white border border-emerald-200 rounded-xl hover:bg-emerald-50 transition-all shadow-sm"
+                        className="flex items-center gap-2.5 px-6 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] text-white bg-emerald-600 rounded-2xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-500/20 active:scale-95"
                     >
-                        <Download className="w-4 h-4" /> Export CSV
+                        <Download className="w-3.5 h-3.5" /> CSV Export
                     </button>
                 </div>
             </div>
 
             {/* Table View */}
             {viewMode === 'table' && (
-                <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden group">
+                <div className="bg-[#F3F4F4] rounded-3xl overflow-hidden group border border-slate-100">
                     <div className="overflow-x-auto custom-scrollbar">
                         <table className="w-full text-sm text-left border-collapse">
                             <thead>
-                                <tr className="border-b border-slate-100 bg-slate-50/50">
-                                    <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] w-12">No.</th>
-                                    <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] min-w-[250px]">Source Identifier</th>
+                                <tr className="border-b border-slate-100">
+                                    <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] w-16">#</th>
+                                    <th className="px-8 py-6 text-[10px] font-black text-slate-900 uppercase tracking-[0.2em] min-w-[280px]">File</th>
                                     {allKeys.map(key => (
-                                        <th key={key} className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] min-w-[180px] whitespace-nowrap">
+                                        <th key={key} className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.1em] min-w-[180px] whitespace-nowrap">
                                             {key.replace(/_/g, ' ')}
                                         </th>
                                     ))}
                                     <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-slate-50">
                                 {data.map((item, index) => (
                                     <React.Fragment key={index}>
                                         <tr className={cn(
-                                            "hover:bg-slate-50 transition-colors relative group/row",
-                                            editingId === index && "bg-emerald-50/30"
+                                            "hover:bg-[#F3F4F4]/50 transition-colors relative group/row",
+                                            editingId === index && "bg-emerald-50/20"
                                         )}>
-                                            <td className="px-8 py-6 text-slate-400 font-mono text-[11px] font-bold">
+                                            <td className="px-8 py-5 text-slate-300 font-medium text-[11px]">
                                                 {String(index + 1).padStart(2, '0')}
                                             </td>
-                                            <td className="px-8 py-6">
+                                            <td className="px-8 py-5">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center border border-slate-200 text-slate-400 group-hover/row:border-emerald-500/30 group-hover/row:text-emerald-500 transition-all duration-300 shadow-sm">
-                                                        <FileText className="w-5 h-5" />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="font-bold text-slate-900 truncate max-w-[200px]" title={item.filename}>
-                                                            {item.filename}
-                                                        </p>
-                                                        <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mt-0.5">
-                                                            {Object.keys(item.fields).length} nodes
-                                                        </p>
-                                                    </div>
+                                                    <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                                                    <span className="font-bold text-slate-900 truncate max-w-[220px]" title={item.filename}>
+                                                        {item.filename}
+                                                    </span>
                                                 </div>
                                             </td>
 
                                             {allKeys.map(key => (
-                                                <td key={key} className="px-8 py-6">
+                                                <td key={key} className="px-8 py-5">
                                                     <div 
-                                                        className="max-w-[220px] truncate font-mono text-[12px] text-slate-600 px-3 py-1.5 bg-white border border-slate-100 rounded-lg group-hover/row:border-slate-200 transition-all shadow-sm" 
+                                                        className="max-w-[220px] truncate text-slate-600 font-medium py-1" 
                                                         title={String(item.fields[key] || '-')}
                                                     >
                                                         {item.fields[key] !== undefined ? String(item.fields[key]) : <span className="opacity-20">—</span>}
@@ -220,33 +214,25 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                                 </td>
                                             ))}
 
-                                            <td className="px-8 py-6 text-right">
-                                                <div className="flex items-center justify-end gap-3">
+                                            <td className="px-8 py-5 text-right">
+                                                <div className="flex items-center justify-end gap-2 opacity-0 group-hover/row:opacity-100 transition-all duration-200">
                                                     <button
                                                         onClick={() => handleDownload(item, 'json')}
-                                                        className="p-3 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
-                                                        title="Export JSON"
+                                                        className="p-2 text-slate-400 hover:text-emerald-600 transition-colors"
+                                                        title="JSON"
                                                     >
-                                                        <Code className="w-4 h-4" />
+                                                        <Code className="w-3.5 h-3.5" />
                                                     </button>
                                                     <button
                                                         onClick={() => setEditingId(editingId === index ? null : index)}
                                                         className={cn(
-                                                            "flex items-center gap-2 px-4 py-2 text-[11px] font-black uppercase tracking-widest rounded-xl transition-all shadow-sm",
+                                                            "px-3 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all",
                                                             editingId === index
-                                                                ? "bg-emerald-500 text-white shadow-emerald-500/20"
-                                                                : "bg-white border border-slate-200 text-slate-600 hover:border-emerald-500/40 hover:text-emerald-600"
+                                                                ? "bg-slate-900 text-white"
+                                                                : "bg-[#F3F4F4] text-slate-600 hover:bg-slate-900 hover:text-white"
                                                         )}
                                                     >
-                                                        {editingId === index ? (
-                                                            <>
-                                                                <X className="w-3.5 h-3.5" /> Close
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <Edit2 className="w-3.5 h-3.5" /> Refine
-                                                            </>
-                                                        )}
+                                                        {editingId === index ? "Close" : "Refine"}
                                                     </button>
                                                 </div>
                                             </td>
@@ -261,7 +247,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                                             initial={{ opacity: 0, height: 0 }}
                                                             animate={{ opacity: 1, height: 'auto' }}
                                                             exit={{ opacity: 0, height: 0 }}
-                                                            className="overflow-hidden bg-slate-50 border-y border-slate-200/60 shadow-inner"
+                                                            className="overflow-hidden bg-[#F3F4F4] border-y border-slate-200/60 shadow-inner"
                                                         >
                                                             {/* Tabs container - cleaner look */}
                                                             <div className="flex border-b border-slate-200 px-10 pt-4 gap-6">
@@ -302,7 +288,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                                                                     value={instructions}
                                                                                     onChange={(e) => setInstructions(e.target.value)}
                                                                                     placeholder="Describe corrections, e.g. 'Format the phone number...' or 'The total is actually $500'"
-                                                                                    className="w-full h-32 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 text-slate-700 text-sm py-5 px-6 placeholder:text-slate-300 transition-all resize-none shadow-sm"
+                                                                                    className="w-full h-32 bg-[#F3F4F4] border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/50 text-slate-700 text-sm py-5 px-6 placeholder:text-slate-300 transition-all resize-none shadow-sm"
                                                                                     autoFocus
                                                                                 />
                                                                             </div>
@@ -334,7 +320,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                                                                             type="text"
                                                                                             value={String(value || '')}
                                                                                             onChange={(e) => handleManualChange(key, e.target.value)}
-                                                                                            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono"
+                                                                                            className="w-full bg-[#F3F4F4] border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-mono"
                                                                                         />
                                                                                     </div>
                                                                                 ))}
@@ -353,7 +339,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
 
                                                                 <div className="lg:w-80 shrink-0 space-y-4">
                                                                     <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Raw context</h5>
-                                                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 text-xs text-slate-400 leading-relaxed font-mono italic max-h-[220px] overflow-y-auto custom-scrollbar shadow-sm">
+                                                                    <div className="bg-[#F3F4F4] p-6 rounded-2xl border border-slate-200 text-xs text-slate-400 leading-relaxed font-mono italic max-h-[220px] overflow-y-auto custom-scrollbar shadow-sm">
                                                                         "{item.raw_text ? item.raw_text.substring(0, 500) + '...' : 'No context.'}"
                                                                     </div>
                                                                 </div>
@@ -380,10 +366,10 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                             layout
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="bg-white border border-slate-200 rounded-3xl p-6 hover:border-emerald-500/30 transition-all shadow-xl space-y-6 flex flex-col group"
+                            className="bg-[#F3F4F4] border border-slate-200 rounded-3xl p-6 hover:border-emerald-500/30 transition-all shadow-xl space-y-6 flex flex-col group"
                         >
                             <div className="flex items-start justify-between">
-                                <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 text-emerald-600 group-hover:scale-110 transition-transform">
+                                <div className="w-12 h-12 bg-[#F3F4F4] rounded-2xl flex items-center justify-center border border-slate-100 text-emerald-600 group-hover:scale-110 transition-transform">
                                     <FileText size={24} />
                                 </div>
                             </div>
@@ -392,7 +378,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                                 <h3 className="text-lg font-bold text-slate-900 truncate" title={item.filename}>{item.filename}</h3>
                                 <p className="text-xs text-slate-400 mt-1 uppercase font-black tracking-widest">{item.summary || 'Document Analyzed'}</p>
                                 
-                                <div className="mt-6 space-y-3 bg-slate-50/50 p-4 rounded-2xl border border-slate-100/50">
+                                <div className="mt-6 space-y-3 bg-[#F3F4F4]/50 p-4 rounded-2xl border border-slate-100/50">
                                     {Object.entries(item.fields).slice(0, 5).map(([k, v]) => (
                                         <div key={k} className="flex justify-between items-start gap-4 text-xs">
                                             <span className="text-slate-400 font-bold uppercase tracking-tighter max-w-[100px] shrink-0">{k.replace(/_/g, ' ')}</span>
@@ -408,7 +394,7 @@ export function DataDisplay({ data, onRefine, isRefining = false }: DataDisplayP
                             <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                                 <button 
                                     onClick={() => handleCopyItem(item, index)} 
-                                    className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                                    className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all bg-[#F3F4F4] text-slate-500 hover:bg-[#F3F4F4] hover:text-slate-700"
                                 >
                                     {copiedId === index ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
                                     {copiedId === index ? 'Copied' : 'Copy Data'}

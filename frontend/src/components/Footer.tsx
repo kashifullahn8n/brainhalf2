@@ -4,7 +4,7 @@ import { cn } from '../lib/utils';
 
 export const Footer: React.FC = () => {
     return (
-        <footer className="py-8 relative z-20 border-t transition-colors duration-300 bg-white border-slate-200 text-slate-600">
+        <footer className="py-8 relative z-20 border-t transition-colors duration-300 bg-[#F3F4F4] border-slate-200 text-slate-600">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="flex items-center gap-2">
