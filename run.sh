@@ -280,7 +280,7 @@ NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 cat << EOF | sudo tee $NGINX_CONF > /dev/null
 server {
     listen 80;
-    server_name _;
+    server_name brainhalf.com www.brainhalf.com _;
 
     # Serve React Frontend
     root $FRONTEND_DIR/dist;
@@ -288,6 +288,11 @@ server {
 
     # Client upload size limit
     client_max_body_size 100M;
+
+    # Block common bot probes
+    location ~ \.(php|aspx|jsp|env|cgi|pl|out)$ {
+        return 404;
+    }
 
     location / {
         try_files \$uri \$uri/ /index.html;
