@@ -323,9 +323,7 @@ EOF
     fi
 
 # Enable Brain Half Nginx config
-if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
-    sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
-fi
+sudo ln -sf $NGINX_CONF /etc/nginx/sites-enabled/brainhalf
 
 # Verify and restart Nginx
 if sudo nginx -t > /dev/null 2>&1; then
