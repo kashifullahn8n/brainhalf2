@@ -29,28 +29,6 @@ FRONTEND_DIR="$APP_DIR/frontend"
 ACTUAL_USER=${SUDO_USER:-$(whoami)}
 ABS_BACKEND_DIR=$(readlink -f $BACKEND_DIR)
 
-#--------------------------------------------------
-# Helper function for error handling
-#--------------------------------------------------
-check_command() {
-    if ! command -v "$1" &> /dev/null; then
-        echo -e "${RED}❌ $1 not found${NC}"
-        return 1
-    fi
-}
-
-log_step() {
-    echo -e "${BLUE}>>> $1${NC}"
-}
-
-log_success() {
-    echo -e "${GREEN}✓ $1${NC}"
-}
-
-log_error() {
-    echo -e "${RED}❌ $1${NC}"
-}
-
 # Display welcome banner
 clear
 echo -e "${BLUE}"
@@ -79,6 +57,29 @@ if [[ "${1:-}" == "--update" ]]; then
     fi
     echo ""
 fi
+
+
+#--------------------------------------------------
+# Helper function for error handling
+#--------------------------------------------------
+check_command() {
+    if ! command -v "$1" &> /dev/null; then
+        echo -e "${RED}❌ $1 not found${NC}"
+        return 1
+    fi
+}
+
+log_step() {
+    echo -e "${BLUE}>>> $1${NC}"
+}
+
+log_success() {
+    echo -e "${GREEN}✓ $1${NC}"
+}
+
+log_error() {
+    echo -e "${RED}❌ $1${NC}"
+}
 
 #--------------------------------------------------
 # 1. System Update & Dependencies
@@ -275,12 +276,13 @@ log_success "Frontend built successfully"
 #--------------------------------------------------
 log_step "Step 5: Configuring Nginx..."
 
-NGINX_CONF="/etc/nginx/sites-available/brainhalf"
+if [ "$UPDATE_MODE" = false ]; then
+    NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 
-cat << EOF | sudo tee $NGINX_CONF > /dev/null
+    cat << EOF | sudo tee $NGINX_CONF > /dev/null
 server {
     listen 80;
-    server_name brainhalf.com www.brainhalf.com _;
+    server_name _;
 
     # Serve React Frontend
     root $FRONTEND_DIR/dist;
@@ -288,11 +290,6 @@ server {
 
     # Client upload size limit
     client_max_body_size 100M;
-
-    # Block common bot probes
-    location ~ \.(php|aspx|jsp|env|cgi|pl|out)$ {
-        return 404;
-    }
 
     location / {
         try_files \$uri \$uri/ /index.html;
@@ -313,16 +310,6 @@ server {
         proxy_read_timeout 300s;
     }
 
-    # Serve user uploads through backend
-    location ^~ /uploads/ {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-        proxy_read_timeout 300s;
-    }
-
     # Health check
     location /health {
         access_log off;
@@ -337,8 +324,11 @@ EOF
         sudo rm /etc/nginx/sites-enabled/default
     fi
 
-# Enable Brain Half Nginx config
-sudo ln -sf $NGINX_CONF /etc/nginx/sites-enabled/brainhalf
+    # Enable Brain Half Nginx config
+    if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
+        sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
+    fi
+fi
 
 # Verify and restart Nginx
 if sudo nginx -t > /dev/null 2>&1; then
