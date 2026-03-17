@@ -22,7 +22,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-600/30 rounded-full hover:bg-slate-600/50 transition-colors;
+@apply bg-slate-600 rounded-full hover:bg-[#F3F4F4] transition-colors;
   }
 }
 
