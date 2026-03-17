@@ -31,7 +31,7 @@ export const Layout: React.FC = () => {
             )}
 
             <div className="relative z-10 flex flex-col flex-1">
-                {!isLoginOrSignup && <Header />}
+                <Header />
                 <main className={cn(
                     "w-full flex-1",
                     isLoginOrSignup
@@ -45,7 +45,7 @@ export const Layout: React.FC = () => {
                 )}>
                     <Outlet />
                 </main>
-                {!isFullViewport && !isLoginOrSignup && <Footer />}
+                <Footer />
             </div>
         </div>
     );

@@ -7,7 +7,7 @@ interface User {
     email: string;
     first_name?: string;
     last_name?: string;
-    // Add other fields as needed
+    created_at?: string;
 }
 
 interface AuthContextType {

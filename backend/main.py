@@ -63,6 +63,9 @@ from llm_factory import get_llm
 from agent import get_agent_response
 from ocr_service import get_available_engines, extract_text_from_pdf, extract_text_from_image
 from redactor_service import PDFRedactor
+from password_reset_routes import router as auth_router
+
+app.include_router(auth_router)
 
 llm = get_llm()
 
@@ -126,6 +129,13 @@ class ExtractedData(BaseModel):
     summary: str
     fields: Dict[str, Any]
     raw_text: str
+
+class ContactRequest(BaseModel):
+    name: str
+    email: str
+    subject: str
+    message: str
+
 
 # ---------------------------------------------------------------------------
 # /chat
@@ -632,3 +642,22 @@ async def redact_pdf(
         if os.path.exists(temp_output): os.remove(temp_output)
         logger.error(f"Redaction API Error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
+
+# ---------------------------------------------------------------------------
+# /contact
+# ---------------------------------------------------------------------------
+from email_utils import send_contact_email
+
+@app.post("/contact")
+async def contact_form(request: ContactRequest):
+    try:
+        await send_contact_email(
+            name=request.name,
+            email=request.email,
+            subject=request.subject,
+            message_body=request.message
+        )
+        return {"status": "success", "message": "Your message has been sent successfully!"}
+    except Exception as e:
+        logger.error(f"CONTACT ERROR: {e}")
+        raise HTTPException(status_code=500, detail="Failed to send message. Please try again later.")

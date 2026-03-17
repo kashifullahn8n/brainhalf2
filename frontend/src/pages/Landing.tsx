@@ -1,240 +1,647 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Bot, 
-  FileText, 
-  LayoutTemplate, 
-  Library, 
-  ChevronRight, 
-  CheckCircle2,
-  Sparkles,
-  ArrowRight,
-  Shield
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  Bot, FileText, LayoutTemplate, Library,
+  Shield, ArrowRight, Zap, Lock, Star
 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 
-const Landing: React.FC = () => {
+/* ─── tool data ─── */
+const TOOLS = [
+  {
+    icon: Bot,
+    title: 'AI Assistant',
+    desc: 'Chat your way to a perfect CV with real-time AI guidance.',
+    path: '/ai-assistant',
+    accent: '#10b981',
+    glow: 'rgba(16,185,129,0.15)',
+  },
+  {
+    icon: FileText,
+    title: 'CV Builder',
+    desc: 'Five ATS-ready templates. Export to PDF instantly.',
+    path: '/cv-builder',
+    accent: '#3b82f6',
+    glow: 'rgba(59,130,246,0.15)',
+  },
+  {
+    icon: LayoutTemplate,
+    title: 'CV Extractor',
+    desc: 'Parse any PDF or image CV into structured editable data.',
+    path: '/extractor',
+    accent: '#a855f7',
+    glow: 'rgba(168,85,247,0.15)',
+  },
+  {
+    icon: Library,
+    title: 'PDF Merger',
+    desc: 'Combine multiple PDFs into one clean document.',
+    path: '/pdf-merger',
+    accent: '#f97316',
+    glow: 'rgba(249,115,22,0.15)',
+  },
+  {
+    icon: Shield,
+    title: 'PII Redactor',
+    desc: 'Permanently destroy sensitive data from PDF internals.',
+    path: '/redaction-tool',
+    accent: '#ef4444',
+    glow: 'rgba(239,68,68,0.15)',
+  },
+];
 
+/* ─── animated counter ─── */
+const Counter: React.FC<{ to: number; suffix?: string; duration?: number }> = ({
+  to, suffix = '', duration = 1800,
+}) => {
+  const [val, setVal] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !started.current) {
+        started.current = true;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min((now - start) / duration, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          setVal(Math.round(ease * to));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [to, duration]);
+
+  return <span ref={ref}>{val}{suffix}</span>;
+};
+
+/* ─── main ─── */
+const Landing: React.FC = () => {
   const navigate = useNavigate();
 
-  const features = [
-    {
-      title: 'AI Assistant',
-      description: 'Interactive AI-powered CV building with real-time suggestions and guidance.',
-      icon: <Bot className="w-6 h-6 text-emerald-400" />,
-      path: '/ai-assistant',
-      color: 'emerald'
-    },
-    {
-      title: 'CV Builder',
-      description: 'Professional templates and intuitive editor to build ATS-ready resumes.',
-      icon: <FileText className="w-6 h-6 text-blue-400" />,
-      path: '/cv-builder',
-      color: 'blue'
-    },
-    {
-      title: 'CV Extractor',
-      description: 'Extract data from any PDF or Image CV into structured editable fields.',
-      icon: <LayoutTemplate className="w-6 h-6 text-purple-400" />,
-      path: '/extractor',
-      color: 'purple'
-    },
-    {
-      title: 'PDF Merger',
-      description: 'Combine multiple PDF files into a single, well-organized document.',
-      icon: <Library className="w-6 h-6 text-orange-400" />,
-      path: '/pdf-merger',
-      color: 'orange'
-    },
-    {
-      title: 'PII Redactor',
-      description: 'Securely discover and permanently destroy sensitive PII in PDF documents.',
-      icon: <Shield className="w-6 h-6 text-red-400" />,
-      path: '/redaction-tool',
-      color: 'red'
-    }
-  ];
+  const fadeUp = (delay = 0) => ({
+    initial: { opacity: 0, y: 28 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
+  });
+
+  const inView = (delay = 0) => ({
+    initial: { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-60px' },
+    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
+  });
 
   return (
-    <div className="bg-slate-950 min-h-screen text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+    <div
+      className="min-h-screen text-white overflow-x-hidden"
+      style={{ background: 'linear-height(180deg,#020817 0%,#0a1628 100%)', backgroundColor: '#020817' }}
+    >
       <Helmet>
-        <title>Brain Half | AI CV Builder & Professional Career Suite</title>
-        <meta name="description" content="Elevate your career with Brain Half's AI-powered CV builder, professional templates, and intelligent document extraction tools. ATS-friendly and 100% secure." />
-        <meta name="keywords" content="AI CV builder, professional resume maker, online document extractor, AI OCR, PDF merger, ATS friendly resume" />
+        <title>Brain Half | AI CV Builder & Career Tools</title>
+        <meta name="description" content="Build, optimise and manage your professional presence with AI-powered CV builder, templates and document tools." />
       </Helmet>
 
-      {/* Hero Section */}
+      {/* ── background noise + grid ── */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        {/* Grid */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          backgroundImage: `
+            linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
+            linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)
+          `,
+          backgroundSize: '80px 80px',
+        }} />
+        {/* Radial glow top */}
+        <div style={{
+          position: 'absolute', top: '-20%', left: '50%',
+          transform: 'translateX(-50%)',
+          width: '800px', height: '500px',
+          background: 'radial-gradient(ellipse,rgba(16,185,129,0.12) 0%,transparent 70%)',
+        }} />
+        {/* Radial glow bottom right */}
+        <div style={{
+          position: 'absolute', bottom: '10%', right: '-10%',
+          width: '500px', height: '500px',
+          background: 'radial-gradient(ellipse,rgba(59,130,246,0.08) 0%,transparent 70%)',
+        }} />
+      </div>
 
-      <section className="relative overflow-hidden pt-20 pb-16 sm:pt-32 sm:pb-24">
-        {/* Background Gradients */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-500/10 via-slate-950 to-slate-950 opacity-50 blur-3xl pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-8"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Next-Gen Career Tools</span>
-            </motion.div>
-            
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-5xl sm:text-7xl font-extrabold tracking-tight text-white mb-8 leading-[1.1]"
-            >
-              Your Career, <br />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400">Perfectly Engineered.</span>
-            </motion.h1>
-            
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="mt-6 text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed font-medium"
-            >
-              Brain Half provides a suite of intelligent tools designed to help you build, optimize, and manage your professional presence with ease.
-            </motion.p>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4"
-            >
-              <button
-                onClick={() => navigate('/ai-assistant')}
-                className="group relative px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-[0.98] w-full sm:w-auto overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                <span className="flex items-center justify-center gap-2">
-                  Get Started for Free <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </button>
-              <button
-                onClick={() => navigate('/cv-builder')}
-                className="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-2xl transition-all border border-slate-700 active:scale-[0.98] w-full sm:w-auto"
-              >
-                Explore Templates
-              </button>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      {/* ════════════════════════════════
+          HERO
+      ════════════════════════════════ */}
+      <section className="relative z-10 flex flex-col items-center justify-center text-center px-5 pt-28 pb-24 sm:pt-36 sm:pb-32">
 
-      {/* Features Grid */}
-      <section className="py-24 sm:py-32 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feature, idx) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 * idx }}
-                onClick={() => navigate(feature.path)}
-                className="group relative p-8 rounded-[2rem] bg-slate-900 border border-slate-800 hover:border-emerald-500/40 hover:bg-slate-900/80 transition-all cursor-pointer shadow-sm hover:shadow-emerald-500/5"
-              >
-                <div className={`w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-slate-700 transition-all`}>
-                  {feature.icon}
-                </div>
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors">{feature.title}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed mb-6 font-medium">
-                  {feature.description}
-                </p>
-                <div className="flex items-center text-xs font-bold text-emerald-400 uppercase tracking-widest gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                  Launch Tool <ChevronRight className="w-4 h-4" />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Minimal Proof Section */}
-      <section className="py-24 border-t border-slate-900 bg-slate-900/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6 leading-tight">
-                Designed for the <br /> 
-                <span className="text-emerald-400">Modern Professional.</span>
-              </h2>
-              <div className="space-y-6">
-                {[
-                  'ATS-Optimized layouts for maximum visibility.',
-                  'Real-time AI suggestions for skill matching.',
-                  'Seamless export to multiple formats.',
-                  'Encrypted and secure data storage.'
-                ].map((item, i) => (
-                  <motion.div 
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    key={i} 
-                    className="flex items-center gap-3"
-                  >
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <span className="text-slate-300 font-medium">{item}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-            
-            <div className="relative">
-              <div className="absolute inset-0 bg-emerald-500/20 blur-[100px] rounded-full pointer-events-none" />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                className="relative bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-[2.5rem] p-4 shadow-2xl overflow-hidden aspect-video flex items-center justify-center group"
-              >
-                <div className="w-16 h-16 bg-white rounded-3xl p-3 shadow-lg group-hover:scale-110 transition-transform duration-500">
-                  <img src="/logo.png" alt="Brain Half" className="w-full h-full object-contain" />
-                </div>
-                {/* Floating Elements */}
-                <div className="absolute top-10 right-10 bg-emerald-500/20 border border-emerald-500/30 p-4 rounded-2xl backdrop-blur-md animate-bounce" style={{ animationDuration: '4s' }}>
-                  <Sparkles className="text-emerald-400 w-6 h-6" />
-                </div>
-                <div className="absolute bottom-10 left-10 bg-slate-700/50 border border-slate-600 p-4 rounded-2xl backdrop-blur-md animate-bounce" style={{ animationDuration: '3s' }}>
-                  <Bot className="text-white w-6 h-6" />
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 sm:py-32">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            className="text-center bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-[3rem] p-12 sm:p-20 relative overflow-hidden"
+        {/* Badge */}
+        <motion.div {...fadeUp(0)} className="mb-8">
+          <span
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold"
+            style={{
+              background: 'rgba(16,185,129,0.1)',
+              border: '1px solid rgba(16,185,129,0.25)',
+              color: '#10b981',
+              fontFamily: 'system-ui,sans-serif',
+              letterSpacing: '0.05em',
+            }}
           >
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500" />
-            <h2 className="text-4xl font-bold text-white mb-6">Ready to elevate your career?</h2>
-            <p className="text-slate-400 text-lg mb-10 font-medium">
-              Join thousands of professionals building better careers with Brain Half tools.
-            </p>
-            <button
-              onClick={() => navigate('/signup')}
-              className="px-10 py-5 bg-white text-slate-950 font-black rounded-2xl hover:bg-emerald-50 text-xl transition-all shadow-xl active:scale-[0.98]"
+            <Zap size={11} style={{ fill: '#10b981' }} />
+            AI-Powered Career Suite
+          </span>
+        </motion.div>
+
+        {/* Headline */}
+        <motion.h1
+          {...fadeUp(0.1)}
+          className="font-black leading-none tracking-tight mb-6"
+          style={{
+            fontSize: 'clamp(2.8rem,9vw,7.5rem)',
+            fontFamily: 'system-ui, -apple-system, sans-serif',
+            letterSpacing: '-0.03em',
+          }}
+        >
+          Build Your Career
+          <br />
+          <span style={{
+            background: 'linear-gradient(135deg,#10b981 0%,#3b82f6 50%,#a855f7 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+          }}>
+            With AI Precision.
+          </span>
+        </motion.h1>
+
+        {/* Sub */}
+        <motion.p
+          {...fadeUp(0.2)}
+          className="max-w-xl text-lg leading-relaxed mb-10"
+          style={{
+            color: 'rgba(255,255,255,0.5)',
+            fontFamily: 'system-ui,sans-serif',
+          }}
+        >
+          Five professional tools to create, optimise, extract
+          and protect your career documents. Free. Fast. Private.
+        </motion.p>
+
+        {/* CTAs */}
+        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-4 mb-20">
+          <button
+            onClick={() => navigate('/ai-assistant')}
+            className="group relative flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm overflow-hidden transition-all active:scale-[0.97]"
+            style={{
+              background: 'linear-gradient(135deg,#10b981,#059669)',
+              color: '#fff',
+              boxShadow: '0 0 32px rgba(16,185,129,0.35)',
+              fontFamily: 'system-ui,sans-serif',
+            }}
+          >
+            <span>Start for free</span>
+            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+          </button>
+          <button
+            onClick={() => navigate('/cv-builder')}
+            className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97]"
+            style={{
+              background: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: 'rgba(255,255,255,0.8)',
+              fontFamily: 'system-ui,sans-serif',
+            }}
+          >
+            Browse templates
+          </button>
+        </motion.div>
+
+        {/* Social proof strip */}
+        <motion.div
+          {...fadeUp(0.45)}
+          className="flex flex-wrap items-center justify-center gap-6"
+          style={{ fontFamily: 'system-ui,sans-serif' }}
+        >
+          {[
+            { icon: <Star size={13} fill="#f59e0b" color="#f59e0b" />, text: '5 powerful tools' },
+            { icon: <Lock size={13} color="#10b981" />, text: 'Zero data stored' },
+            { icon: <Zap size={13} color="#3b82f6" fill="#3b82f6" />, text: '100% free to use' },
+          ].map((item, i) => (
+            <span key={i} className="flex items-center gap-1.5 text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+              {item.icon}
+              {item.text}
+            </span>
+          ))}
+        </motion.div>
+      </section>
+
+      {/* ════════════════════════════════
+          TOOLS GRID
+      ════════════════════════════════ */}
+      <section className="relative z-10 px-5 sm:px-8 lg:px-16 pb-32 max-w-7xl mx-auto">
+
+        {/* Section label */}
+        <motion.div {...inView(0)} className="flex items-center gap-4 mb-10">
+          <div style={{ height: 1, width: 32, background: 'rgba(255,255,255,0.15)' }} />
+          <span
+            className="text-xs font-semibold uppercase"
+            style={{
+              color: 'rgba(255,255,255,0.3)',
+              letterSpacing: '0.2em',
+              fontFamily: 'system-ui,sans-serif',
+            }}
+          >
+            The Suite
+          </span>
+        </motion.div>
+
+        {/* Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {TOOLS.map((tool, i) => {
+            const Icon = tool.icon;
+            return (
+              <motion.div
+                key={tool.title}
+                {...inView(i * 0.07)}
+                onClick={() => navigate(tool.path)}
+                className="group relative cursor-pointer rounded-2xl p-6 transition-all duration-300"
+                style={{
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                }}
+                whileHover={{
+                  background: 'rgba(255,255,255,0.06)',
+                  borderColor: `${tool.accent}40`,
+                  y: -4,
+                }}
+              >
+                {/* Glow on hover */}
+                <div
+                  className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                  style={{
+                    background: `radial-gradient(ellipse at top left, ${tool.glow}, transparent 70%)`,
+                  }}
+                />
+
+                {/* Icon */}
+                <div
+                  className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
+                  style={{
+                    background: `${tool.accent}18`,
+                    border: `1px solid ${tool.accent}30`,
+                  }}
+                >
+                  <Icon size={20} style={{ color: tool.accent }} />
+                </div>
+
+                {/* Text */}
+                <h3
+                  className="font-bold text-base mb-2 text-white"
+                  style={{ fontFamily: 'system-ui,sans-serif' }}
+                >
+                  {tool.title}
+                </h3>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{
+                    color: 'rgba(255,255,255,0.45)',
+                    fontFamily: 'system-ui,sans-serif',
+                  }}
+                >
+                  {tool.desc}
+                </p>
+
+                {/* Arrow */}
+                <div
+                  className="mt-5 flex items-center gap-1.5 text-xs font-semibold opacity-0 group-hover:opacity-100 transition-all translate-x-0 group-hover:translate-x-1 duration-300"
+                  style={{ color: tool.accent, fontFamily: 'system-ui,sans-serif' }}
+                >
+                  Open tool <ArrowRight size={13} />
+                </div>
+              </motion.div>
+            );
+          })}
+
+          {/* CTA card */}
+          <motion.div
+            {...inView(TOOLS.length * 0.07)}
+            onClick={() => navigate('/signup')}
+            className="group cursor-pointer rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 sm:col-span-2 lg:col-span-1"
+            style={{
+              background: 'linear-gradient(135deg,rgba(16,185,129,0.15),rgba(59,130,246,0.10))',
+              border: '1px solid rgba(16,185,129,0.25)',
+            }}
+            whileHover={{ y: -4 }}
+          >
+            <div>
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
+                style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(16,185,129,0.4)' }}
+              >
+                <Zap size={20} fill="#10b981" color="#10b981" />
+              </div>
+              <h3
+                className="font-bold text-base mb-2 text-white"
+                style={{ fontFamily: 'system-ui,sans-serif' }}
+              >
+                Get started free
+              </h3>
+              <p
+                className="text-sm leading-relaxed"
+                style={{ color: 'rgba(255,255,255,0.5)', fontFamily: 'system-ui,sans-serif' }}
+              >
+                Create your account and access all five tools instantly.
+              </p>
+            </div>
+            <div
+              className="mt-6 flex items-center gap-2 text-sm font-bold group-hover:gap-3 transition-all"
+              style={{ color: '#10b981', fontFamily: 'system-ui,sans-serif' }}
             >
-              Sign Up for Free
-            </button>
+              Sign up for free <ArrowRight size={15} />
+            </div>
           </motion.div>
         </div>
+      </section>
+
+      {/* ════════════════════════════════
+          STATS BAR
+      ════════════════════════════════ */}
+      <section
+        className="relative z-10 px-5 sm:px-8 lg:px-16 py-16 max-w-7xl mx-auto"
+        style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+          {[
+            { value: 5, suffix: '', label: 'Tools in one place' },
+            { value: 100, suffix: '%', label: 'Free to use' },
+            { value: 0, suffix: '', label: 'Data ever stored' },
+            { value: 5, suffix: '+', label: 'CV templates' },
+          ].map((s, i) => (
+            <motion.div key={i} {...inView(i * 0.08)} className="text-center">
+              <div
+                className="text-4xl font-black mb-1"
+                style={{
+                  fontFamily: 'system-ui,sans-serif',
+                  background: 'linear-gradient(135deg,#10b981,#3b82f6)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                <Counter to={s.value} suffix={s.suffix} />
+              </div>
+              <div
+                className="text-xs"
+                style={{ color: 'rgba(255,255,255,0.35)', fontFamily: 'system-ui,sans-serif' }}
+              >
+                {s.label}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ════════════════════════════════
+          FEATURES SPLIT
+      ════════════════════════════════ */}
+      <section
+        className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-7xl mx-auto"
+        style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+          {/* Left */}
+          <motion.div {...inView(0)}>
+            <span
+              className="text-xs font-semibold uppercase tracking-widest mb-4 block"
+              style={{ color: '#10b981', fontFamily: 'system-ui,sans-serif' }}
+            >
+              Why Brain Half
+            </span>
+            <h2
+              className="text-4xl sm:text-5xl font-black leading-tight text-white mb-10"
+              style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.02em' }}
+            >
+              Everything a modern<br />professional needs.
+            </h2>
+
+            <div className="space-y-5">
+              {[
+                {
+                  icon: <Zap size={15} color="#10b981" />,
+                  bg: 'rgba(16,185,129,0.1)',
+                  label: 'ATS-Optimised layouts',
+                  sub: 'Every template passes modern applicant tracking systems.',
+                },
+                {
+                  icon: <Bot size={15} color="#3b82f6" />,
+                  bg: 'rgba(59,130,246,0.1)',
+                  label: 'Real-time AI suggestions',
+                  sub: 'AI matches your skills and experience to the target role.',
+                },
+                {
+                  icon: <Shield size={15} color="#a855f7" />,
+                  bg: 'rgba(168,85,247,0.1)',
+                  label: 'True PII destruction',
+                  sub: 'Data wiped from PDF internals — not just hidden visually.',
+                },
+                {
+                  icon: <Lock size={15} color="#f97316" />,
+                  bg: 'rgba(249,115,22,0.1)',
+                  label: 'Zero data retention',
+                  sub: 'Your files are processed and immediately discarded.',
+                },
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  {...inView(0.1 + i * 0.08)}
+                  className="flex items-start gap-4"
+                >
+                  <div
+                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ background: item.bg }}
+                  >
+                    {item.icon}
+                  </div>
+                  <div>
+                    <p
+                      className="text-sm font-bold text-white mb-0.5"
+                      style={{ fontFamily: 'system-ui,sans-serif' }}
+                    >
+                      {item.label}
+                    </p>
+                    <p
+                      className="text-xs leading-relaxed"
+                      style={{ color: 'rgba(255,255,255,0.4)', fontFamily: 'system-ui,sans-serif' }}
+                    >
+                      {item.sub}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right — terminal-style card */}
+          <motion.div {...inView(0.2)} className="relative flex justify-center">
+            <div className="absolute inset-0 pointer-events-none"
+              style={{ background: 'radial-gradient(ellipse,rgba(16,185,129,0.12),transparent 70%)' }}
+            />
+            <div
+              className="relative w-full max-w-sm rounded-2xl overflow-hidden"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.1)',
+              }}
+            >
+              {/* Terminal bar */}
+              <div
+                className="flex items-center gap-2 px-4 py-3"
+                style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.03)' }}
+              >
+                <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
+                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
+                <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
+                <span
+                  className="ml-2 text-xs"
+                  style={{ color: 'rgba(255,255,255,0.3)', fontFamily: 'monospace' }}
+                >
+                  brain-half — cv-generator
+                </span>
+              </div>
+
+              {/* Content */}
+              <div className="p-5 space-y-3" style={{ fontFamily: 'monospace', fontSize: 12 }}>
+                {[
+                  { c: '#10b981', t: '✓ Analysing job description...' },
+                  { c: '#10b981', t: '✓ Matching skills to ATS keywords...' },
+                  { c: '#10b981', t: '✓ Generating professional summary...' },
+                  { c: '#10b981', t: '✓ Building 2-page layout...' },
+                  { c: '#3b82f6', t: '→ Exporting PDF...' },
+                ].map((line, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -8 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + i * 0.15 }}
+                    style={{ color: line.c }}
+                  >
+                    {line.t}
+                  </motion.div>
+                ))}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: [0, 1, 0] }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 1.2, duration: 1, repeat: Infinity }}
+                  style={{ color: '#10b981', display: 'inline-block' }}
+                >
+                  █
+                </motion.div>
+              </div>
+
+              {/* Success banner */}
+              <div
+                className="mx-4 mb-4 rounded-xl px-4 py-3 flex items-center gap-3"
+                style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)' }}
+              >
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ background: 'rgba(16,185,129,0.2)' }}
+                >
+                  <FileText size={15} color="#10b981" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-white" style={{ fontFamily: 'system-ui' }}>CV Ready</p>
+                  <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.4)', fontFamily: 'system-ui' }}>
+                    ATS score: 94% · 2 pages
+                  </p>
+                </div>
+                <div
+                  className="ml-auto text-xs font-semibold"
+                  style={{ color: '#10b981', fontFamily: 'system-ui' }}
+                >
+                  Download
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════
+          CTA SECTION
+      ════════════════════════════════ */}
+      <section
+        className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-5xl mx-auto"
+        style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+      >
+        <motion.div
+          {...inView(0)}
+          className="relative rounded-3xl overflow-hidden text-center px-8 py-16 sm:py-20"
+          style={{
+            background: 'linear-gradient(135deg,rgba(16,185,129,0.12) 0%,rgba(59,130,246,0.08) 50%,rgba(168,85,247,0.08) 100%)',
+            border: '1px solid rgba(16,185,129,0.2)',
+          }}
+        >
+          {/* Top glow */}
+          <div
+            className="absolute top-0 left-0 right-0 h-px"
+            style={{ background: 'linear-gradient(90deg,transparent,#10b981,#3b82f6,#a855f7,transparent)' }}
+          />
+
+          <motion.h2
+            {...inView(0.1)}
+            className="text-3xl sm:text-5xl font-black text-white mb-4"
+            style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.02em' }}
+          >
+            Ready to level up?
+          </motion.h2>
+
+          <motion.p
+            {...inView(0.2)}
+            className="text-base mb-10 max-w-md mx-auto"
+            style={{ color: 'rgba(255,255,255,0.45)', fontFamily: 'system-ui,sans-serif' }}
+          >
+            Join professionals building better careers with Brain Half.
+            Free, fast and completely private.
+          </motion.p>
+
+          <motion.div {...inView(0.3)} className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              onClick={() => navigate('/signup')}
+              className="flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97]"
+              style={{
+                background: 'linear-gradient(135deg,#10b981,#059669)',
+                color: '#fff',
+                boxShadow: '0 0 32px rgba(16,185,129,0.3)',
+                fontFamily: 'system-ui,sans-serif',
+              }}
+            >
+              Create free account <ArrowRight size={16} />
+            </button>
+            <button
+              onClick={() => navigate('/cv-builder')}
+              className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97]"
+              style={{
+                background: 'rgba(255,255,255,0.07)',
+                border: '1px solid rgba(255,255,255,0.12)',
+                color: 'rgba(255,255,255,0.7)',
+                fontFamily: 'system-ui,sans-serif',
+              }}
+            >
+              Explore CV Builder
+            </button>
+          </motion.div>
+        </motion.div>
       </section>
     </div>
   );
 };
+
 
 export default Landing;

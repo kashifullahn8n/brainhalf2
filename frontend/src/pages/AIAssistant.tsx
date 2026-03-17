@@ -1,19 +1,15 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Send, User, Bot, Download, FileText, Loader2,
-  FileOutput, X, FilePlus, Layers,
-  Eye, EyeOff, RotateCcw, Maximize2, Minimize2,
-  Pencil, Trash2, RefreshCw, MessageSquare, History,
-  Plus, History as HistoryIcon, LogIn, Save,
-  ZoomIn, ZoomOut, ChevronDown
+  Send, User, Bot, Loader2, FilePlus,
+  X, Plus, MessageSquare, Trash2,
+  Sparkles, ChevronRight, RotateCcw,
+  PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
-
 import remarkGfm from 'remark-gfm';
 import useCVStore, { CVStore } from '../store/useCVStore';
-import Templates from './CVBuilder/Templates';
 import axios from 'axios';
 import { useReactToPrint } from 'react-to-print';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -22,10 +18,9 @@ import { useAuth } from '../context/AuthContext';
 import CVPreview from '../components/CVPreview';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 
-
-/* ------------------------------------------------------------------ */
-/*  Types                                                              */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────
+   TYPES
+───────────────────────────────────────────── */
 interface Message {
   role: 'user' | 'assistant' | 'system';
   content: string;
@@ -38,562 +33,490 @@ interface ChatResponse {
   download: string | null;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Component                                                          */
-/* ------------------------------------------------------------------ */
+/* ─────────────────────────────────────────────
+   QUICK PROMPTS shown in empty state
+───────────────────────────────────────────── */
+const QUICK_PROMPTS = [
+  { label: 'Build my CV from scratch', icon: <FilePlus size={14} /> },
+  { label: 'Improve my professional summary', icon: <Sparkles size={14} /> },
+  { label: 'Make my CV ATS-friendly', icon: <ChevronRight size={14} /> },
+  { label: 'Review and fix my CV', icon: <RotateCcw size={14} /> },
+];
+
+/* ─────────────────────────────────────────────
+   MAIN COMPONENT
+───────────────────────────────────────────── */
 const AIAssistant: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { isAuthenticated } = useAuth();
 
-  // ── State ──
-  const [showPreview, setShowPreview] = useState(true);
+  /* ── state ── */
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [activeThreadId, setActiveThreadId] = useState<string>(() => {
-    return localStorage.getItem('chat_thread_id') || Math.random().toString(36).substr(2, 9);
-  });
+  const [activeThreadId, setActiveThreadId] = useState<string>(() =>
+    localStorage.getItem('chat_thread_id') || Math.random().toString(36).substr(2, 9)
+  );
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [cvScale, setCvScale] = useState(0.6);
   const [showAuthModal, setShowAuthModal] = useState(false);
-
-  // ── History State ──
-  const [history, setHistory] = useState<Array<{ id: string, title: string }>>([]);
-  const [showHistory, setShowHistory] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
+  const [history, setHistory] = useState<Array<{ id: string; title: string }>>([]);
 
-  // ── Refs ──
+  /* ── refs ── */
   const componentRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // ── Store ──
+  /* ── store ── */
   const cvData = useCVStore((s: CVStore) => s.cvData);
   const setCVData = useCVStore((s: CVStore) => s.setCVData);
   const clearData = useCVStore((s: CVStore) => s.clearData);
-  const selectedTemplate = useCVStore((s) => s.selectedTemplate);
-  const setTemplate = useCVStore((s) => s.setTemplate);
+  const selectedTemplate = useCVStore(s => s.selectedTemplate);
+  const setTemplate = useCVStore(s => s.setTemplate);
 
-  // ── Load thread list from backend ──
+  /* ── load threads ── */
   const loadThreads = useCallback(async () => {
-    if (!isAuthenticated) {
-      setHistory([]);
-      return;
-    }
+    if (!isAuthenticated) { setHistory([]); return; }
     try {
-      const response = await axios.get(`${API_URL}/chat/threads`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      const res = await axios.get(`${API_URL}/chat/threads`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
-      setHistory(response.data.threads.map((t: any) => ({
-        id: t.id,
-        title: t.title
-      })));
-    } catch (error) {
-      console.error('Failed to load threads:', error);
-    }
+      setHistory(res.data.threads.map((t: any) => ({ id: t.id, title: t.title })));
+    } catch { /* silent */ }
   }, [isAuthenticated]);
 
-  useEffect(() => {
-    loadThreads();
-  }, [loadThreads]);
+  useEffect(() => { loadThreads(); }, [loadThreads]);
 
-  // ── Load message history for active thread ──
+  /* ── load messages for active thread ── */
   useEffect(() => {
-    const loadMessages = async () => {
-      if (!isAuthenticated || !activeThreadId) {
-        setMessages([]);
-        return;
-      }
+    const load = async () => {
+      if (!isAuthenticated || !activeThreadId) { setMessages([]); return; }
       setIsLoadingThread(true);
       try {
-        const response = await axios.get(`${API_URL}/chat/threads/${activeThreadId}/messages`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        const res = await axios.get(`${API_URL}/chat/threads/${activeThreadId}/messages`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
-        const threadMessages = response.data.messages || [];
-        setMessages(threadMessages.map((m: any) => ({
-          role: m.role as 'user' | 'assistant',
-          content: m.content || ''
-        })));
-
-        // Load CV snapshot from last assistant message if available
-        const lastAssistantMsg = [...threadMessages].reverse().find((m: any) => m.role === 'assistant');
-        if (lastAssistantMsg?.cv_snapshot) {
-          setCVData(lastAssistantMsg.cv_snapshot);
-        }
-      } catch (error) {
-        console.error('Failed to load messages:', error);
-        setMessages([]);
-      } finally {
-        setIsLoadingThread(false);
-      }
+        const msgs = res.data.messages || [];
+        setMessages(msgs.map((m: any) => ({ role: m.role as 'user' | 'assistant', content: m.content || '' })));
+        const lastAI = [...msgs].reverse().find((m: any) => m.role === 'assistant');
+        if (lastAI?.cv_snapshot) setCVData(lastAI.cv_snapshot);
+      } catch { setMessages([]); }
+      finally { setIsLoadingThread(false); }
     };
-
-    loadMessages();
+    load();
   }, [activeThreadId, isAuthenticated, setCVData]);
 
-  // ── Database Sync ──
+  /* ── auto-save CV ── */
   const saveCVToDB = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      await axios.post(`${API_URL}/cv/save`, {
-        content: cvData,
-        filename: `${cvData.personalInfo.firstName || 'My'} CV`
-      }, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
-    } catch (e) {
-      console.error("Auto-save failed", e);
-    }
+      await axios.post(`${API_URL}/cv/save`,
+        { content: cvData, filename: `${cvData.personalInfo.firstName || 'My'} CV` },
+        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      );
+    } catch { /* silent */ }
   }, [cvData, isAuthenticated]);
 
   useEffect(() => {
-    const timer = setTimeout(saveCVToDB, 2000);
-    return () => clearTimeout(timer);
+    const t = setTimeout(saveCVToDB, 2000);
+    return () => clearTimeout(t);
   }, [cvData, saveCVToDB]);
 
-  // ── Check if CV has content ──
-  const hasCVContent = cvData.personalInfo.firstName || cvData.personalInfo.lastName || cvData.experience.length > 0 || cvData.education.length > 0 || cvData.skills.length > 0;
-
-  // ── Prevent accidental refresh ──
+  /* ── scroll to bottom ── */
   useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (messages.length > 0 || hasCVContent) {
-        const msg = "Are you sure you want to refresh? Your temporary session data might be cleared.";
-        e.preventDefault();
-        e.returnValue = msg;
-        return msg;
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [messages, hasCVContent]);
-
-  // ── Print ──
-  const handlePrint = useReactToPrint({
-    contentRef: componentRef,
-    documentTitle: 'My_AI_CV',
-  });
-
-  // ── Auto-scroll ──
-  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+  }, [messages]);
 
+  /* ── auto-resize textarea ── */
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, scrollToBottom]);
-
-  // ── Auto-resize textarea ──
-  useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 150) + 'px';
-    }
+    if (!textareaRef.current) return;
+    textareaRef.current.style.height = 'auto';
+    textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 148) + 'px';
   }, [input]);
 
-  // ── RTL detection ──
-  const isRTL = (text: string) => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
+  /* ── RTL detection ── */
+  const isRTL = (t: string) =>
+    /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(t);
 
-  // ── CV Update — simplified, store already deep-merges ──
-  const applyCVUpdate = useCallback((cvUpdate: Record<string, any>) => {
-    if (!cvUpdate || Object.keys(cvUpdate).length === 0) return;
-    setCVData(cvUpdate);
-    setShowPreview(true);
+  /* ── apply CV update ── */
+  const applyCVUpdate = useCallback((update: Record<string, any>) => {
+    if (!update || !Object.keys(update).length) return;
+    setCVData(update);
   }, [setCVData]);
 
-  // ── Send message ──
-  const handleSend = async () => {
-    const trimmed = input.trim();
-    if (!trimmed || isLoading) return;
+  /* ── send message ── */
+  const handleSend = useCallback(async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
+    if (!text || isLoading) return;
 
-    const userMessage: Message = { role: 'user', content: trimmed };
-    setMessages(prev => [...prev, userMessage]);
+    setMessages(prev => [...prev, { role: 'user', content: text }]);
     setInput('');
     setIsLoading(true);
 
     try {
-      const response = await axios.post<ChatResponse>(`${API_URL}/chat`, {
-        messages: [{ role: 'user', content: trimmed }],
-        thread_id: activeThreadId,
-      }, {
-        headers: isAuthenticated ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {}
-      });
-
-      const data = response.data;
-      const displayContent = data.content?.split('DOWNLOAD_PATH:')[0]?.trim() ?? '';
-      
-      setMessages(prev => [...prev, { role: 'assistant', content: displayContent }]);
-
-      if (data.cv_update) {
-        applyCVUpdate(data.cv_update);
-      }
-      
-      // If this was the first message in a new thread, refresh history
-      if (messages.length === 0) {
-        loadThreads();
-      }
-    } catch (error: any) {
-      console.error("Chat Error:", error);
-      let errorMessage = "⚠️ Something went wrong. Please try again.";
-      if (error.response?.status === 401) errorMessage = "⚠️ Session expired. Please log in again.";
-      else if (error.response?.status === 429) errorMessage = "⏳ Too many requests. Please wait a moment.";
-      
-      setMessages(prev => [...prev, { role: 'assistant', content: errorMessage }]);
+      const res = await axios.post<ChatResponse>(`${API_URL}/chat`,
+        { messages: [{ role: 'user', content: text }], thread_id: activeThreadId },
+        { headers: isAuthenticated ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {} }
+      );
+      const data = res.data;
+      const display = data.content?.split('DOWNLOAD_PATH:')[0]?.trim() ?? '';
+      setMessages(prev => [...prev, { role: 'assistant', content: display }]);
+      if (data.cv_update) applyCVUpdate(data.cv_update);
+      if (messages.length === 0) loadThreads();
+    } catch (err: any) {
+      const status = err.response?.status;
+      const msg = status === 401 ? '⚠️ Session expired. Please log in again.'
+        : status === 429 ? '⏳ Too many requests. Please wait a moment.'
+          : '⚠️ Something went wrong. Please try again.';
+      setMessages(prev => [...prev, { role: 'assistant', content: msg }]);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [input, isLoading, activeThreadId, isAuthenticated, messages.length, applyCVUpdate, loadThreads]);
 
-  // ── Reset chat / New Chat ──
+  /* ── new chat ── */
   const startNewChat = async () => {
     if (!isAuthenticated) {
-      const newId = Math.random().toString(36).substr(2, 9);
-      setActiveThreadId(newId);
+      setActiveThreadId(Math.random().toString(36).substr(2, 9));
       setMessages([]);
       clearData();
       return;
     }
-
     try {
-      const response = await axios.post(`${API_URL}/chat/threads`, { title: 'New Chat' }, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
-      setActiveThreadId(response.data.thread_id);
+      const res = await axios.post(`${API_URL}/chat/threads`, { title: 'New Chat' },
+        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      );
+      setActiveThreadId(res.data.thread_id);
       setMessages([]);
       clearData();
       loadThreads();
-    } catch (error) {
-      console.error('Failed to create new thread:', error);
-    }
+    } catch { /* silent */ }
   };
 
-  const loadHistoryChat = (id: string) => {
-    setActiveThreadId(id);
-  };
-
-  const deleteHistoryChat = async (id: string) => {
-    if (!isAuthenticated) {
-      setHistory(prev => prev.filter(h => h.id !== id));
-      return;
-    }
-
+  const deleteThread = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isAuthenticated) { setHistory(p => p.filter(h => h.id !== id)); return; }
     try {
-      await axios.delete(`${API_URL}/chat/threads/${id}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
+      await axios.delete(`${API_URL}/chat/threads/${id}`,
+        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      );
       loadThreads();
-      if (activeThreadId === id) {
-        startNewChat();
-      }
-    } catch (error) {
-      console.error('Failed to delete thread:', error);
-    }
+      if (activeThreadId === id) startNewChat();
+    } catch { /* silent */ }
   };
 
-  const handleClearCV = () => {
-    clearData();
-  };
+  const handlePrint = useReactToPrint({ contentRef: componentRef, documentTitle: 'My_AI_CV' });
 
-  const handleUpdateCVContent = () => {
-    const msg = 'Please update my CV with professional content based on our conversation so far.';
-    setInput(msg);
-    handleSend();
-  };
+  const hasCVContent = cvData.personalInfo.firstName || cvData.personalInfo.lastName
+    || cvData.experience.length > 0 || cvData.education.length > 0 || cvData.skills.length > 0;
 
-  // ── Template options ──
-  const templateOptions = [
-    { name: 'Modern', value: 'modern' },
-    { name: 'Professional', value: 'professional' },
-    { name: 'Creative', value: 'creative' },
-    { name: 'Elegant', value: 'elegant' },
-    { name: 'Executive', value: 'two-column' },
-  ];
-
-  // ── Quick actions for empty state ──
-  const quickActions = [
-    {
-      title: 'Create a CV',
-      desc: 'Build a professional CV from scratch with AI guidance.',
-      icon: <FilePlus size={24} />,
-      gradient: 'from-emerald-500 to-teal-600',
-      action: () => {
-        setInput('I want to create a professional CV');
-        handleSend();
-      }
-    }
-  ];
-
-  /* ================================================================ */
-  /*  RENDER                                                           */
-  /* ================================================================ */
+  /* ================================================================
+     RENDER
+  ================================================================ */
   return (
-    <div className="flex h-[calc(100vh-56px)] bg-slate-950 overflow-hidden relative font-sans text-white">
+    <div className="flex h-[calc(100vh-56px)] bg-slate-950 overflow-hidden text-white">
       <Helmet>
-        <title>Brain Half AI | Your Professional Career & Document Assistant</title>
-        <meta name="description" content="Meet your new AI career assistant. Brain Half AI helps you optimize your CV, answer professional queries, and automate document tasks in real-time." />
-        <meta name="keywords" content="AI assistant, career AI, CV optimizer, professional AI helper, Brain Half assistant" />
+        <title>AI Assistant | Brain Half</title>
+        <meta name="description" content="AI-powered career assistant. Build and optimise your CV through conversation." />
       </Helmet>
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/*  LEFT: Chat Panel                                          */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <div className={`flex flex-col bg-slate-900 border-r border-slate-800 transition-all duration-500 ${showPreview ? 'w-full lg:w-[520px] xl:w-[740px]' : 'w-full max-w-3xl mx-auto'
-        }`}>
-
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowHistory(!showHistory)}
-              className="p-2 -ml-2 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 transition-all lg:hidden"
-            >
-              <HistoryIcon size={20} />
-            </button>
-            <div className="flex items-center justify-center">
-              <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-500/5">
-                <Bot size={32} />
-              </div>
+      {/* ══════════════════════════════════════════
+          HISTORY SIDEBAR
+      ══════════════════════════════════════════ */}
+      <AnimatePresence initial={false}>
+        {sidebarOpen && (
+          <motion.aside
+            key="sidebar"
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: 220, opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            className="hidden xl:flex flex-col bg-slate-900 border-r border-slate-800 shrink-0 overflow-hidden"
+          >
+            {/* Sidebar header */}
+            <div className="flex items-center justify-between px-4 py-4 border-b border-slate-800 shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+                Chat History
+              </span>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="p-1 rounded-lg text-slate-600 hover:text-slate-300 hover:bg-slate-800 transition-all"
+              >
+                <PanelLeftClose size={14} />
+              </button>
             </div>
+
+            {/* Thread list */}
+            <div className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5 scrollbar-none">
+              {history.length === 0 ? (
+                <div className="px-3 py-8 text-center">
+                  <MessageSquare size={20} className="text-slate-700 mx-auto mb-2" />
+                  <p className="text-[11px] text-slate-600">No chats yet</p>
+                </div>
+              ) : (
+                history.map(chat => (
+                  <div
+                    key={chat.id}
+                    onClick={() => setActiveThreadId(chat.id)}
+                    className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer transition-all ${activeThreadId === chat.id
+                        ? 'bg-emerald-500/10 text-emerald-400'
+                        : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
+                      }`}
+                  >
+                    <MessageSquare size={12} className="shrink-0" />
+                    <span className="text-[11px] font-medium truncate flex-1">{chat.title}</span>
+                    <button
+                      onClick={e => deleteThread(chat.id, e)}
+                      className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-red-400 transition-all shrink-0"
+                    >
+                      <Trash2 size={11} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* New chat button */}
+            <div className="p-3 border-t border-slate-800 shrink-0">
+              <button
+                onClick={startNewChat}
+                className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all"
+              >
+                <Plus size={13} /> New Chat
+              </button>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* ══════════════════════════════════════════
+          MAIN CHAT PANEL
+      ══════════════════════════════════════════ */}
+      <div className="flex flex-col flex-1 min-w-0 bg-slate-900 border-r border-slate-800 overflow-hidden">
+
+        {/* Chat header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 shrink-0">
+          <div className="flex items-center gap-3">
+            {/* Sidebar toggle */}
+            <button
+              onClick={() => setSidebarOpen(p => !p)}
+              className="hidden xl:flex p-2 rounded-lg text-slate-600 hover:text-slate-300 hover:bg-slate-800 transition-all"
+              title="Toggle history"
+            >
+              {sidebarOpen
+                ? <PanelLeftClose size={16} />
+                : <PanelLeftOpen size={16} />
+              }
+            </button>
+
+            {/* Avatar */}
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="Brain Half" className="w-6 h-6 object-contain" />
+            </div>
+
             <div>
-              <h1 className="font-bold text-white text-base tracking-tight">Brain Half</h1>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                <span className="text-[11px] text-slate-400 font-medium">Online • AI Intelligence</span>
+              <p className="text-sm font-bold text-white leading-none">Brain Half AI</p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[10px] text-slate-500 font-medium">Online · Multilingual</span>
               </div>
             </div>
           </div>
+
+          {/* Header actions */}
           <div className="flex items-center gap-1">
             <button
               onClick={startNewChat}
-              className="p-2 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-slate-800 transition-all font-medium flex items-center gap-2"
-              title="New Chat"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-all"
             >
-              <Plus size={20} />
-              <span className="hidden sm:inline text-xs">New Chat</span>
+              <Plus size={14} />
+              <span className="hidden sm:inline">New chat</span>
             </button>
           </div>
         </div>
 
-        <div className="flex flex-1 overflow-hidden">
-          {/* History Sidebar */}
-          <AnimatePresence>
-            {showHistory && (
-              <motion.div
-                initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 200, opacity: 1 }}
-                exit={{ width: 0, opacity: 0 }}
-                className="hidden xl:flex flex-col bg-slate-900/40 border-r border-slate-800/80 overflow-hidden shrink-0"
-              >
-                <div className="p-4 flex-1 overflow-y-auto space-y-2 scrollbar-none">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-2">Recent Chats</div>
-                  {history.map((chat) => (
-                    <div
-                      key={chat.id}
-                      className={`group flex items-center gap-2 p-2.5 rounded-xl cursor-pointer transition-all ${activeThreadId === chat.id
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                        }`}
-                      onClick={() => loadHistoryChat(chat.id)}
-                    >
-                      <MessageSquare size={14} className="shrink-0" />
-                      <span className="text-xs font-medium truncate flex-1">{chat.title}</span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteHistoryChat(chat.id);
-                        }}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-400 transition-all"
-                      >
-                        <Trash2 size={12} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="p-4 border-t border-slate-800/50">
-                  <button
-                    onClick={startNewChat}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition-all shadow-sm"
-                  >
-                    <Plus size={14} /> New Session
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-5 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent">
 
-          {/* Chat Interface */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto px-6 py-8 space-y-6 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-              {(messages.length === 0 && !isLoadingThread) ? (
-                /* ── Empty State ── */
-                <div className="flex flex-col items-center justify-center h-full px-4">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="text-center mb-10"
-                  >
-                    <div className="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
-                      <Bot size={40} className="text-emerald-400" />
-                    </div>
-                    <h2 className="text-3xl font-bold text-white mb-3 tracking-tight">
-                      Welcome to Brain Half
-                    </h2>
-                    <p className="text-slate-400 text-base max-w-sm font-medium">
-                      Your personal AI expert for building premium, ATS-ready resumes in minutes.
-                    </p>
-                  </motion.div>
+          {/* ── Empty state ── */}
+          {messages.length === 0 && !isLoadingThread && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-center justify-center h-full text-center px-4 pt-8 pb-4"
+            >
+              {/* Icon */}
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-5">
+                <Bot size={28} className="text-emerald-400" />
+              </div>
 
-                  <div className="w-full max-w-md">
-                    {quickActions.map((card, idx) => (
-                      <motion.button
-                        key={idx}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.1 }}
-                        onClick={card.action}
-                        className="group w-full flex items-center gap-5 p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 hover:border-emerald-500/40 hover:bg-slate-800 transition-all text-left mb-4"
-                      >
-                        <div className={`w-14 h-14 bg-gradient-to-br ${card.gradient} rounded-2xl flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform shadow-lg`}>
-                          {card.icon}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors uppercase tracking-wide">{card.title}</h3>
-                          <p className="text-sm text-slate-500 mt-1 leading-relaxed font-medium">{card.desc}</p>
-                        </div>
-                      </motion.button>
-                    ))}
-                  </div>
+              <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">
+                How can I help you?
+              </h2>
+              <p className="text-sm text-slate-500 max-w-xs mb-8 leading-relaxed">
+                I can build your CV, improve your summary, match ATS keywords, and more.
+              </p>
+
+              {/* Quick prompt pills */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-sm">
+                {QUICK_PROMPTS.map((p, i) => (
+                  <motion.button
+                    key={i}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.07 }}
+                    onClick={() => handleSend(p.label)}
+                    className="flex items-center gap-2.5 px-4 py-3 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-emerald-500/30 rounded-xl text-left transition-all group"
+                  >
+                    <span className="text-slate-600 group-hover:text-emerald-400 transition-colors shrink-0">
+                      {p.icon}
+                    </span>
+                    <span className="text-xs font-medium text-slate-400 group-hover:text-slate-200 transition-colors">
+                      {p.label}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ── Loading thread ── */}
+          {isLoadingThread && (
+            <div className="flex justify-center py-8">
+              <Loader2 size={20} className="text-emerald-500 animate-spin" />
+            </div>
+          )}
+
+          {/* ── Message list ── */}
+          {messages.map((msg, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className={`flex items-end gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+            >
+              {/* Avatar */}
+              {msg.role !== 'system' && (
+                <div className="shrink-0 mb-0.5">
+                  {msg.role === 'user' ? (
+                    <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center">
+                      <User size={15} color="white" />
+                    </div>
+                  ) : (
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center p-1">
+                      <img src="/logo.png" alt="AI" className="w-full h-full object-contain" />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Bubble */}
+              {msg.role === 'system' ? (
+                <div className="mx-auto px-4 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  {msg.content}
                 </div>
               ) : (
-                /* ── Message List ── */
-                <>
-                  {isLoadingThread && (
-                      <div className="flex justify-center py-4">
-                          <Loader2 className="w-6 h-6 text-emerald-500 animate-spin" />
-                      </div>
+                <div
+                  dir={isRTL(msg.content) ? 'rtl' : 'ltr'}
+                  className={`max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${msg.role === 'user'
+                      ? 'bg-emerald-600 text-white rounded-br-sm'
+                      : 'bg-slate-800 border border-slate-700/50 text-slate-100 rounded-bl-sm'
+                    }`}
+                >
+                  {msg.role === 'assistant' ? (
+                    <div className="prose prose-invert prose-emerald prose-sm max-w-none prose-p:my-1.5 prose-li:my-0.5 prose-headings:text-emerald-400 prose-strong:text-white prose-a:text-emerald-400 break-words">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {msg.content.split('DOWNLOAD_PATH:')[0]}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    <span>{msg.content.split('DOWNLOAD_PATH:')[0]}</span>
                   )}
-                  {messages.map((msg, idx) => (
-                    <motion.div
-                      key={idx}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className={`flex ${msg.role === 'user' ? 'justify-end' : msg.role === 'system' ? 'justify-center' : 'justify-start'}`}
-                    >
-                      {msg.role === 'system' ? (
-                        <div className="px-4 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-full text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                          {msg.content}
-                        </div>
-                      ) : (
-                        <div className={`flex items-start gap-4 max-w-[92%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                          <div className="flex items-center justify-center shrink-0">
-                            {msg.role === 'user' 
-                              ? <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md"><User size={24} /></div> 
-                              : <img src="/logo.png" alt="AI" className="w-12 h-12 object-contain bg-white rounded-2xl p-1.5 shadow-md" />
-                            }
-                          </div>
-
-                          <div className={`flex flex-col min-w-0 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                            <div
-                              dir={isRTL(msg.content) ? 'rtl' : 'ltr'}
-                              className={`rounded-2xl text-[15px] leading-relaxed shadow-sm transition-all ${msg.role === 'user'
-                                ? 'bg-emerald-600 text-white px-5 py-4 rounded-tr-sm'
-                                : 'bg-slate-800 text-slate-100 px-5 py-4 rounded-tl-sm border border-slate-700/50'
-                                } ${isRTL(msg.content) ? 'font-arabic text-lg' : ''}`}
-                            >
-                              {/* Render markdown for assistant, plain text for user */}
-                              {msg.role === 'assistant' ? (
-                                <div className="prose prose-invert prose-emerald max-w-none prose-p:my-2 prose-p:leading-relaxed prose-li:my-1 prose-headings:text-emerald-400 prose-strong:text-white prose-a:text-emerald-400 break-words overflow-wrap-anywhere">
-                                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                    {msg.content.split('DOWNLOAD_PATH:')[0]}
-                                  </ReactMarkdown>
-                                </div>
-                              ) : (
-                                <span className="font-medium">{msg.content.split('DOWNLOAD_PATH:')[0]}</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </motion.div>
-                  ))}
-                  {isLoading && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex justify-start w-full max-w-[92%]"
-                    >
-                      <div className="flex items-start gap-4 w-full">
-                        <div className="flex items-center justify-center shrink-0">
-                          <img src="/logo.png" alt="AI Icon" className="w-12 h-12 object-contain bg-white rounded-2xl p-1.5 shadow-md" />
-                        </div>
-                        <div className="flex flex-col gap-2 w-full bg-slate-800/50 p-4 rounded-2xl rounded-tl-sm border border-slate-700/50">
-                          <div className="h-3 bg-slate-700/50 rounded-full w-[40%] animate-pulse" />
-                          <div className="h-3 bg-slate-700/50 rounded-full w-[85%] animate-pulse" style={{ animationDelay: '150ms' }} />
-                          <div className="h-3 bg-slate-700/50 rounded-full w-[70%] animate-pulse" style={{ animationDelay: '300ms' }} />
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                  <div ref={messagesEndRef} />
-                </>
+                </div>
               )}
-            </div>
-          </div>
+            </motion.div>
+          ))}
+
+          {/* ── Typing indicator ── */}
+          {isLoading && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-end gap-3"
+            >
+              <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center p-1 shrink-0">
+                <img src="/logo.png" alt="AI" className="w-full h-full object-contain" />
+              </div>
+              <div className="bg-slate-800 border border-slate-700/50 rounded-2xl rounded-bl-sm px-5 py-4">
+                <div className="flex items-center gap-1.5">
+                  {[0, 1, 2].map(j => (
+                    <motion.div
+                      key={j}
+                      animate={{ y: [0, -5, 0] }}
+                      transition={{ duration: 0.6, delay: j * 0.15, repeat: Infinity }}
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                    />
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area */}
-        <div className="px-6 py-5 border-t border-slate-800 shrink-0 bg-slate-900/50">
-          <div className="flex gap-3 items-end max-w-4xl mx-auto">
-            <div className="relative flex-1 flex items-end bg-slate-800/80 border border-slate-700 focus-within:border-emerald-500/50 focus-within:ring-4 focus-within:ring-emerald-500/5 rounded-2xl p-2 transition-all group backdrop-blur-sm">
+        {/* ── Input area ── */}
+        <div className="px-4 sm:px-6 py-4 border-t border-slate-800 shrink-0">
+          <div className="flex gap-3 items-end max-w-3xl mx-auto">
+            <div className="flex-1 flex items-end bg-slate-800 border border-slate-700 focus-within:border-emerald-500/50 focus-within:ring-2 focus-within:ring-emerald-500/10 rounded-2xl px-4 py-2 transition-all">
               <textarea
                 ref={textareaRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={e => setInput(e.target.value)}
                 dir={isRTL(input) ? 'rtl' : 'ltr'}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend();
-                  }
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
                 }}
-                placeholder="Ask Brain Half anything..."
-                className={`flex-1 bg-transparent border-none focus:ring-0 px-4 py-3 text-base text-white placeholder-slate-500 resize-none transition-all min-h-[44px] max-h-[150px] ${isRTL(input) ? 'font-arabic text-xl' : ''}`}
+                placeholder="Message Brain Half AI…"
                 rows={1}
+                className="flex-1 bg-transparent border-none outline-none focus:ring-0 py-2 text-sm text-white placeholder-slate-500 resize-none min-h-[36px] max-h-[148px]"
               />
-
               <button
-                onClick={handleSend}
+                onClick={() => handleSend()}
                 disabled={!input.trim() || isLoading}
-                className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all shrink-0 ${!input.trim() || isLoading
-                  ? 'bg-slate-700/50 text-slate-500'
-                  : 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-xl shadow-emerald-500/30'
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 mb-0.5 ${!input.trim() || isLoading
+                    ? 'bg-slate-700 text-slate-500 cursor-not-allowed'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
                   }`}
               >
-                <Send size={18} />
+                {isLoading
+                  ? <Loader2 size={15} className="animate-spin" />
+                  : <Send size={15} />
+                }
               </button>
             </div>
           </div>
-          <div className="flex justify-center mt-4">
-            <span className="text-[11px] text-white/90 font-bold uppercase tracking-[0.25em] px-4 py-1.5 bg-slate-800/50 rounded-full border border-slate-700/30 shadow-sm backdrop-blur-sm">
-              Multi Language Intelligence
-            </span>
-          </div>
+
+          {/* Footer hint */}
+          <p className="text-center text-[10px] text-slate-600 mt-2.5">
+            Supports Arabic, Urdu, French, Spanish and more · Enter to send · Shift+Enter for new line
+          </p>
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/*  RIGHT: CV Preview Panel (Shared Component)                 */}
-      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════
+          RIGHT: CV PREVIEW
+      ══════════════════════════════════════════ */}
       <CVPreview
         isAuthenticated={isAuthenticated}
         isLoading={isLoading}
         selectedTemplate={selectedTemplate}
         setTemplate={setTemplate}
-        handleClearCV={handleClearCV}
-        handleUpdateCVContent={handleUpdateCVContent}
+        handleClearCV={() => clearData()}
+        handleUpdateCVContent={() => handleSend('Please update my CV with professional content based on our conversation so far.')}
         saveCVToDB={saveCVToDB}
         setShowAuthModal={setShowAuthModal}
         navigate={navigate}
@@ -603,14 +526,13 @@ const AIAssistant: React.FC = () => {
         setPreviewFullscreen={setPreviewFullscreen}
       />
 
-      {/* Auth Modal Prompt */}
-      <AuthPromptModal 
+      {/* Auth modal */}
+      <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
       />
     </div>
   );
 };
-
 
 export default AIAssistant;

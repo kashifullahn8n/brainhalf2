@@ -112,7 +112,7 @@ export const Login: React.FC = () => {
                         <div className="space-y-2">
                             <div className="flex justify-between items-center ml-1">
                                 <label className="text-[13px] font-bold text-slate-400 uppercase tracking-wider">Password</label>
-                                <Link to="#" className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors">Forgot?</Link>
+                                <Link to="/forgot-password" title="Click here to reset your password"  className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors">Forgot password?</Link>
                             </div>
                             <div className="relative group">
                                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />

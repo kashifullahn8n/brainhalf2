@@ -3,6 +3,7 @@ import SidebarForm from './SidebarForm';
 import Templates from './Templates';
 import { useReactToPrint } from 'react-to-print';
 import { Download, ChevronLeft, Eye, X } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import useCVStore from '../../store/useCVStore';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -49,6 +50,14 @@ export const CVEditor: React.FC = () => {
 
   return (
     <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-64px)] bg-slate-50/50 relative overflow-hidden">
+      <Helmet>
+        <title>Edit Your CV | Brain Half</title>
+        <meta name="description" content="Manually edit and fine-tune your AI-generated CV. Update sections, reorder content and export to PDF." />
+        <meta property="og:title" content="Edit Your CV | Brain Half" />
+        <meta property="og:description" content="Manually edit and fine-tune your AI-generated CV." />
+        <meta property="og:url" content="https://brainhalf.com/cv-builder/edit" />
+        <link rel="canonical" href="https://brainhalf.com/cv-builder/edit" />
+      </Helmet>
 
       {/* Sidebar Form */}
       <div className="w-full h-[calc(100vh-64px)] bg-white border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">

@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import useCVStore from '../../store/useCVStore';
 import { CheckCircle2 } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 
 interface Template {
   id: string;
@@ -30,6 +31,14 @@ const CVGallery: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100vh-64px)] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <Helmet>
+        <title>Free AI CV Builder | Brain Half</title>
+        <meta name="description" content="Create a professional CV in minutes with AI. Choose from 5 templates and export to PDF for free." />
+        <meta property="og:title" content="Free AI CV Builder | Brain Half" />
+        <meta property="og:description" content="Create a professional CV in minutes with AI. Choose from 5 templates and export to PDF for free." />
+        <meta property="og:url" content="https://brainhalf.com/cv-builder" />
+        <link rel="canonical" href="https://brainhalf.com/cv-builder" />
+      </Helmet>
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">

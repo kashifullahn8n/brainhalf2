@@ -1,19 +1,22 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutTemplate, FileText, LogOut, Menu, X, Library, Bot, Shield } from 'lucide-react';
+import { LayoutTemplate, FileText, Menu, X, Library, Bot, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { cn } from '../lib/utils';
 
 export const Header: React.FC = () => {
-    const { user, logout, isAuthenticated } = useAuth();
+    const { user, isAuthenticated } = useAuth();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const closeMobile = () => setMobileMenuOpen(false);
 
     const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-        `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
-            ? 'text-emerald-400 bg-emerald-500/10'
-            : 'text-slate-400 hover:text-white hover:bg-slate-800'
-        }`;
+        cn(
+            "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-200",
+            isActive
+                ? "text-emerald-600 bg-emerald-500/10"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+        );
 
     const navItems = [
         { to: '/ai-assistant', icon: <Bot className="w-4 h-4" />, label: 'AI Assistant' },
@@ -24,28 +27,31 @@ export const Header: React.FC = () => {
     ];
 
     return (
-        <header className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 relative">
+        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 transition-colors duration-300">
             <div className="max-w-screen-2xl mx-auto px-4 sm:px-6">
-                <div className="h-14 flex items-center justify-between">
+                <div className="h-16 flex items-center justify-between">
 
                     {/* ── Logo ── */}
                     <NavLink
                         to="/"
-                        className="flex items-center gap-2.5 shrink-0"
+                        className="flex items-center gap-2.5 shrink-0 group"
                         onClick={closeMobile}
                     >
-                        <img
-                            src="/logo.png"
-                            alt="Brain Half"
-                            className="w-9 h-9 object-contain bg-white rounded-xl p-1 shadow-sm"
-                        />
-                        <span className="text-lg font-bold tracking-tight text-white">
+                        <div className="relative">
+                            <div className="absolute -inset-1 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-xl blur opacity-20 group-hover:opacity-40 transition-opacity" />
+                            <img
+                                src="/logo.png"
+                                alt="Brain Half"
+                                className="relative w-10 h-10 object-contain bg-white rounded-xl p-1.5 shadow-sm border border-slate-100"
+                            />
+                        </div>
+                        <span className="text-xl font-black tracking-tight text-slate-900">
                             Brain Half
                         </span>
                     </NavLink>
 
                     {/* ── Desktop Nav ── */}
-                    <nav className="hidden md:flex items-center gap-0.5">
+                    <nav className="hidden lg:flex items-center gap-1">
                         {navItems.map(item => (
                             <NavLink key={item.to} to={item.to} className={navLinkClass}>
                                 {item.icon}
@@ -58,28 +64,26 @@ export const Header: React.FC = () => {
                     <div className="hidden md:flex items-center gap-3 shrink-0">
                         {isAuthenticated ? (
                             <>
-                                <span className="text-sm text-slate-500 max-w-[160px] truncate">
-                                    {user?.email}
+                                <NavLink to="/dashboard" className={navLinkClass}>
+                                    <Library className="w-4 h-4" />
+                                    Dashboard
+                                </NavLink>
+                                <div className="w-px h-6 mx-1 bg-slate-200" />
+                                <span className="hidden xl:inline text-xs font-bold uppercase tracking-widest text-slate-400">
+                                    {user?.email?.split('@')[0]}
                                 </span>
-                                <button
-                                    onClick={logout}
-                                    className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-400 bg-slate-800 border border-slate-700 rounded-lg hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30 transition-all"
-                                >
-                                    <LogOut className="w-4 h-4" />
-                                    Logout
-                                </button>
                             </>
                         ) : (
                             <>
                                 <NavLink
                                     to="/login"
-                                    className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition-colors"
+                                    className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors"
                                 >
-                                    Log in
+                                    Login
                                 </NavLink>
                                 <NavLink
                                     to="/signup"
-                                    className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-all shadow-sm shadow-emerald-500/20"
+                                    className="px-6 py-2.5 text-sm font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/20 active:scale-95"
                                 >
                                     Sign Up
                                 </NavLink>
@@ -90,89 +94,39 @@ export const Header: React.FC = () => {
                     {/* ── Mobile Hamburger ── */}
                     <button
                         onClick={() => setMobileMenuOpen(prev => !prev)}
-                        className="md:hidden p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+                        className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                         aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                        aria-expanded={mobileMenuOpen}
                     >
-                        {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                     </button>
                 </div>
             </div>
 
-            {/* ── Mobile Menu — floating card dropdown ── */}
+            {/* ── Mobile Menu ── */}
             {mobileMenuOpen && (
-                <>
-                    {/* Backdrop */}
-                    <div
-                        className="md:hidden fixed inset-0 top-14 z-40 bg-black/40 backdrop-blur-sm"
-                        onClick={closeMobile}
-                    />
-
-                    {/* Floating card */}
-                    <div className="md:hidden absolute left-3 right-3 top-[calc(100%+8px)] z-50 bg-slate-800/95 backdrop-blur-md rounded-2xl border border-slate-700/60 shadow-2xl shadow-black/40 overflow-hidden">
-
-                        {/* Nav grid — 2 columns, last odd item spans full width */}
-                        <nav className="p-3 grid grid-cols-2 gap-2">
-                            {navItems.map((item, index) => (
-                                <NavLink
-                                    key={item.to}
-                                    to={item.to}
-                                    onClick={closeMobile}
-                                    className={({ isActive }) =>
-                                        `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${navItems.length % 2 !== 0 && index === navItems.length - 1
-                                            ? 'col-span-2'
-                                            : ''
-                                        } ${isActive
-                                            ? 'bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30'
-                                            : 'text-slate-300 hover:bg-slate-700/70 hover:text-white'
-                                        }`
-                                    }
-                                >
-                                    {React.cloneElement(item.icon, { className: 'w-4 h-4 shrink-0' })}
-                                    <span>{item.label}</span>
+                <div className="md:hidden absolute top-16 left-0 right-0 border-b p-4 space-y-2 z-50 shadow-2xl animate-in fade-in slide-in-from-top-4 duration-300 bg-white border-slate-100">
+                    {navItems.map(item => (
+                        <NavLink key={item.to} to={item.to} className={navLinkClass} onClick={closeMobile}>
+                            {item.icon}
+                            {item.label}
+                        </NavLink>
+                    ))}
+                    <div className="pt-4 mt-2 border-t border-slate-100">
+                        {isAuthenticated ? (
+                            <div className="space-y-2">
+                                <NavLink to="/dashboard" className={navLinkClass} onClick={closeMobile}>
+                                    <Library className="w-4 h-4" />
+                                    Dashboard
                                 </NavLink>
-                            ))}
-                        </nav>
-
-                        {/* Divider */}
-                        <div className="mx-3 h-px bg-slate-700/50" />
-
-                        {/* Auth row */}
-                        <div className="p-3">
-                            {isAuthenticated ? (
-                                <div className="flex items-center justify-between gap-3 px-1">
-                                    <span className="text-xs text-slate-500 truncate flex-1 min-w-0">
-                                        {user?.email}
-                                    </span>
-                                    <button
-                                        onClick={() => { logout(); closeMobile(); }}
-                                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-400 bg-red-500/10 rounded-xl hover:bg-red-500/20 transition-colors shrink-0"
-                                    >
-                                        <LogOut className="w-3.5 h-3.5" />
-                                        Logout
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="flex gap-2">
-                                    <NavLink
-                                        to="/login"
-                                        onClick={closeMobile}
-                                        className="flex-1 text-center py-2.5 text-sm font-medium text-slate-300 bg-slate-700/60 rounded-xl hover:bg-slate-700 transition-colors"
-                                    >
-                                        Log in
-                                    </NavLink>
-                                    <NavLink
-                                        to="/signup"
-                                        onClick={closeMobile}
-                                        className="flex-1 text-center py-2.5 text-sm font-medium text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-all shadow-sm shadow-emerald-500/20"
-                                    >
-                                        Sign Up
-                                    </NavLink>
-                                </div>
-                            )}
-                        </div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-3 pb-2">
+                                <NavLink to="/login" className="flex items-center justify-center py-3 text-sm font-bold rounded-xl border text-slate-600 border-slate-200 hover:text-slate-900" onClick={closeMobile}>Login</NavLink>
+                                <NavLink to="/signup" className="flex items-center justify-center py-3 text-sm font-bold bg-emerald-600 text-white rounded-xl shadow-lg shadow-emerald-500/20" onClick={closeMobile}>Sign Up</NavLink>
+                            </div>
+                        )}
                     </div>
-                </>
+                </div>
             )}
         </header>
     );

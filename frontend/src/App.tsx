@@ -1,21 +1,52 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { Extractor } from './pages/Extractor';
-import CVBuilderRoot from './pages/CVBuilder/Root';
-import CVGallery from './pages/CVBuilder/Gallery';
-import { CVEditor } from './pages/CVBuilder/Editor';
-import { Login } from './pages/Login';
-import { Signup } from './pages/Signup';
-import PDFMerger from './pages/PDFMerger';
-import AIAssistant from './pages/AIAssistant';
-import Landing from './pages/Landing';
-import { RedactionTool } from './pages/RedactionTool';
-
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { motion } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
-import { NotFound } from './pages/NotFound';
+
+// Lazy loaded components
+const Landing = lazy(() => import('./pages/Landing'));
+const AIAssistant = lazy(() => import('./pages/AIAssistant'));
+const Extractor = lazy(() => import('./pages/Extractor').then(module => ({ default: module.Extractor })));
+const PDFMerger = lazy(() => import('./pages/PDFMerger'));
+const RedactionTool = lazy(() => import('./pages/RedactionTool').then(module => ({ default: module.RedactionTool })));
+const Login = lazy(() => import('./pages/Login').then(module => ({ default: module.Login })));
+const Signup = lazy(() => import('./pages/Signup').then(module => ({ default: module.Signup })));
+const NotFound = lazy(() => import('./pages/NotFound').then(module => ({ default: module.NotFound })));
+const CVBuilderRoot = lazy(() => import('./pages/CVBuilder/Root'));
+const CVGallery = lazy(() => import('./pages/CVBuilder/Gallery'));
+const CVEditor = lazy(() => import('./pages/CVBuilder/Editor').then(module => ({ default: module.CVEditor })));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const ForgotPassword = lazy(() => import('./pages/PasswordReset').then(m => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/PasswordReset').then(m => ({ default: m.ResetPassword })));
+const TermsOfService = lazy(() => import('./pages/LegalPages').then(m => ({ default: m.TermsOfService })));
+const PrivacyPolicy = lazy(() => import('./pages/LegalPages').then(m => ({ default: m.PrivacyPolicy })));
+const Disclaimer = lazy(() => import('./pages/LegalPages').then(m => ({ default: m.Disclaimer })));
+const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
+
+const LoadingSpinner = () => (
+    <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
+      <motion.div
+        animate={{ scale: [1, 1.1, 1] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+        className="w-20 h-20 bg-white rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
+      >
+        <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
+      </motion.div>
+      <div className="flex flex-col items-center gap-2">
+        <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <motion.div 
+            initial={{ x: '-100%' }}
+            animate={{ x: '100%' }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+            className="w-1/2 h-full bg-emerald-500"
+          />
+        </div>
+        <span className="text-[10px] uppercase font-black tracking-[0.3em] text-slate-500">Initializing Intelligence</span>
+      </div>
+    </div>
+);
 
 
 interface ProtectedRouteProps {
@@ -55,27 +86,37 @@ function App() {
     <HelmetProvider>
       <BrowserRouter>
         <AuthProvider>
-          <Routes>
-            <Route path="/" element={<Layout />}>
-              <Route index element={<Landing />} />
-              <Route path="ai-assistant" element={<AIAssistant />} />
+          <Suspense fallback={<LoadingSpinner />}>
+            <Routes>
+              <Route path="/" element={<Layout />}>
+                <Route index element={<Landing />} />
+                <Route path="ai-assistant" element={<AIAssistant />} />
 
 
-              <Route path="extractor" element={<Extractor />} />
-              <Route path="cv-builder" element={<CVBuilderRoot />}>
-                <Route index element={<CVGallery />} />
-                <Route path="edit" element={<CVEditor />} />
+                <Route path="extractor" element={<Extractor />} />
+                <Route path="cv-builder" element={<CVBuilderRoot />}>
+                  <Route index element={<CVGallery />} />
+                  <Route path="edit" element={<CVEditor />} />
+                </Route>
+                <Route path="pdf-merger" element={<PDFMerger />} />
+                <Route path="redaction-tool" element={<RedactionTool />} />
+
+                <Route path="dashboard" element={<Dashboard />} />
+                <Route path="forgot-password" element={<ForgotPassword />} />
+                <Route path="reset-password" element={<ResetPassword />} />
+                <Route path="terms" element={<TermsOfService />} />
+                <Route path="privacy" element={<PrivacyPolicy />} />
+                <Route path="disclaimer" element={<Disclaimer />} />
+                <Route path="contact" element={<Contact />} />
+
+                <Route path="login" element={<Login />} />
+                <Route path="signup" element={<Signup />} />
+
+                {/* Catch-all 404 Route */}
+                <Route path="*" element={<NotFound />} />
               </Route>
-              <Route path="pdf-merger" element={<PDFMerger />} />
-              <Route path="redaction-tool" element={<RedactionTool />} />
-
-              <Route path="login" element={<Login />} />
-              <Route path="signup" element={<Signup />} />
-
-              {/* Catch-all 404 Route */}
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
+            </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </HelmetProvider>

@@ -17,6 +17,7 @@ export const Signup: React.FC = () => {
         gender: 'Prefer not to say',
         address: ''
     });
+    const [agreedToTerms, setAgreedToTerms] = useState<boolean>(false);
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
@@ -34,6 +35,12 @@ export const Signup: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        
+        if (!agreedToTerms) {
+            setError('Please agree to the Terms & Conditions and Privacy Policy');
+            return;
+        }
+
         setIsLoading(true);
         try {
             if (formData.password !== formData.confirm_password) {
@@ -253,6 +260,25 @@ export const Signup: React.FC = () => {
 
                                 </div>
                             </div>
+                        </div>
+
+                        <div className="flex items-start gap-3 px-1">
+                            <label className="relative flex items-center cursor-pointer pt-0.5">
+                                <input
+                                    type="checkbox"
+                                    checked={agreedToTerms}
+                                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                                    className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-slate-700 bg-slate-800 transition-all checked:bg-emerald-500 checked:border-emerald-500 hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                />
+                                <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" strokeWidth="1">
+                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                    </svg>
+                                </span>
+                            </label>
+                            <span className="text-sm text-slate-400 font-medium leading-tight">
+                                I agree to the <Link to="/terms" className="text-emerald-400 hover:text-emerald-300 transition-colors">Terms & Conditions</Link> and <Link to="/privacy" className="text-emerald-400 hover:text-emerald-300 transition-colors">Privacy Policy</Link>
+                            </span>
                         </div>
 
                         <button
