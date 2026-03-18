@@ -257,24 +257,51 @@ log_success "Frontend built successfully"
 #--------------------------------------------------
 log_step "Step 5: Configuring Nginx..."
 
-if [ "$UPDATE_MODE" = false ]; then
-    NGINX_CONF="/etc/nginx/sites-available/brainhalf"
+NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 
-    cat << EOF | sudo tee $NGINX_CONF > /dev/null
+cat << EOF | sudo tee \$NGINX_CONF > /dev/null
+# 1. Canonical Redirect: www.brainhalf.com -> brainhalf.com (HTTP)
 server {
     listen 80;
-    server_name _;
+    server_name www.brainhalf.com;
+    return 301 https://brainhalf.com\$request_uri;
+}
+
+# 2. Canonical Redirect: www.brainhalf.com -> brainhalf.com (HTTPS)
+server {
+    listen 443 ssl;
+    server_name www.brainhalf.com;
+    ssl_certificate /etc/letsencrypt/live/brainhalf.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/brainhalf.com/privkey.pem;
+    return 301 https://brainhalf.com\$request_uri;
+}
+
+# 3. HTTP to HTTPS Redirect (brainhalf.com)
+server {
+    listen 80;
+    server_name brainhalf.com;
+    return 301 https://brainhalf.com\$request_uri;
+}
+
+# 4. Main HTTPS Server Block (brainhalf.com)
+server {
+    listen 443 ssl;
+    server_name brainhalf.com;
+
+    # SSL Config (Managed paths)
+    ssl_certificate /etc/letsencrypt/live/brainhalf.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/brainhalf.com/privkey.pem;
+
+    # Client upload size limit
+    client_max_body_size 100M;
 
     # Serve React Frontend
     root $FRONTEND_DIR/dist;
     index index.html index.htm;
 
-    # Client upload size limit
-    client_max_body_size 100M;
-
     location / {
         try_files \$uri \$uri/ /index.html;
-        add_header Cache-Control "public, max-age=3600";
+        add_header Cache-Control \"public, max-age=3600\";
     }
 
     # API Routes - proxy to backend
@@ -294,7 +321,7 @@ server {
     # Health check
     location /health {
         access_log off;
-        return 200 "healthy\n";
+        return 200 \"healthy\n\";
         add_header Content-Type text/plain;
     }
 }
