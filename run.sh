@@ -40,23 +40,8 @@ echo "   Database Name: $DB_NAME"
 echo "   App Directory: $APP_DIR"
 echo ""
 
-UPDATE_MODE=false
-if [[ "${1:-}" == "--update" ]]; then
-    UPDATE_MODE=true
-    echo -e "${YELLOW}🔄 Running in UPDATE mode (skipping system/DB installation)...${NC}"
-    echo ""
-    log_step "Fetching latest code..."
-    if command -v git &> /dev/null && [ -d ".git" ]; then
-        git pull || echo -e "${YELLOW}⚠️ Failed to pull latest code, continuing with local...${NC}"
-    else
-        echo -e "${YELLOW}⚠️ Not a git repository or git not installed, skipping pull...${NC}"
-    fi
-    echo ""
-fi
-
-
 #--------------------------------------------------
-# Helper function for output
+# Helper functions for output
 #--------------------------------------------------
 check_command() {
     if ! command -v "$1" &> /dev/null; then
@@ -72,6 +57,20 @@ log_step() {
 log_success() {
     echo -e "${GREEN}✓ $1${NC}"
 }
+
+UPDATE_MODE=false
+if [[ "${1:-}" == "--update" ]]; then
+    UPDATE_MODE=true
+    echo -e "${YELLOW}🔄 Running in UPDATE mode (skipping system/DB installation)...${NC}"
+    echo ""
+    log_step "Fetching latest code..."
+    if command -v git &> /dev/null && [ -d ".git" ]; then
+        git pull || echo -e "${YELLOW}⚠️ Failed to pull latest code, continuing with local...${NC}"
+    else
+        echo -e "${YELLOW}⚠️ Not a git repository or git not installed, skipping pull...${NC}"
+    fi
+    echo ""
+fi
 
 #--------------------------------------------------
 # 1. System Update & Dependencies
