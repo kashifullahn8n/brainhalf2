@@ -100,7 +100,7 @@ export const RedactionTool: React.FC = () => {
         formData.append('file', fileState.file);
         formData.append('categories', activeCategories.join(','));
         try {
-            const response = await fetch(`${API_URL}/api/redact`, { method: 'POST', body: formData });
+            const response = await fetch(`${API_URL}/redact`, { method: 'POST', body: formData });
             const contentType = response.headers.get("content-type");
             if (!response.ok) {
                 if (contentType?.includes("application/json")) {
