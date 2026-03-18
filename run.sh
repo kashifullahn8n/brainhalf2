@@ -278,7 +278,7 @@ server {
     }
 
     # API Routes - proxy to backend
-    location ~ ^/(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password) {
+    location ~ ^/(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password)(/|$) {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
