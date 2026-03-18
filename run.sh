@@ -327,17 +327,15 @@ server {
 }
 EOF
 
-    # Remove default Nginx config
-    if [ -L /etc/nginx/sites-enabled/default ]; then
-        sudo rm /etc/nginx/sites-enabled/default
-    fi
-
-    # Enable Brain Half Nginx config
-    if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
-        sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
-    fi
+# Remove default Nginx config
+if [ -L /etc/nginx/sites-enabled/default ]; then
+    sudo rm /etc/nginx/sites-enabled/default
 fi
 
+# Enable Brain Half Nginx config
+if [ ! -L /etc/nginx/sites-enabled/brainhalf ]; then
+    sudo ln -s $NGINX_CONF /etc/nginx/sites-enabled/
+fi
 # Verify and restart Nginx
 if ! sudo nginx -t > /dev/null 2>&1; then
     exit 1
