@@ -140,6 +140,7 @@ export const RedactionTool: React.FC = () => {
             <Helmet>
                 <title>Smart PDF Redactor | Brain Half</title>
                 <meta name="description" content="Securely redact sensitive information from PDF documents." />
+                <link rel="canonical" href="https://brainhalf.com/redaction-tool" />
             </Helmet>
 
             {/* Background Effects */}

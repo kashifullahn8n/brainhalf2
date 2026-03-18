@@ -104,6 +104,7 @@ const Landing: React.FC = () => {
       <Helmet>
         <title>Brain Half | AI CV Builder & Career Tools</title>
         <meta name="description" content="Build, optimise and manage your professional presence with AI-powered CV builder, templates and document tools." />
+        <link rel="canonical" href="https://brainhalf.com/" />
       </Helmet>
 
       {/* ── background noise + grid ── */}

@@ -141,6 +141,7 @@ const PDFMerger: React.FC = () => {
             <Helmet>
                 <title>PDF Merger | Brain Half Career Tools</title>
                 <meta name="description" content="Combine multiple PDF documents into a single professional file. Secure, browser-based merging." />
+                <link rel="canonical" href="https://brainhalf.com/pdf-merger" />
             </Helmet>
 
             {/* Background Effects */}

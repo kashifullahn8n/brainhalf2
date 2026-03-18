@@ -99,6 +99,7 @@ export const Extractor: React.FC = () => {
             <Helmet>
                 <title>Brain Half | AI Document Extractor</title>
                 <meta name="description" content="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology." />
+                <link rel="canonical" href="https://brainhalf.com/extractor" />
             </Helmet>
 
             {/* Background Effects */}

@@ -220,6 +220,7 @@ const AIAssistant: React.FC = () => {
       <Helmet>
         <title>AI Assistant | Brain Half</title>
         <meta name="description" content="AI-powered career assistant. Build and optimise your CV through conversation." />
+        <link rel="canonical" href="https://brainhalf.com/ai-assistant" />
       </Helmet>
 
       {/* ══════════════════════════════════════════

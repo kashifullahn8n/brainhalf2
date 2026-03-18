@@ -39,6 +39,7 @@ export const Contact: React.FC = () => {
       <Helmet>
         <title>Contact Us | Brain Half</title>
         <meta name="description" content="Get in touch with the Brain Half team. We are here to help you with your AI-powered career tools." />
+        <link rel="canonical" href="https://brainhalf.com/contact" />
       </Helmet>
 
       <div className="max-w-5xl mx-auto">

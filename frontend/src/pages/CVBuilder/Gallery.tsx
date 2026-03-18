@@ -37,6 +37,7 @@ const CVGallery: React.FC = () => {
       <Helmet>
         <title>Free AI CV Builder | Brain Half</title>
         <meta name="description" content="Create a professional CV in minutes with AI. Choose from 5 templates and export to PDF for free." />
+        <link rel="canonical" href="https://brainhalf.com/cv-builder" />
       </Helmet>
 
       {/* Background Effects */}
