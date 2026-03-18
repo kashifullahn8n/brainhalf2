@@ -14,7 +14,6 @@ echo -e "${BLUE}>>> Starting update for Brain Half...${NC}"
 
 # Check for run.sh
 if [ ! -f "./run.sh" ]; then
-    echo -e "${RED}❌ run.sh not found in the current directory!${NC}"
     exit 1
 fi
 

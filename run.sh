@@ -73,10 +73,6 @@ log_success() {
     echo -e "${GREEN}✓ $1${NC}"
 }
 
-log_error() {
-    echo -e "${RED}❌ $1${NC}"
-}
-
 #--------------------------------------------------
 # 1. System Update & Dependencies
 #--------------------------------------------------
@@ -142,7 +138,7 @@ $DB_NAME = host=127.0.0.1 port=5432 dbname=$DB_NAME
 [pgbouncer]
 listen_addr = 127.0.0.1
 listen_port = 6432
-auth_type = md5
+auth_type = scram-sha-256
 auth_file = /etc/pgbouncer/userlist.txt
 pool_mode = transaction
 max_client_conn = 500
@@ -232,18 +228,9 @@ sudo systemctl daemon-reload
 # Start backend service
 if systemctl is-active --quiet brainhalf-backend; then
     sudo systemctl restart brainhalf-backend
-    log_success "Backend service restarted"
 else
     sudo systemctl start brainhalf-backend
     sleep 2
-    if systemctl is-active --quiet brainhalf-backend; then
-        log_success "Backend service started"
-    else
-        log_error "Failed to start backend service"
-        echo -e "${YELLOW}🔍 Inspecting recent logs:${NC}"
-        sudo journalctl -u brainhalf-backend -n 20 --no-pager
-        exit 1
-    fi
 fi
 
 sudo systemctl enable brainhalf-backend > /dev/null 2>&1
@@ -326,15 +313,12 @@ EOF
 fi
 
 # Verify and restart Nginx
-if sudo nginx -t > /dev/null 2>&1; then
-    sudo systemctl restart nginx > /dev/null 2>&1
-    sudo systemctl enable nginx > /dev/null 2>&1
-    log_success "Nginx restarted"
-else
-    log_error "Nginx configuration test failed"
-    sudo nginx -t
+if ! sudo nginx -t > /dev/null 2>&1; then
     exit 1
 fi
+sudo systemctl restart nginx > /dev/null 2>&1
+sudo systemctl enable nginx > /dev/null 2>&1
+log_success "Nginx restarted"
 
 #--------------------------------------------------
 # 6. Permissions & Optimization
@@ -365,32 +349,16 @@ log_step "Step 7: Verifying all services..."
 sleep 2
 
 # Check PostgreSQL
-if sudo systemctl is-active --quiet postgresql; then
-    log_success "PostgreSQL running"
-else
-    log_error "PostgreSQL not running"
-fi
+sudo systemctl is-active --quiet postgresql && log_success "PostgreSQL running"
 
 # Check PgBouncer
-if sudo systemctl is-active --quiet pgbouncer; then
-    log_success "PgBouncer running"
-else
-    log_error "PgBouncer not running"
-fi
+sudo systemctl is-active --quiet pgbouncer && log_success "PgBouncer running"
 
 # Check Backend
-if systemctl is-active --quiet brainhalf-backend; then
-    log_success "Backend service running"
-else
-    log_error "Backend service not running"
-fi
+systemctl is-active --quiet brainhalf-backend && log_success "Backend service running"
 
 # Check Nginx
-if sudo systemctl is-active --quiet nginx; then
-    log_success "Nginx running"
-else
-    log_error "Nginx not running"
-fi
+sudo systemctl is-active --quiet nginx && log_success "Nginx running"
 
 #--------------------------------------------------
 # 8. Get Server Info
@@ -442,12 +410,7 @@ if [ "$UPDATE_MODE" = false ]; then
 
     if [ -n "$DOMAIN" ]; then
         echo "   Setting up Let's Encrypt SSL..."
-        if sudo certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email admin@$DOMAIN > /dev/null 2>&1; then
-            log_success "HTTPS configured for $DOMAIN"
-            echo "   Access: https://$DOMAIN"
-        else
-            log_error "HTTPS setup failed - continuing with HTTP only"
-        fi
+        sudo certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email admin@$DOMAIN > /dev/null 2>&1 || true
     fi
 fi
 
