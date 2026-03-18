@@ -286,7 +286,7 @@ async def get_thread_messages(
 ):
     thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
     if not thread:
-        raise HTTPException(status_code=404, detail="Thread not found")
+        return {"messages": []}
     if thread.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Access denied")
 
