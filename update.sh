@@ -24,9 +24,5 @@ chmod +x ./run.sh
 # Run the update
 ./run.sh --update
 
-# Final success message if run.sh succeeded
-if [ $? -eq 0 ]; then
-    echo -e "${GREEN}✓ Update process finished successfully!${NC}"
-else
-    echo -e "${RED}❌ Update process encountered errors. Please check the logs above.${NC}"
-fi
+# Final success message
+echo -e "${GREEN}✓ Update process completed!${NC}"

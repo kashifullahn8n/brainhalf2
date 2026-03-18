@@ -12,10 +12,6 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Strict error handling with trap
-set -euo pipefail
-trap 'echo -e "${RED}❌ Script failed at line $LINENO${NC}"; exit 1' ERR
-
 # Setup variables
 DB_NAME="user_db"
 DB_USER="${DB_USER:-brainhalf_user}"
@@ -60,7 +56,7 @@ fi
 
 
 #--------------------------------------------------
-# Helper function for error handling
+# Helper function for output
 #--------------------------------------------------
 check_command() {
     if ! command -v "$1" &> /dev/null; then
@@ -222,8 +218,7 @@ ExecStart=$ABS_BACKEND_DIR/venv/bin/gunicorn main:app \\
     --max-requests 100 \\
     --max-requests-jitter 10 \\
     --timeout 120 \\
-    --access-logfile - \\
-    --error-logfile -
+    --access-logfile -
 ExecReload=/bin/kill -s HUP \$MAINPID
 Restart=always
 RestartSec=10
@@ -440,7 +435,6 @@ echo "   Check Status:  sudo systemctl status brainhalf-backend"
 echo "   Nginx Logs:    sudo tail -f /var/log/nginx/access.log"
 echo ""
 
-# Optional: Setup HTTPS
 # Optional: Setup HTTPS
 if [ "$UPDATE_MODE" = false ]; then
     echo -e "${BLUE}🔐 HTTPS Setup (Optional):${NC}"

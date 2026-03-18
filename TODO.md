@@ -1,1 +1,10 @@
-# Logo Update Task\n\n## Steps:\n- [x] Copy new logo.png to frontend/public/logo.png\n- [x] Copy new logo.png to frontend/src/assets/logo.png\n- [ ] Update Header.tsx img src references\n- [ ] Update AIAssistant.tsx img src references\n- [ ] Test frontend\n- [ ] (Optional) Remove old brainhalf-logo.svg
+# Task: Fix TailwindCSS Build Error in Frontend
+
+## Steps:
+- [x] 1. Create TODO.md with plan breakdown (done)
+- [x] 2. Edit frontend/src/index.css to remove stray '0' from hover:bg-[#F3F4F4]0
+- [ ] 3. Verify build succeeds with npm run build
+- [ ] 4. Complete task and cleanup TODO.md
+
+Current status: Plan approved, proceeding to edit."
+
