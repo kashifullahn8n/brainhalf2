@@ -31,6 +31,17 @@ from agent import get_agent_response
 from ocr_service import get_available_engines, extract_text_from_image, extract_text_from_pdf
 from redactor_service import PDFRedactor
 from langchain_core.prompts import ChatPromptTemplate
+import redis
+import json
+
+# ── Redis Initialization ──
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+try:
+    redis_client = redis.from_url(REDIS_URL, decode_responses=True)
+    logger.info("Connected to Redis")
+except Exception as e:
+    redis_client = None
+    logger.error(f"Redis connection failed: {e}")
 
 
 # ---------------------------------------------------------------------------
@@ -240,6 +251,12 @@ async def chat_with_agent(
             )
             db.add(assistant_msg_record)
             db.commit()
+            
+            # Invalidate cache on chat change if it affects CV
+            if result.get("cv_update") and redis_client:
+                try:
+                    redis_client.delete(f"cv_list:{current_user.id}")
+                except: pass
 
         return {
             "role": "assistant",
@@ -627,7 +644,7 @@ async def save_cv(
         existing.content = content_str
         existing.filename = cv_data.filename
         db.commit()
-        return {"status": "success", "message": "CV updated successfully", "cv_id": existing.id}
+        cv_id = existing.id
     else:
         new_cv = models.CV(
             user_id=current_user.id,
@@ -637,20 +654,36 @@ async def save_cv(
         db.add(new_cv)
         db.commit()
         db.refresh(new_cv)
-        return {"status": "success", "message": "New CV created successfully", "cv_id": new_cv.id}
+        cv_id = new_cv.id
+
+    # Invalidate Cache 🚀
+    if redis_client:
+        try:
+            redis_client.delete(f"cv_list:{current_user.id}")
+        except: pass
+
+    return {"status": "success", "message": "CV saved successfully", "cv_id": cv_id}
 
 @app.get("/cv/list")
 async def list_cvs(
     db: Session = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
+    cache_key = f"cv_list:{current_user.id}"
+    if redis_client:
+        try:
+            cached = redis_client.get(cache_key)
+            if cached:
+                return json.loads(cached)
+        except: pass
+
     cvs = (
         db.query(models.CV)
         .filter(models.CV.user_id == current_user.id)
         .order_by(models.CV.updated_at.desc())
         .all()
     )
-    return [
+    res = [
         {
             "id": cv.id,
             "filename": cv.filename,
@@ -659,6 +692,13 @@ async def list_cvs(
         }
         for cv in cvs
     ]
+
+    if redis_client:
+        try:
+            redis_client.setex(cache_key, 600, json.dumps(res))
+        except: pass
+
+    return res
 
 @app.get("/cv")
 @app.get("/cv/load")

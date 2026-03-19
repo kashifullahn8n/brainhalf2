@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send, User, Bot, Loader2, Plus, MessageSquare, Trash2, 
@@ -73,7 +73,7 @@ export const AIChatSidebar: React.FC = () => {
     } catch { /* silent */ }
   }, [isAuthenticated]);
 
-  useEffect(() => { loadThreads(); }, [loadThreads]);
+  useEffect(() => { if (isAuthenticated) loadThreads(); }, [loadThreads, isAuthenticated]);
 
   /* ── Load Messages ── */
   useEffect(() => {
@@ -92,18 +92,16 @@ export const AIChatSidebar: React.FC = () => {
     load();
   }, [activeThreadId, isAuthenticated]);
 
-  /* ── Auto-Scroll Logic ── */
-  const scrollToBottom = useCallback((instant = false) => {
-    if (!viewportRef.current) return;
-    const { scrollHeight, clientHeight } = viewportRef.current;
-    viewportRef.current.scrollTo({
-      top: scrollHeight - clientHeight,
-      behavior: instant ? 'auto' : 'smooth'
-    });
+  /* ── Robust Scroll Logic ── */
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
+    if (messagesEndRef.current) {
+        messagesEndRef.current.scrollIntoView({ behavior, block: 'end' });
+    }
   }, []);
 
-  useEffect(() => {
-    scrollToBottom();
+  // Use useLayoutEffect to trigger scroll immediately after DOM updates
+  useLayoutEffect(() => {
+    scrollToBottom(messages.length <= 1 ? 'auto' : 'smooth');
   }, [messages, scrollToBottom]);
 
   /* ── Auto-save CV ── */
@@ -146,10 +144,9 @@ export const AIChatSidebar: React.FC = () => {
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.content }]);
       if (res.data.cv_update) setCVData(res.data.cv_update);
       
-      // Refresh history on first message to show title
-      if (messages.length === 0) loadThreads();
+      if (isAuthenticated && messages.length === 0) loadThreads();
     } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: '⚠️ Problem connecting with Brain Half AI.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: '⚠️ Error connecting to AI. Please try again.' }]);
     } finally {
       setIsLoading(false);
     }
@@ -161,6 +158,7 @@ export const AIChatSidebar: React.FC = () => {
         setActiveThreadId(Math.random().toString(36).substr(2, 9));
         setMessages([]);
         clearData();
+        setSidebarOpen(false);
         return;
      }
 
@@ -172,6 +170,7 @@ export const AIChatSidebar: React.FC = () => {
         setMessages([]);
         clearData();
         loadThreads();
+        setSidebarOpen(false);
      } catch {
         setActiveThreadId(Math.random().toString(36).substr(2, 9));
         setMessages([]);
@@ -194,117 +193,129 @@ export const AIChatSidebar: React.FC = () => {
   const isRTL = (t: string) => /[\u0600-\u06FF]/.test(t);
 
   return (
-    <div className="flex-1 flex bg-[#F3F4F4] h-full overflow-hidden relative text-slate-800 font-sans">
+    <div className="flex-1 flex bg-white h-full overflow-hidden relative text-slate-800 font-sans">
       <Helmet><title>AI Assistant | Brain Half</title></Helmet>
 
       {/* ════ Sidebar History ════ */}
       <AnimatePresence>
         {sidebarOpen && (
           <motion.aside
-            initial={{ x: -260 }} animate={{ x: 0 }} exit={{ x: -260 }}
-            className="absolute inset-y-0 left-0 w-[260px] z-[60] bg-white border-r border-slate-200 flex flex-col shadow-xl"
+            initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            className="absolute inset-y-0 left-0 w-[280px] z-[60] bg-white border-r border-slate-100 flex flex-col shadow-2xl"
           >
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Conversations</span>
-               <button onClick={() => setSidebarOpen(false)} className="p-2 text-slate-400 hover:text-slate-900"><PanelLeftClose size={18} /></button>
+            <div className="p-6 border-b border-slate-50 flex items-center justify-between">
+               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Archive</span>
+               <button onClick={() => setSidebarOpen(false)} className="p-2 text-slate-300 hover:text-slate-900 transition-colors"><PanelLeftClose size={20} /></button>
             </div>
-            <div className="flex-1 overflow-y-auto p-3 space-y-1">
+            <div className="flex-1 overflow-y-auto p-4 space-y-1 scrollbar-none">
                {history.map(chat => (
-                  <div key={chat.id} className="group relative flex items-center">
+                  <div key={chat.id} className="group relative">
                     <button
                       onClick={() => setActiveThreadId(chat.id)}
-                      className={`flex-1 text-left px-3 py-3 rounded-xl text-xs transition-colors pr-10 ${activeThreadId === chat.id ? 'bg-slate-100 font-bold' : 'text-slate-500 hover:bg-slate-50'}`}
+                      className={`w-full text-left px-4 py-3.5 rounded-2xl text-[13px] transition-all pr-12 ${activeThreadId === chat.id ? 'bg-slate-50 text-slate-900 font-bold' : 'text-slate-500 hover:bg-slate-50/50 hover:text-slate-900'}`}
                     >
                       <span className="truncate block">{chat.title}</span>
                     </button>
                     <button
                       onClick={(e) => deleteThread(chat.id, e)}
-                      className="absolute right-3 p-1 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all hover:bg-red-50 rounded-lg"
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                ))}
             </div>
-            <div className="p-4 border-t border-slate-100">
-               <button onClick={startNewChat} className="w-full py-3 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest">New Chat</button>
+            <div className="p-6 border-t border-slate-50">
+               <button onClick={startNewChat} className="w-full py-4 bg-slate-900 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-slate-900/10">Start New</button>
             </div>
           </motion.aside>
         )}
       </AnimatePresence>
 
-      {/* ════ Main Chat ════ */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#F3F4F4]">
+      {/* ════ Main Panel ════ */}
+      <div className="flex-1 flex flex-col min-w-0 bg-white">
         
-        {/* Header (80px Stability) */}
-        <header className="h-[80px] px-6 border-b border-slate-200/60 bg-[#F3F4F4] flex items-center justify-between shrink-0 z-10">
-           <div className="flex items-center gap-4">
-              <button onClick={() => setSidebarOpen(p => !p)} className="p-2 text-slate-400 hover:text-emerald-600">
+        {/* Header - Fixed 80px for stability */}
+        <header className="h-[80px] px-8 border-b border-slate-50 bg-white flex items-center justify-between shrink-0 z-10">
+           <div className="flex items-center gap-6">
+              <button onClick={() => setSidebarOpen(p => !p)} className="p-2.5 text-slate-400 hover:text-slate-900 bg-slate-50/50 hover:bg-slate-50 rounded-xl transition-all">
                  <PanelLeftOpen size={20} />
               </button>
               <div className="flex flex-col">
-                 <h2 className="text-sm font-black text-slate-900 leading-none">AI Career Partner</h2>
-                 <p className="text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-widest">Active session</p>
+                 <h2 className="text-sm font-black text-slate-900 leading-none flex items-center gap-2">
+                    AI Career Partner
+                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                 </h2>
+                 <p className="text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-widest hidden sm:block">Session synchronization active</p>
               </div>
            </div>
-           <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center">
-              <img src="/logo.webp" alt="AI" width={24} height={24} className="w-6 h-6 object-contain" />
+           <div className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100">
+              <img src="/logo.webp" alt="AI" width={28} height={28} className="w-6 h-6 object-contain opacity-80" />
            </div>
         </header>
 
-        {/* Viewport for messages */}
-        <div ref={viewportRef} className="flex-1 overflow-y-auto px-6 py-6 scrollbar-thin">
-           <div className="max-w-3xl mx-auto space-y-6 pb-6">
+        {/* Messaging (Viewport) */}
+        <div ref={viewportRef} className="flex-1 overflow-y-auto px-6 py-10 scrollbar-thin">
+           <div className="max-w-2xl mx-auto">
               {messages.length === 0 && !isLoadingThread ? (
-                <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
-                   <h3 className="text-xl font-black text-slate-900 mb-2">How can I help you today?</h3>
-                   <p className="text-sm text-slate-400 mb-8 max-w-sm">Type anything below or choose a starting point to begin crafting your future.</p>
-                   <div className="flex flex-wrap justify-center gap-2">
+                <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-4">
+                   <div className="w-16 h-16 bg-slate-50 rounded-[2rem] flex items-center justify-center mb-8 border border-slate-100">
+                      <Sparkles size={28} className="text-slate-900" />
+                   </div>
+                   <h3 className="text-2xl font-black text-slate-900 mb-3 tracking-tight">Focus on your future.</h3>
+                   <p className="text-sm text-slate-400 mb-12 max-w-sm font-medium leading-relaxed">I'm here to refine your professional story. How would you like to begin?</p>
+                   
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                       {QUICK_PROMPTS.map((p, i) => (
-                        <button key={i} onClick={() => handleSend(p.label)} className="px-5 py-3 bg-white border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all shadow-sm">{p.label}</button>
+                        <button key={i} onClick={() => handleSend(p.label)} className="flex items-center gap-4 px-6 py-4 bg-white border border-slate-100 hover:border-slate-900 hover:bg-slate-50/50 rounded-2xl text-[12px] font-bold text-slate-600 hover:text-slate-900 transition-all text-left">
+                           <div className="p-2 bg-slate-50 rounded-lg group-hover:bg-white">{p.icon}</div>
+                           {p.label}
+                        </button>
                       ))}
                    </div>
                 </div>
               ) : (
-                <>
+                <div className="space-y-10 pb-4">
                    {messages.map((msg, i) => (
-                      <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                         <div className={`max-w-[85%] px-5 py-3.5 rounded-2xl text-[13px] leading-relaxed ${msg.role === 'user' ? 'bg-slate-900 text-white rounded-tr-none shadow-lg' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none shadow-sm'}`}>
-                            <div dir={isRTL(msg.content) ? 'rtl' : 'ltr'} className="prose prose-sm max-w-none prose-p:my-0 prose-strong:text-current font-medium">
+                      <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                         <div className={`max-w-[90%] md:max-w-[80%] ${msg.role === 'user' ? 'bg-slate-900 text-white p-5 rounded-[1.5rem] rounded-tr-none shadow-xl shadow-slate-900/10' : 'bg-slate-50 p-6 rounded-[1.5rem] rounded-tl-none border border-slate-100'}`}>
+                            <div dir={isRTL(msg.content) ? 'rtl' : 'ltr'} className={`prose prose-sm max-w-none prose-p:my-0 prose-strong:text-current font-medium leading-relaxed ${msg.role === 'user' ? 'text-white' : 'text-slate-800'}`}>
                                <ReactMarkdown remarkPlugins={[remarkGfm]}>{formatAIContent(msg.content)}</ReactMarkdown>
                             </div>
                          </div>
-                      </div>
+                      </motion.div>
                    ))}
                    {isLoading && (
                       <div className="flex justify-start">
-                         <div className="bg-white border border-slate-200 px-5 py-3.5 rounded-2xl rounded-tl-none flex items-center gap-1.5 shadow-sm">
-                            <motion.div animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1.05, 0.95] }} transition={{ repeat: Infinity, duration: 1 }} className="w-2 h-2 rounded-full bg-emerald-500" />
-                            <motion.div animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1.05, 0.95] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-2 h-2 rounded-full bg-emerald-500" />
-                            <motion.div animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1.05, 0.95] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-2 h-2 rounded-full bg-emerald-500" />
+                         <div className="bg-slate-50 border border-slate-100 px-5 py-4 rounded-[1.5rem] rounded-tl-none flex items-center gap-1.5">
+                            <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1 }} className="w-1.5 h-1.5 rounded-full bg-slate-900" />
+                            <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 rounded-full bg-slate-900" />
+                            <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 rounded-full bg-slate-900" />
                          </div>
                       </div>
                    )}
-                </>
+                   <div ref={messagesEndRef} className="h-4" />
+                </div>
               )}
-              <div ref={messagesEndRef} />
            </div>
         </div>
 
-        {/* Input area */}
-        <div className="px-6 py-6 bg-[#F3F4F4]/80 backdrop-blur-md">
-           <div className="max-w-3xl mx-auto">
-              <div className="relative bg-white border border-slate-200 rounded-2xl p-2.5 flex items-end gap-3 shadow-[0_4px_12px_rgba(0,0,0,0.03)] focus-within:ring-2 focus-within:ring-emerald-500/10 focus-within:border-emerald-500/50 transition-all">
+        {/* Input Dock */}
+        <div className="p-8 shrink-0 bg-white">
+           <div className="max-w-2xl mx-auto relative">
+              <div className="absolute -inset-1 bg-slate-900/5 rounded-[2.5rem] blur-xl opacity-0 hover:opacity-100 focus-within:opacity-100 transition-all duration-500" />
+              <div className="relative bg-[#FAFAFA] border border-slate-100 rounded-[2rem] p-3 flex items-end gap-3 transition-all focus-within:bg-white focus-within:border-slate-900 focus-within:ring-4 focus-within:ring-slate-900/5 shadow-sm">
                  <textarea
                    ref={textareaRef} value={input}
                    onChange={e => setInput(e.target.value)}
                    onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSend())}
-                   placeholder="Message AI Partner..."
-                   className="flex-1 bg-transparent border-none focus:ring-0 text-sm py-2 px-2 resize-none min-h-[44px] max-h-[140px] text-slate-900 placeholder-slate-400 font-medium"
+                   placeholder="How can we evolve your CV today?"
+                   className="flex-1 bg-transparent border-none focus:ring-0 text-[13px] font-medium py-3 px-4 resize-none min-h-[48px] max-h-[160px] text-slate-900 placeholder-slate-400"
                    rows={1}
                  />
-                 <button onClick={() => handleSend()} disabled={!input.trim() || isLoading} className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all ${!input.trim() || isLoading ? 'text-slate-200' : 'bg-slate-900 text-white hover:bg-black active:scale-95 shadow-md shadow-slate-200'}`}>
-                    {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+                 <button onClick={() => handleSend()} disabled={!input.trim() || isLoading} className={`w-12 h-12 rounded-[1.5rem] flex items-center justify-center transition-all ${!input.trim() || isLoading ? 'text-slate-200 bg-slate-50' : 'bg-slate-900 text-white hover:bg-black active:scale-95 shadow-lg shadow-slate-900/10'}`}>
+                    {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Send size={20} />}
                  </button>
               </div>
            </div>
