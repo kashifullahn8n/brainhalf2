@@ -214,10 +214,7 @@ export const AIChatSidebar: React.FC = () => {
             animate={{ width: 280, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: 'circOut' }}
-            className={`
-              ${sidebarOpen ? 'flex' : 'hidden'}
-              absolute lg:relative inset-y-0 left-0 z-50 flex-col bg-white/95 lg:bg-white backdrop-blur-xl border-r border-slate-200 shrink-0 overflow-hidden shadow-2xl lg:shadow-none
-            `}
+            className="relative flex flex-col bg-white border-r border-slate-200 shrink-0 overflow-hidden h-full"
           >
             {/* Sidebar header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
