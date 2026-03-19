@@ -6,6 +6,7 @@ langchain-core
 langchain-groq
 langchain-community
 langgraph
+langgraph-checkpoint-sqlite
 groq
 pydantic
 fastapi[all]
