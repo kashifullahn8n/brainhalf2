@@ -258,7 +258,8 @@ const CVPreview: React.FC<CVPreviewProps> = ({
       </div>
 
       {/* Row 2: Template select + action icons */}
-      <div className="flex items-center gap-2 px-3 pb-2.5">
+      <div className="flex flex-col gap-2.5 px-3 pb-3">
+        <div className="flex items-center gap-2">
 
         {/* Template dropdown */}
         <div className="relative flex-1">
@@ -273,9 +274,10 @@ const CVPreview: React.FC<CVPreviewProps> = ({
           </select>
           <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
         </div>
-
-        {/* Icon actions */}
-        <div className="flex items-center gap-0.5 shrink-0">
+      </div>
+        
+        {/* Row 3 (Mobile only): Sub-toolbar for actions */}
+        <div className="flex items-center justify-between gap-1 bg-slate-200/40 p-1 rounded-xl">
           <button
             onClick={handleClearCV}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
@@ -320,16 +322,17 @@ const CVPreview: React.FC<CVPreviewProps> = ({
           </button>
 
           {/* Zoom */}
-          <div className="flex items-center bg-[#F3F4F4] rounded-lg p-0.5 ml-0.5">
+          <div className="flex items-center bg-white/60 rounded-lg p-0.5 ml-0.5 shadow-sm border border-slate-200/50">
             <button
               onClick={() => setCvScale(prev => Math.max(0.2, parseFloat((prev - 0.1).toFixed(1))))}
-              className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[#F3F4F4] text-slate-500 transition-all"
+              className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-white text-slate-500 transition-all font-bold"
             >
               <ZoomOut size={13} />
             </button>
+            <span className="text-[10px] font-bold text-slate-500 min-w-[32px] text-center">{Math.round(cvScale * 100)}%</span>
             <button
               onClick={() => setCvScale(prev => Math.min(1.5, parseFloat((prev + 0.1).toFixed(1))))}
-              className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[#F3F4F4] text-slate-500 transition-all"
+              className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-white text-slate-500 transition-all font-bold"
             >
               <ZoomIn size={13} />
             </button>

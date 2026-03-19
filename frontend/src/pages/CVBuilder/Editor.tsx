@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState, useEffect } from 'react';
 import SidebarForm from './SidebarForm';
 import Templates from './Templates';
 import { useReactToPrint } from 'react-to-print';
@@ -37,6 +37,13 @@ export const CVEditor: React.FC = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  // Set a smaller default scale on mobile
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setCvScale(0.42);
+    }
+  }, []);
 
   const saveCVToDB = async () => {
     if (!isAuthenticated) return;

@@ -236,8 +236,8 @@ export const AIChatSidebar: React.FC = () => {
       {/* ════ Main Panel ════ */}
       <div className="flex-1 flex flex-col min-w-0 bg-white">
         
-        {/* Header - Fixed 80px for stability */}
-        <header className="h-[80px] px-8 border-b border-slate-50 bg-white flex items-center justify-between shrink-0 z-10">
+        {/* Header - Fixed height for stability */}
+        <header className="h-[64px] sm:h-[80px] px-4 sm:px-8 border-b border-slate-50 bg-white flex items-center justify-between shrink-0 z-10 transition-all duration-300">
            <div className="flex items-center gap-6">
               <button onClick={() => setSidebarOpen(p => !p)} className="p-2.5 text-slate-400 hover:text-slate-900 bg-slate-50/50 hover:bg-slate-50 rounded-xl transition-all">
                  <PanelLeftOpen size={20} />
@@ -256,7 +256,7 @@ export const AIChatSidebar: React.FC = () => {
         </header>
 
         {/* Messaging (Viewport) */}
-        <div ref={viewportRef} className="flex-1 overflow-y-auto px-6 py-10 scrollbar-thin">
+        <div ref={viewportRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 sm:py-10 scrollbar-thin">
            <div className="max-w-2xl mx-auto">
               {messages.length === 0 && !isLoadingThread ? (
                 <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-4">
@@ -277,9 +277,9 @@ export const AIChatSidebar: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-10 pb-4">
-                   {messages.map((msg, i) => (
+                    {messages.map((msg, i) => (
                       <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                         <div className={`max-w-[90%] md:max-w-[80%] ${msg.role === 'user' ? 'bg-slate-900 text-white p-5 rounded-[1.5rem] rounded-tr-none shadow-xl shadow-slate-900/10' : 'bg-slate-50 p-6 rounded-[1.5rem] rounded-tl-none border border-slate-100'}`}>
+                         <div className={`max-w-[95%] md:max-w-[80%] ${msg.role === 'user' ? 'bg-slate-900 text-white p-4 sm:p-5 rounded-[1.25rem] sm:rounded-[1.5rem] rounded-tr-none shadow-xl shadow-slate-900/10' : 'bg-slate-50 p-5 sm:p-6 rounded-[1.25rem] sm:rounded-[1.5rem] rounded-tl-none border border-slate-100'}`}>
                             <div dir={isRTL(msg.content) ? 'rtl' : 'ltr'} className={`prose prose-sm max-w-none prose-p:my-0 prose-strong:text-current font-medium leading-relaxed ${msg.role === 'user' ? 'text-white' : 'text-slate-800'}`}>
                                <ReactMarkdown remarkPlugins={[remarkGfm]}>{formatAIContent(msg.content)}</ReactMarkdown>
                             </div>
@@ -302,7 +302,7 @@ export const AIChatSidebar: React.FC = () => {
         </div>
 
         {/* Input Dock */}
-        <div className="p-8 shrink-0 bg-white">
+        <div className="p-4 sm:p-8 shrink-0 bg-white">
            <div className="max-w-2xl mx-auto relative">
               <div className="absolute -inset-1 bg-slate-900/5 rounded-[2.5rem] blur-xl opacity-0 hover:opacity-100 focus-within:opacity-100 transition-all duration-500" />
               <div className="relative bg-[#FAFAFA] border border-slate-100 rounded-[2rem] p-3 flex items-end gap-3 transition-all focus-within:bg-white focus-within:border-slate-900 focus-within:ring-4 focus-within:ring-slate-900/5 shadow-sm">

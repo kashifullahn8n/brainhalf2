@@ -18,7 +18,7 @@ export const ModeToggle: React.FC<ModeToggleProps> = ({ activeMode, onModeChange
         <button 
           onClick={() => onModeChange('ai')}
           className={cn(
-            "px-3 sm:px-4 py-2 rounded-lg font-bold text-[11px] sm:text-[13px] flex items-center justify-center gap-1.5 transition-all",
+            "px-5 sm:px-4 py-3 sm:py-2 rounded-lg font-bold text-[13px] sm:text-[13px] flex items-center justify-center gap-2 transition-all",
             activeMode === 'ai' 
               ? "bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] text-emerald-700 border border-emerald-100" 
               : "text-slate-500 hover:text-emerald-700 hover:bg-white/50"
@@ -29,7 +29,7 @@ export const ModeToggle: React.FC<ModeToggleProps> = ({ activeMode, onModeChange
         <button 
           onClick={() => onModeChange('manual')}
           className={cn(
-            "px-3 sm:px-4 py-2 rounded-lg font-bold text-[11px] sm:text-[13px] flex items-center justify-center gap-1.5 transition-all",
+            "px-5 sm:px-4 py-3 sm:py-2 rounded-lg font-bold text-[13px] sm:text-[13px] flex items-center justify-center gap-2 transition-all",
             activeMode === 'manual' 
               ? "bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] text-slate-800 border border-slate-200/50" 
               : "text-slate-500 hover:text-slate-800 hover:bg-white/50"
