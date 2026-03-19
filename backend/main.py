@@ -826,32 +826,43 @@ async def convert_to_pdf(
         with open(input_path, "wb") as f:
             f.write(content)
 
-        # Execute LibreOffice Headless
+        # LibreOffice needs a writable HOME when running as a systemd service
+        lo_home = os.path.join(temp_dir, "lo_home")
+        os.makedirs(lo_home, exist_ok=True)
+
+        # Execute LibreOffice Headless with service-safe flags
         proc = await asyncio.create_subprocess_exec(
-            "soffice",
+            "/usr/bin/soffice",
             "--headless",
+            "--norestore",
+            "--nofirststartwizard",
             "--convert-to", "pdf",
             input_path,
             "--outdir", temp_dir,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
+            stderr=asyncio.subprocess.PIPE,
+            env={**os.environ, "HOME": lo_home, "LANG": "en_US.UTF-8"}
         )
-        
-        stdout, stderr = await proc.communicate()
-        
+
+        try:
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=60)
+        except asyncio.TimeoutError:
+            proc.kill()
+            raise Exception("Conversion timed out after 60 seconds.")
+
         if proc.returncode != 0:
-            error_msg = stderr.decode() if stderr else "Unknown conversion error"
+            error_msg = stderr.decode(errors="replace") if stderr else "Unknown conversion error"
             raise Exception(f"LibreOffice Error: {error_msg}")
-            
+
         pdf_filename = safe_filename.rsplit(".", 1)[0] + ".pdf"
         output_path = os.path.join(temp_dir, pdf_filename)
-        
-        if not os.path.exists(output_path):
-            raise Exception("Conversion completed but output file not found.")
 
-        # Cleanup worker 
+        if not os.path.exists(output_path):
+            raise Exception("Conversion completed but output PDF not found.")
+
+        # Cleanup after download
         async def cleanup_files():
-            await asyncio.sleep(60) # Wait for standard download interval
+            await asyncio.sleep(60)
             import shutil
             if os.path.exists(temp_dir):
                 shutil.rmtree(temp_dir, ignore_errors=True)
@@ -869,8 +880,7 @@ async def convert_to_pdf(
         import shutil
         if os.path.exists(temp_dir):
             shutil.rmtree(temp_dir, ignore_errors=True)
-        # Use simple print if logger wasn't globally configured correctly previously
-        print(f"Conversion API Error: {str(e)}") 
+        logger.error(f"Conversion API Error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
 # ---------------------------------------------------------------------------
