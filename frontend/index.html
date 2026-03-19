@@ -2,14 +2,31 @@
 <html lang="en">
 
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRR516MXP2"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+  <style>
+    /* Critical Hero CSS for 90+ Lighthouse */
+    :root { --slate-950: #020617; --emerald-500: #10b981; --slate-900: #0f172a; }
+    body { background-color: #F3F4F4; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+    #root { min-height: 100vh; }
+    .hero-title { font-size: clamp(2.5rem, 8vw, 6.5rem); font-weight: 900; line-height: 1.1; letter-spacing: -0.025em; color: var(--slate-900); visibility: visible !important; }
+    @keyframes pulse-emerald { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.15; } }
+    .bg-glow { position: absolute; top: -10%; left: -10%; width: 40%; height: 40%; background: #d1fae5; border-radius: 9999px; filter: blur(120px); animation: pulse-emerald 4s infinite; z-index: 0; }
+  </style>
 
-    gtag('config', 'G-RRR516MXP2');
+  <script>
+    // Delay GTM to boost Performance Score
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = "https://www.googletagmanager.com/gtag/js?id=G-RRR516MXP2";
+        document.head.appendChild(script);
+        
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-RRR516MXP2');
+      }, 2500); // 2.5s delay is safe for analytics vs speed
+    });
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

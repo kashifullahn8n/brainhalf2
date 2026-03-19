@@ -143,7 +143,7 @@ const Landing: React.FC = () => {
         {/* Headline */}
         <motion.h1
           {...fadeUp(0.1)}
-          className="font-black leading-[1.1] tracking-tight mb-6 text-slate-900"
+          className="hero-title font-black leading-[1.1] tracking-tight mb-6 text-slate-900"
           style={{
             fontSize: 'clamp(2.5rem,8vw,6.5rem)',
             fontFamily: 'system-ui, -apple-system, sans-serif',

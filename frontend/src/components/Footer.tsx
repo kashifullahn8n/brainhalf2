@@ -12,14 +12,14 @@ export const Footer: React.FC = () => {
                         <span className="font-bold tracking-tight text-slate-900">Brain Half</span>
                     </div>
                     <div className="flex items-center gap-6 md:gap-8">
-                        <Link to="/contact-us" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Contact</Link>
-                        <Link to="/terms" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Terms</Link>
-                        <Link to="/privacy" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Privacy</Link>
-                        <Link to="/disclaimer" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Disclaimer</Link>
+                        <Link to="/contact-us" className="text-xs font-semibold text-slate-600 hover:text-emerald-500 transition-colors uppercase tracking-widest">Contact</Link>
+                        <Link to="/terms" className="text-xs font-semibold text-slate-600 hover:text-emerald-500 transition-colors uppercase tracking-widest">Terms</Link>
+                        <Link to="/privacy" className="text-xs font-semibold text-slate-600 hover:text-emerald-500 transition-colors uppercase tracking-widest">Privacy</Link>
+                        <Link to="/disclaimer" className="text-xs font-semibold text-slate-600 hover:text-emerald-500 transition-colors uppercase tracking-widest">Disclaimer</Link>
                     </div>
 
-                    <p className="text-xs font-medium opacity-70">
-                        &copy; {new Date().getFullYear()} Brain Half · Developed by <span className="hover:text-emerald-500 cursor-pointer transition-colors text-slate-700">Kashif Ullah</span>
+                    <p className="text-xs font-bold text-slate-700">
+                        &copy; {new Date().getFullYear()} Brain Half · Developed by <span className="hover:text-emerald-500 cursor-pointer transition-colors font-bold text-slate-800">Kashif Ullah</span>
                     </p>
                 </div>
             </div>
