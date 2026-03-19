@@ -44,7 +44,7 @@ export const Contact: React.FC = () => {
         <meta property="og:title" content="Contact Us | Brain Half" />
         <meta property="og:description" content="Get in touch with the Brain Half team. We are here to help you." />
         <meta property="og:url" content="https://brainhalf.com/contact-us" />
-        <meta property="og:image" content="https://brainhalf.com/logo.png" />
+        <meta property="og:image" content="https://brainhalf.com/logo.webp" />
       </Helmet>
 
       <div className="max-w-5xl mx-auto">

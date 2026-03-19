@@ -94,7 +94,7 @@ export const Signup: React.FC = () => {
                         <motion.img 
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            src="/logo.png" 
+                            src="/logo.webp" 
                             alt="Brain Half" 
                             className="w-24 h-24 object-contain cursor-pointer shrink-0" 
                             onClick={() => navigate('/')}

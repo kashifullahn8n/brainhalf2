@@ -79,7 +79,7 @@ export const Login: React.FC = () => {
                         <motion.img 
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            src="/logo.png" 
+                            src="/logo.webp" 
                             alt="Brain Half" 
                             className="w-20 h-20 object-contain cursor-pointer shrink-0" 
                             onClick={() => navigate('/')}

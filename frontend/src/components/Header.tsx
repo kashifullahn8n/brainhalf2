@@ -44,7 +44,7 @@ export const Header: React.FC = () => {
                     >
                         <div className="relative">
                             <img
-                                src="/logo.png"
+                                src="/logo.webp"
                                 alt="Brain Half"
                                 className="relative w-20 h-20 object-contain transition-transform duration-500 hover:scale-105"
                             />

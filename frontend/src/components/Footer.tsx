@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="flex items-center gap-2">
-                        <img src="/logo.png" alt="Brain Half" className="w-6 h-6 object-contain" />
+                        <img src="/logo.webp" alt="Brain Half" className="w-6 h-6 object-contain" />
                         <span className="font-bold tracking-tight text-slate-900">Brain Half</span>
                     </div>
                     <div className="flex items-center gap-6 md:gap-8">

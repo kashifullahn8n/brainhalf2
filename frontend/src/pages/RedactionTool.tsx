@@ -141,7 +141,7 @@ export const RedactionTool: React.FC = () => {
                 <meta property="og:title" content="PDF Redactor: Remove Sensitive Data Free | Brain Half" />
                 <meta property="og:description" content="Permanently redact emails, phone numbers, SSNs, and other PII from PDF. AI-powered, private, and free." />
                 <meta property="og:url" content="https://brainhalf.com/redaction-tool" />
-                <meta property="og:image" content="https://brainhalf.com/logo.png" />
+                <meta property="og:image" content="https://brainhalf.com/logo.webp" />
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:title" content="PDF Redactor: Remove Sensitive Data Free | Brain Half" />
                 <meta name="twitter:description" content="Permanently redact PII from PDF. AI-powered, private, free." />

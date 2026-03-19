@@ -104,7 +104,7 @@ export const Extractor: React.FC = () => {
                 <meta property="og:title" content="AI Document Data Extractor | Brain Half" />
                 <meta property="og:description" content="Upload PDFs or images and let AI extract all structured data instantly. Free online tool." />
                 <meta property="og:url" content="https://brainhalf.com/extractor" />
-                <meta property="og:image" content="https://brainhalf.com/logo.png" />
+                <meta property="og:image" content="https://brainhalf.com/logo.webp" />
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:title" content="AI Document Data Extractor | Brain Half" />
                 <meta name="twitter:description" content="Upload PDFs or images and let AI extract all structured data instantly." />
