@@ -102,14 +102,10 @@ if not os.path.exists(UPLOAD_DIR):
 
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
-# ---------------------------------------------------------------------------
-# Lazy Init Utilities
-# ---------------------------------------------------------------------------
-def _get_llm():
+# Global lazy LLM getter
+def get_llm():
     from llm_factory import get_llm
     return get_llm()
-
-llm = _get_llm()
 
 # ---------------------------------------------------------------------------
 # Schemas
@@ -397,7 +393,7 @@ Structure:
         chain = ChatPromptTemplate.from_messages([
             ("system", system_prompt),
             ("human", "{text}"),
-        ]) | llm
+        ]) | get_llm()
 
         result = await chain.ainvoke({"text": text})
 
@@ -460,7 +456,7 @@ Structure:
         chain = ChatPromptTemplate.from_messages([
             ("system", system_prompt),
             ("human", "Refine the extraction based on my instructions."),
-        ]) | llm
+        ]) | get_llm()
 
         result = await chain.ainvoke({})
         cleaned = result.content.strip().removeprefix("```json").removesuffix("```").strip()
@@ -488,7 +484,7 @@ Return ONLY the improved text, no explanations."""
     chain = ChatPromptTemplate.from_messages([
         ("system", system_prompt),
         ("human", "{text}"),
-    ]) | llm
+    ]) | get_llm()
     result = await chain.ainvoke({"text": request.text})
     return {"improved_text": result.content.strip()}
 
@@ -660,6 +656,12 @@ async def save_cv(
     if redis_client:
         try:
             redis_client.delete(f"cv_list:{current_user.id}")
+            # Delete specific load caches
+            prefix = f"cv_load:{current_user.id}:*"
+            # Note: redis.delete pattern doesn't work directly with wildcard in some clients
+            # but we can at least delete the current/latest one
+            redis_client.delete(f"cv_load:{current_user.id}:{cv_id or 'latest'}")
+            redis_client.delete(f"cv_load:{current_user.id}:latest")
         except: pass
 
     return {"status": "success", "message": "CV saved successfully", "cv_id": cv_id}
@@ -707,6 +709,14 @@ async def load_cv(
     db: Session = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
+    cache_key = f"cv_load:{current_user.id}:{cv_id or 'latest'}"
+    if redis_client:
+        try:
+            cached = redis_client.get(cache_key)
+            if cached:
+                return json.loads(cached)
+        except: pass
+
     query = db.query(models.CV).filter(models.CV.user_id == current_user.id)
     
     if cv_id:
@@ -717,7 +727,14 @@ async def load_cv(
     if not cv or not cv.content:
         return {"content": None}
 
-    return {"content": json.loads(cv.content), "filename": cv.filename, "id": cv.id}
+    res = {"content": json.loads(cv.content), "filename": cv.filename, "id": cv.id}
+    
+    if redis_client:
+        try:
+            redis_client.setex(cache_key, 300, json.dumps(res))
+        except: pass
+
+    return res
 
 @app.delete("/cv/{cv_id}")
 async def delete_cv(
