@@ -21,11 +21,11 @@ const CVGallery: React.FC = () => {
   const selectedTemplate = useCVStore((state) => state.selectedTemplate);
 
   const templates: Template[] = [
-    { id: 'modern', name: 'Modern UI', image: '/thumbnails/modern.png', tag: 'Most Popular', desc: 'Sleek design with high-impact visuals.' },
-    { id: 'professional', name: 'ATS Pro', image: '/thumbnails/professional.png', tag: 'ATS Optimized', desc: 'Built for enterprise hiring systems.' },
-    { id: 'creative', name: 'Creative Hub', image: '/thumbnails/creative.png', tag: 'Stand Out', desc: 'Distinctive layout for creative roles.' },
-    { id: 'elegant', name: 'Elegant Silk', image: '/thumbnails/elegant.png', tag: 'Minimalist', desc: 'Understated luxury and clean lines.' },
-    { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.png', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' }
+    { id: 'modern', name: 'Modern UI', image: '/thumbnails/modern.webp', tag: 'Most Popular', desc: 'Sleek design with high-impact visuals.' },
+    { id: 'professional', name: 'ATS Pro', image: '/thumbnails/professional.webp', tag: 'ATS Optimized', desc: 'Built for enterprise hiring systems.' },
+    { id: 'creative', name: 'Creative Hub', image: '/thumbnails/creative.webp', tag: 'Stand Out', desc: 'Distinctive layout for creative roles.' },
+    { id: 'elegant', name: 'Elegant Silk', image: '/thumbnails/elegant.webp', tag: 'Minimalist', desc: 'Understated luxury and clean lines.' },
+    { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.webp', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' }
   ];
 
   const handleSelect = (templateId: string) => {

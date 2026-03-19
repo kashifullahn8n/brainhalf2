@@ -13,6 +13,23 @@ export default defineConfig({
     }),
   ],
   build: {
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+      },
+    },
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-icons': ['lucide-react'],
+          'vendor-motion': ['framer-motion'],
+          'vendor-utils': ['react-helmet-async', 'axios', 'clsx', 'tailwind-merge'],
+        },
+      },
+    },
     chunkSizeWarningLimit: 1000
   }
 })
