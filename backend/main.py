@@ -830,12 +830,14 @@ async def convert_to_pdf(
         lo_home = os.path.join(temp_dir, "lo_home")
         os.makedirs(lo_home, exist_ok=True)
 
-        # Execute LibreOffice Headless with service-safe flags
+        # Execute LibreOffice Headless with private UserInstallation profile
+        # Use -env:UserInstallation to ensure it doesn't conflict with existing profiles
         proc = await asyncio.create_subprocess_exec(
             "/usr/bin/soffice",
             "--headless",
             "--norestore",
             "--nofirststartwizard",
+            "-env:UserInstallation=file://" + os.path.abspath(lo_home),
             "--convert-to", "pdf",
             input_path,
             "--outdir", temp_dir,
@@ -845,10 +847,10 @@ async def convert_to_pdf(
         )
 
         try:
-            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=60)
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=90)
         except asyncio.TimeoutError:
             proc.kill()
-            raise Exception("Conversion timed out after 60 seconds.")
+            raise Exception("Conversion timed out after 90 seconds.")
 
         if proc.returncode != 0:
             error_msg = stderr.decode(errors="replace") if stderr else "Unknown conversion error"
@@ -858,7 +860,13 @@ async def convert_to_pdf(
         output_path = os.path.join(temp_dir, pdf_filename)
 
         if not os.path.exists(output_path):
-            raise Exception("Conversion completed but output PDF not found.")
+            # Check if it was renamed (sometimes happens if safe_filename isn't perfectly safe)
+            files_found = os.listdir(temp_dir)
+            pdf_files = [f for f in files_found if f.endswith(".pdf")]
+            if pdf_files:
+                output_path = os.path.join(temp_dir, pdf_files[0])
+            else:
+                raise Exception(f"Conversion completed but output PDF not found. Files in dir: {files_found}")
 
         # Cleanup after download
         async def cleanup_files():
