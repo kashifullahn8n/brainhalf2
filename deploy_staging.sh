@@ -19,7 +19,8 @@ if [ -z "$USER_HOME" ]; then
     USER_HOME=$(eval echo ~$USER)
 fi
 
-PROD_DIR="$USER_HOME/BrainHalf"
+REPO_URL="https://github.com/kashifullah2/brainhalf.git"
+PROD_DIR="$USER_HOME/testing/brainhalf"
 STAGING_DIR="$USER_HOME/BrainHalf-Staging"
 BACKEND_PORT=8001
 SERVICE_NAME="brainhalf-staging"
@@ -28,7 +29,7 @@ SERVICE_NAME="brainhalf-staging"
 echo -e "${YELLOW}1. Setting up Staging Directory...${NC}"
 if [ ! -d "$STAGING_DIR" ]; then
     echo "Cloning latest code to $STAGING_DIR..."
-    git clone https://github.com/yourusername/BrainHalf.git "$STAGING_DIR"
+    git clone "$REPO_URL" "$STAGING_DIR"
 else
     echo "Staging directory exists. Pulling latest code..."
     cd "$STAGING_DIR"
@@ -126,10 +127,12 @@ server {
         try_files \$uri \$uri/ /index.html;
     }
 
-    location ~ ^/(api/)?(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password)(/|$) {
+    location ~ ^/(api/)?(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password|convert-to-pdf)(/|$) {
         proxy_pass http://127.0.0.1:$BACKEND_PORT;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
+        client_max_body_size 100M;
+        proxy_read_timeout 300;
     }
     
     location /redact {
