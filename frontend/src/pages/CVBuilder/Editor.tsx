@@ -67,7 +67,7 @@ export const CVEditor: React.FC = () => {
 
 
   return (
-    <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-64px)] bg-[#F3F4F4]/50 relative overflow-hidden">
+    <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] bg-[#F3F4F4]/50 relative overflow-hidden">
       <Helmet>
         <title>Edit Your CV | Brain Half</title>
         <meta name="description" content="Manually edit and fine-tune your AI-generated CV. Update sections, reorder content and export to PDF." />
@@ -78,7 +78,7 @@ export const CVEditor: React.FC = () => {
       </Helmet>
 
       {/* Sidebar Form */}
-      <div ref={sidebarRef} className="w-full h-[calc(100vh-64px)] bg-[#F3F4F4] border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
+      <div ref={sidebarRef} className="w-full h-[calc(100vh-80px)] bg-[#F3F4F4] border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
         <ModeToggle activeMode={editorMode} onModeChange={handleModeChange} />
         {editorMode === 'manual' ? <SidebarForm /> : <AIChatSidebar />}
       </div>

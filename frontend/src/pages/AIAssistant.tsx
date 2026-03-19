@@ -52,7 +52,7 @@ export const AIChatSidebar: React.FC = () => {
   );
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
   const [history, setHistory] = useState<Array<{ id: string; title: string }>>([]);
 
@@ -295,7 +295,7 @@ export const AIChatSidebar: React.FC = () => {
             {/* Avatar Cluster */}
             <div className="relative">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-100 flex items-center justify-center shrink-0 shadow-inner -translate-y-[2px]">
-                <img src="/logo.webp" alt="Brain Half" className="w-5 h-5 sm:w-7 sm:h-7 object-contain drop-shadow-sm" />
+                <img src="/logo.webp" alt="Brain Half" width={28} height={28} className="w-5 h-5 sm:w-7 sm:h-7 object-contain drop-shadow-sm" />
               </div>
               <div className="absolute bottom-1 -right-0.5 w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-[#F3F4F4] rounded-full flex items-center justify-center shadow-sm border border-white">
                 <div className="w-1.5 h-1.5 sm:w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -404,7 +404,7 @@ export const AIChatSidebar: React.FC = () => {
                       </div>
                     ) : (
                       <div className="w-9 h-9 rounded-2xl bg-emerald-100 flex items-center justify-center p-1.5 shadow-sm ring-1 ring-emerald-50">
-                        <img src="/logo.webp" alt="AI" className="w-full h-full object-contain" />
+                        <img src="/logo.webp" alt="AI" width={36} height={36} className="w-full h-full object-contain" />
                       </div>
                     )}
                   </div>
@@ -439,7 +439,7 @@ export const AIChatSidebar: React.FC = () => {
               className="flex items-start gap-3.5"
             >
               <div className="w-9 h-9 rounded-2xl bg-emerald-100 flex items-center justify-center p-1.5 shadow-sm ring-1 ring-emerald-50 shrink-0 mt-1">
-                <img src="/logo.webp" alt="AI" className="w-full h-full object-contain" />
+                <img src="/logo.webp" alt="AI" width={36} height={36} className="w-full h-full object-contain" />
               </div>
               <div className="bg-[#F1F5F9] border border-slate-200 rounded-2xl rounded-tl-none px-6 py-4 shadow-sm">
                 <div className="flex items-center gap-1.5">
