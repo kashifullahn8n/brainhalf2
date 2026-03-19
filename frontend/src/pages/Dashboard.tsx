@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
     FileText, Bot, LogOut, ChevronRight, Clock,
     Trash2, Sparkles, Folder, LayoutTemplate,
-    Library, Shield, Settings, Plus, User, Loader2
+    Library, Shield, Settings, Plus, User, Loader2, Download, Wand2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useCVStore from '../store/useCVStore';
@@ -110,6 +110,30 @@ const Dashboard: React.FC = () => {
         }
     };
 
+    const handleDownloadCV = async (e: React.MouseEvent, id: string, filename: string) => {
+        e.stopPropagation();
+        try {
+            const res = await axios.get(`${API_URL}/download?cv_id=${id}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+                responseType: 'blob'
+            });
+            const url = window.URL.createObjectURL(new Blob([res.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${filename}.json`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (e) {
+            console.error("Download failed", e);
+        }
+    };
+
+    const handleOptimizeCV = (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        handleEditCV(id); 
+    };
+
     const username = user?.email?.split('@')[0] || 'User';
     const initials = username.slice(0, 2).toUpperCase();
     const memberSince = new Date(user?.created_at || Date.now())
@@ -191,6 +215,20 @@ const Dashboard: React.FC = () => {
 
                                         {/* Actions */}
                                         <div className="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
+                                            <button
+                                                onClick={e => handleDownloadCV(e, cv.id, cv.filename)}
+                                                className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all border border-transparent hover:border-emerald-100"
+                                                title="Quick Download (JSON)"
+                                            >
+                                                <Download size={18} />
+                                            </button>
+                                            <button
+                                                onClick={e => handleOptimizeCV(e, cv.id)}
+                                                className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
+                                                title="Optimize with AI"
+                                            >
+                                                <Wand2 size={18} />
+                                            </button>
                                             <button
                                                 onClick={e => { e.stopPropagation(); deleteCV(cv.id); }}
                                                 disabled={deleting === cv.id}
