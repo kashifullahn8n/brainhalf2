@@ -26,7 +26,7 @@ interface SavedCV {
    CONSTANTS
 ───────────────────────────────────────────── */
 const QUICK_TOOLS = [
-    { label: 'AI Assistant', icon: <Bot size={15} />, to: '/ai-assistant' },
+    { label: 'AI Assistant', icon: <Bot size={15} />, to: '/cv-builder/edit' },
     { label: 'CV Builder', icon: <FileText size={15} />, to: '/cv-builder' },
     { label: 'CV Extractor', icon: <LayoutTemplate size={15} />, to: '/extractor' },
     { label: 'PDF Merger', icon: <Library size={15} />, to: '/pdf-merger' },

@@ -140,7 +140,7 @@ export const Login: React.FC = () => {
                                 </button>
                             </div>
                             <div className="flex justify-end pt-1">
-                                <Link to="/forgot-password" title="Reset password" className="text-[11px] font-black text-emerald-600 hover:text-emerald-700 transition-colors uppercase tracking-widest">Forgot?</Link>
+                                <Link to="/password-forgot" title="Reset password" className="text-[11px] font-black text-emerald-600 hover:text-emerald-700 transition-colors uppercase tracking-widest">Forgot?</Link>
                             </div>
                         </div>
 
@@ -164,7 +164,7 @@ export const Login: React.FC = () => {
                 {/* Bottom Link */}
                 <div className="text-center text-slate-500 mt-10 font-medium text-sm">
                     Don't have an account?{' '}
-                    <Link to="/signup" className="text-slate-900 font-black hover:text-emerald-600 transition-colors">
+                    <Link to="/register" className="text-slate-900 font-black hover:text-emerald-600 transition-colors">
                         Create one free
                     </Link>
                 </div>

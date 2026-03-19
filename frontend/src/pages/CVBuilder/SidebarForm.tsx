@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import useCVStore from '../../store/useCVStore';
-import { User, Briefcase, GraduationCap, Wrench, FileText, ChevronDown, Plus, Trash2, Wand2, Loader2, Heart } from 'lucide-react';
+import { User, Briefcase, GraduationCap, Wrench, FileText, ChevronDown, Plus, Trash2, Wand2, Loader2, Heart, Bot } from 'lucide-react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../config';
 import { CVData, CustomField } from './types';
 
@@ -89,6 +90,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({ title, isOpen, onTo
 );
 
 const SidebarForm: React.FC = () => {
+  const navigate = useNavigate();
   const [openSection, setOpenSection] = useState<string | null>('personal');
   const cvData = useCVStore((state) => state.cvData);
   const updatePersonalInfo = useCVStore((state) => state.updatePersonalInfo);
@@ -116,6 +118,7 @@ const SidebarForm: React.FC = () => {
   const clearData = useCVStore((state) => state.clearData);
 
   const [isGenerating, setIsGenerating] = useState<Record<number, boolean>>({});
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [itemKeys, setItemKeys] = useState<Record<string, string[]>>({
     experience: [],
     education: [],
@@ -197,31 +200,37 @@ const SidebarForm: React.FC = () => {
     }
   };
 
+  const handleSummaryMagicWrite = async (jobTitle: string) => {
+    if (!jobTitle) {
+      alert("Please enter a Desired Job Title in Personal Details first.");
+      return;
+    }
+
+    setIsGeneratingSummary(true);
+    try {
+      const response = await axios.post(`${API_BASE_URL}/cv/improve`, {
+        text: `Write a punchy, professional 3-sentence resume summary for a ${jobTitle}. Do not include a preamble or conclusion, just the summary text.`,
+        section: "summary"
+      });
+
+      const newSummary = response.data.improved_text;
+      updatePersonalInfo({ summary: newSummary });
+
+    } catch (error) {
+      console.error("Magic write failed:", error);
+      alert("Failed to generate text. Please try again.");
+    } finally {
+      setIsGeneratingSummary(false);
+    }
+  };
+
   return (
     <div className="h-full flex flex-col bg-[#F3F4F4]/30 overflow-hidden">
       
       {/* Form Content Area */}
-      <div className="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto px-4 sm:px-6 py-6 lg:p-8 relative">
         <div className="w-full max-w-4xl mx-auto">
-          
-          <div className="mb-6 px-2 flex gap-4 border-b border-slate-200 pb-6 mt-4">
-            <button 
-              onClick={clearData}
-              className="flex-1 py-3 bg-[#F3F4F4] border border-red-200 text-red-600 rounded-xl text-sm font-bold hover:bg-red-50 hover:border-red-300 transition-colors shadow-sm flex items-center justify-center gap-2"
-            >
-              <Trash2 size={16} />
-              Clear Form
-            </button>
-            <button 
-              onClick={loadDummyData}
-              className="flex-1 py-3 bg-[#F3F4F4] border border-teal-200 text-teal-700 rounded-xl text-sm font-bold hover:bg-teal-50 hover:border-teal-300 transition-colors shadow-sm flex items-center justify-center gap-2"
-            >
-              <Wand2 size={16} />
-              Load Example
-            </button>
-          </div>
-
-          <div className="space-y-0 px-2">
+          <div className="space-y-0 px-2 mt-2">
             {/* PERSONAL INFO ACCORDION */}
             <AccordionSection 
               id="personal" 
@@ -546,8 +555,20 @@ const SidebarForm: React.FC = () => {
               isOpen={openSection === 'summary'} 
               onToggle={() => toggleSection('summary')}
             >
-              <div className="space-y-6 pt-4">
-                <p className="text-slate-500 text-sm">Write a brief, punchy overview of your career and goals.</p>
+              <div className="space-y-4 pt-4 px-2">
+                <div className="flex justify-between items-end mb-2">
+                  <p className="text-slate-500 text-sm">Write a brief, punchy overview of your career and goals.</p>
+                  <button
+                    type="button"
+                    onClick={() => handleSummaryMagicWrite(cvData.personalInfo.jobTitle)}
+                    disabled={isGeneratingSummary}
+                    className="flex items-center gap-1.5 text-xs text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-xl transition-colors font-bold shadow-sm border border-indigo-100/50 uppercase tracking-wider disabled:opacity-50 shrink-0"
+                  >
+                    {isGeneratingSummary ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
+                    {isGeneratingSummary ? 'Writing...' : 'Magic Write'}
+                  </button>
+                </div>
+                
                 <MD3TextArea
                   label="Summary Text"
                   name="summary"

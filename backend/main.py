@@ -589,11 +589,18 @@ async def upload_photo(
         f.write(await file.read())
     
     # Update DB
-    avatar_url = f"/uploads/profiles/{filename}"
+    avatar_url = f"/users/profiles/{filename}"
     current_user.avatar_url = avatar_url
     db.commit()
     
     return {"avatar_url": avatar_url}
+
+@app.get("/users/profiles/{filename}")
+async def get_profile_photo(filename: str):
+    file_path = f"{UPLOAD_DIR}/{filename}"
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Photo not found")
+    return FileResponse(file_path)
 
 
 # ---------------------------------------------------------------------------
@@ -744,9 +751,10 @@ async def redact_pdf(
         raise HTTPException(status_code=400, detail="Only PDF files are supported for redaction.")
 
     # Unique temporary paths
-    timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-    temp_input = f"temp_in_{timestamp}.pdf"
-    temp_output = f"temp_out_{timestamp}.pdf"
+    import uuid
+    unique_id = str(uuid.uuid4())
+    temp_input = f"temp_in_{unique_id}.pdf"
+    temp_output = f"temp_out_{unique_id}.pdf"
 
     async def cleanup_files():
         await asyncio.sleep(60) # Wait for download to likely complete
@@ -784,6 +792,85 @@ async def redact_pdf(
         if os.path.exists(temp_input): os.remove(temp_input)
         if os.path.exists(temp_output): os.remove(temp_output)
         logger.error(f"Redaction API Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# ---------------------------------------------------------------------------
+# /convert-to-pdf (Document to PDF)
+# ---------------------------------------------------------------------------
+
+@app.post("/api/convert-to-pdf")
+async def convert_to_pdf(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...)
+):
+    """
+    Converts DOCX, DOC, PPT, or PPTX to PDF using LibreOffice Headless via subprocess.
+    """
+    valid_extensions = (".doc", ".docx", ".ppt", ".pptx")
+    filename_lower = file.filename.lower()
+    
+    if not filename_lower.endswith(valid_extensions):
+        raise HTTPException(status_code=400, detail="Only Word and PowerPoint files are supported.")
+
+    import uuid
+    unique_id = str(uuid.uuid4())
+    temp_dir = f"temp_convert_{unique_id}"
+    os.makedirs(temp_dir, exist_ok=True)
+    
+    # Secure filename
+    safe_filename = file.filename.replace(" ", "_").replace("/", "_")
+    input_path = os.path.join(temp_dir, safe_filename)
+    
+    try:
+        content = await file.read()
+        with open(input_path, "wb") as f:
+            f.write(content)
+
+        # Execute LibreOffice Headless
+        proc = await asyncio.create_subprocess_exec(
+            "soffice",
+            "--headless",
+            "--convert-to", "pdf",
+            input_path,
+            "--outdir", temp_dir,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE
+        )
+        
+        stdout, stderr = await proc.communicate()
+        
+        if proc.returncode != 0:
+            error_msg = stderr.decode() if stderr else "Unknown conversion error"
+            raise Exception(f"LibreOffice Error: {error_msg}")
+            
+        pdf_filename = safe_filename.rsplit(".", 1)[0] + ".pdf"
+        output_path = os.path.join(temp_dir, pdf_filename)
+        
+        if not os.path.exists(output_path):
+            raise Exception("Conversion completed but output file not found.")
+
+        # Cleanup worker 
+        async def cleanup_files():
+            await asyncio.sleep(60) # Wait for standard download interval
+            import shutil
+            if os.path.exists(temp_dir):
+                shutil.rmtree(temp_dir, ignore_errors=True)
+
+        background_tasks.add_task(cleanup_files)
+
+        return FileResponse(
+            output_path,
+            media_type="application/pdf",
+            filename=file.filename.rsplit(".", 1)[0] + ".pdf",
+            headers={"Access-Control-Expose-Headers": "Content-Disposition"}
+        )
+
+    except Exception as e:
+        import shutil
+        if os.path.exists(temp_dir):
+            shutil.rmtree(temp_dir, ignore_errors=True)
+        # Use simple print if logger wasn't globally configured correctly previously
+        print(f"Conversion API Error: {str(e)}") 
         raise HTTPException(status_code=500, detail=str(e))
 
 # ---------------------------------------------------------------------------

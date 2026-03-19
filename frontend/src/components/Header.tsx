@@ -24,10 +24,10 @@ export const Header: React.FC = () => {
         );
 
     const navItems = [
-        { to: '/ai-assistant', icon: <Bot className="w-4 h-4" />, label: 'AI Assistant' },
         { to: '/cv-builder', icon: <FileText className="w-4 h-4" />, label: 'CV Builder' },
         { to: '/extractor', icon: <LayoutTemplate className="w-4 h-4" />, label: 'Extractor' },
         { to: '/pdf-merger', icon: <Library className="w-4 h-4" />, label: 'PDF Merger' },
+        { to: '/document-to-pdf', icon: <FileText className="w-4 h-4" />, label: 'Doc to PDF' },
         { to: '/redaction-tool', icon: <Shield className="w-4 h-4" />, label: 'Redactor' },
     ];
 
@@ -160,7 +160,7 @@ export const Header: React.FC = () => {
                                     Log in
                                 </NavLink>
                                 <NavLink
-                                    to="/signup"
+                                    to="/register"
                                     className="px-8 py-3 text-sm font-bold text-white bg-slate-900 rounded-full hover:bg-black transition-all shadow-xl shadow-slate-200 hover:shadow-slate-300 active:scale-95"
                                 >
                                     Try for Free
@@ -229,7 +229,7 @@ export const Header: React.FC = () => {
                             ) : (
                                 <div className="grid grid-cols-1 gap-3">
                                     <NavLink to="/login" className="flex items-center justify-center py-4 text-sm font-bold rounded-2xl border border-slate-200 text-slate-900 bg-[#F3F4F4]" onClick={closeMobile}>Log in</NavLink>
-                                    <NavLink to="/signup" className="flex items-center justify-center py-4 text-sm font-bold bg-slate-900 text-white rounded-2xl shadow-xl shadow-slate-200" onClick={closeMobile}>Create Account</NavLink>
+                                    <NavLink to="/register" className="flex items-center justify-center py-4 text-sm font-bold bg-slate-900 text-white rounded-2xl shadow-xl shadow-slate-200" onClick={closeMobile}>Create Account</NavLink>
                                 </div>
                             )}
                         </div>

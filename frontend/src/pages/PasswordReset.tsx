@@ -147,6 +147,7 @@ export const ResetPassword: React.FC = () => {
     const token = urlToken || queryToken;
     
     const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [isSuccess, setIsSuccess] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -156,6 +157,14 @@ export const ResetPassword: React.FC = () => {
         e.preventDefault();
         if (!token) {
             setError("Invalid reset link. Please request a new one.");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            setError("Passwords do not match. Please try again.");
+            return;
+        }
+        if (newPassword.length < 8) {
+            setError("Password must be at least 8 characters.");
             return;
         }
         setLoading(true);
@@ -218,7 +227,7 @@ export const ResetPassword: React.FC = () => {
                                     <div className="p-4 bg-red-50 border border-red-100 rounded-2xl text-red-500 text-xs font-bold uppercase tracking-wide mb-8">
                                         Invalid or missing session token
                                     </div>
-                                    <Link to="/forgot-password" className="text-xs font-black text-slate-900 hover:text-emerald-600 transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
+                                    <Link to="/password-forgot" className="text-xs font-black text-slate-900 hover:text-emerald-600 transition-colors uppercase tracking-widest flex items-center justify-center gap-2">
                                         <ArrowLeft size={14} /> Request new link
                                     </Link>
                                 </div>
@@ -238,6 +247,34 @@ export const ResetPassword: React.FC = () => {
                                                 placeholder="••••••••"
                                             />
                                         </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Confirm Password</label>
+                                        <div className="relative group">
+                                            <Key className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
+                                            <input
+                                                type="password"
+                                                required
+                                                minLength={8}
+                                                value={confirmPassword}
+                                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                                className={`w-full pl-12 pr-6 py-4 bg-slate-50/50 border rounded-2xl text-slate-900 placeholder-slate-400 focus:ring-4 focus:ring-emerald-500/5 transition-all text-sm font-medium outline-none ${
+                                                    confirmPassword && confirmPassword !== newPassword
+                                                        ? 'border-red-300 focus:border-red-400'
+                                                        : confirmPassword && confirmPassword === newPassword
+                                                        ? 'border-emerald-300 focus:border-emerald-400'
+                                                        : 'border-slate-200/80 focus:border-emerald-500/50'
+                                                }`}
+                                                placeholder="••••••••"
+                                            />
+                                            {confirmPassword && confirmPassword === newPassword && (
+                                                <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-500" />
+                                            )}
+                                        </div>
+                                        {confirmPassword && confirmPassword !== newPassword && (
+                                            <p className="text-[11px] font-bold text-red-400 ml-1 mt-1">Passwords do not match</p>
+                                        )}
                                     </div>
 
                                     {error && (

@@ -3,15 +3,17 @@
 
 User-agent: *
 Allow: /
+
+# Block private routes from indexing
 Disallow: /api/
 Disallow: /dashboard
 Disallow: /profile
-Disallow: /forgot-password
-Disallow: /reset-password
+Disallow: /password-forgot
+Disallow: /password-reset
 Disallow: /cv-builder/edit
 
-# Sitemap
+# Sitemap location
 Sitemap: https://brainhalf.com/sitemap.xml
 
-# Crawl-delay
-Crawl-delay: 1
+# Polite crawl delay
+Crawl-delay: 2

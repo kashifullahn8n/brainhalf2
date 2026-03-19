@@ -13,16 +13,6 @@ export default defineConfig({
     }),
   ],
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom', 'react-helmet-async', 'axios', 'zustand'],
-          'ui-vendor': ['lucide-react', 'framer-motion', 'clsx', 'tailwind-merge'],
-          'pdf-vendor': ['jspdf', 'html2canvas', 'pdf-lib'],
-          'markdown-vendor': ['react-markdown', 'remark-gfm']
-        }
-      }
-    },
-    chunkSizeWarningLimit: 500
+    chunkSizeWarningLimit: 1000
   }
 })

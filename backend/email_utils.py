@@ -52,7 +52,7 @@ async def send_password_reset_email(email: EmailStr, token: str):
     Sends the password reset link TO the User.
     """
     frontend_url = os.getenv("VITE_API_URL", "https://brainhalf.com")
-    reset_link = f"{frontend_url}/reset-password?token={token}"
+    reset_link = f"{frontend_url}/password-reset/{token}"
     
     subject = "Brain Half - Password Reset Request"
     html = f"""

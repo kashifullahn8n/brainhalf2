@@ -38,8 +38,13 @@ export const Contact: React.FC = () => {
     <div className="min-h-screen bg-[#F3F4F4] text-slate-700 py-20 px-6">
       <Helmet>
         <title>Contact Us | Brain Half</title>
-        <meta name="description" content="Get in touch with the Brain Half team. We are here to help you with your AI-powered career tools." />
-        <link rel="canonical" href="https://brainhalf.com/contact" />
+        <meta name="description" content="Get in touch with the Brain Half team. We are here to help you with any questions about our AI CV builder, PDF tools, and document extractor." />
+        <meta name="keywords" content="contact Brain Half, support, AI tools help, CV builder support" />
+        <link rel="canonical" href="https://brainhalf.com/contact-us" />
+        <meta property="og:title" content="Contact Us | Brain Half" />
+        <meta property="og:description" content="Get in touch with the Brain Half team. We are here to help you." />
+        <meta property="og:url" content="https://brainhalf.com/contact-us" />
+        <meta property="og:image" content="https://brainhalf.com/logo.png" />
       </Helmet>
 
       <div className="max-w-5xl mx-auto">
@@ -68,7 +73,7 @@ export const Contact: React.FC = () => {
               <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 mb-4">
                 <Mail size={24} />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Email Support</h3>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">Email Support</h2>
               <p className="text-sm text-slate-500 mb-4">Responsive support within 24 hours.</p>
               <a 
                 href="mailto:support@brainhalf.com" 
@@ -88,7 +93,7 @@ export const Contact: React.FC = () => {
               <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-4">
                 <MessageSquare size={24} />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Live Chat</h3>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">Live Chat</h2>
               <p className="text-sm text-slate-500 mb-4">Available for premium members.</p>
               <button className="text-blue-600 font-bold hover:underline flex items-center gap-2" type="button">
                 Open Chat Assistant
@@ -105,7 +110,7 @@ export const Contact: React.FC = () => {
               <div className="w-12 h-12 bg-[#F3F4F4] rounded-2xl flex items-center justify-center text-slate-600 mb-4">
                 <Clock size={24} />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Office Hours</h3>
+              <h2 className="text-lg font-bold text-slate-900 mb-1">Office Hours</h2>
               <p className="text-sm text-slate-500">
                 Mon - Fri: 9am - 6pm EST<br />
                 Weekend: Support via Email

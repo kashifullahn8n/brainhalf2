@@ -7,9 +7,9 @@ import { HelmetProvider } from 'react-helmet-async';
 
 // Lazy loaded components
 const Landing = lazy(() => import('./pages/Landing'));
-const AIAssistant = lazy(() => import('./pages/AIAssistant'));
 const Extractor = lazy(() => import('./pages/Extractor').then(module => ({ default: module.Extractor })));
 const PDFMerger = lazy(() => import('./pages/PDFMerger'));
+const DocToPDF = lazy(() => import('./pages/DocToPDF'));
 const RedactionTool = lazy(() => import('./pages/RedactionTool').then(module => ({ default: module.RedactionTool })));
 const Login = lazy(() => import('./pages/Login').then(module => ({ default: module.Login })));
 const Signup = lazy(() => import('./pages/Signup').then(module => ({ default: module.Signup })));
@@ -91,12 +91,12 @@ function App() {
             <Routes>
               <Route path="/" element={<Layout />}>
                 <Route index element={<Landing />} />
-                <Route path="ai-assistant" element={<AIAssistant />} />
+                <Route path="ai-assistant" element={<Navigate to="/cv-builder/edit" replace />} />
                 <Route path="login" element={<Login />} />
-                <Route path="signup" element={<Signup />} />
-                <Route path="forgot-password" element={<ForgotPassword />} />
-                <Route path="reset-password" element={<ResetPassword />} />
-                <Route path="reset-password/:token" element={<ResetPassword />} />
+                <Route path="register" element={<Signup />} />
+                <Route path="password-forgot" element={<ForgotPassword />} />
+                <Route path="password-reset" element={<ResetPassword />} />
+                <Route path="password-reset/:token" element={<ResetPassword />} />
                 
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="extractor" element={<Extractor />} />
@@ -105,12 +105,13 @@ function App() {
                   <Route path="edit" element={<CVEditor />} />
                 </Route>
                 <Route path="pdf-merger" element={<PDFMerger />} />
+                <Route path="document-to-pdf" element={<DocToPDF />} />
                 <Route path="redaction-tool" element={<RedactionTool />} />
                 
                 <Route path="terms" element={<TermsOfService />} />
                 <Route path="privacy" element={<PrivacyPolicy />} />
                 <Route path="disclaimer" element={<Disclaimer />} />
-                <Route path="contact" element={<Contact />} />
+                <Route path="contact-us" element={<Contact />} />
                 <Route path="profile" element={<Profile />} />
 
                 {/* Catch-all 404 Route */}

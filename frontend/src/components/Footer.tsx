@@ -11,9 +11,8 @@ export const Footer: React.FC = () => {
                         <img src="/logo.png" alt="Brain Half" className="w-6 h-6 object-contain" />
                         <span className="font-bold tracking-tight text-slate-900">Brain Half</span>
                     </div>
-
                     <div className="flex items-center gap-6 md:gap-8">
-                        <Link to="/contact" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Contact</Link>
+                        <Link to="/contact-us" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Contact</Link>
                         <Link to="/terms" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Terms</Link>
                         <Link to="/privacy" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Privacy</Link>
                         <Link to="/disclaimer" className="text-xs font-semibold text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">Disclaimer</Link>

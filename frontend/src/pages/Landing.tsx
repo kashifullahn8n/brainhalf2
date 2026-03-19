@@ -13,7 +13,7 @@ const TOOLS = [
     icon: Bot,
     title: 'AI Assistant',
     desc: 'Chat your way to a perfect CV with real-time AI guidance.',
-    path: '/ai-assistant',
+    path: '/cv-builder/edit',
     accent: '#10b981',
     glow: 'rgba(16,185,129,0.15)',
   },
@@ -172,7 +172,7 @@ const Landing: React.FC = () => {
         {/* CTAs */}
         <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-4 mb-20 relative">
           <button
-            onClick={() => navigate('/ai-assistant')}
+            onClick={() => navigate('/cv-builder/edit')}
             className="group relative flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm overflow-hidden transition-all active:scale-[0.97] bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black"
           >
             <span>Start for free</span>
@@ -197,7 +197,7 @@ const Landing: React.FC = () => {
             { icon: <Lock size={13} color="#10b981" />, text: 'Zero data stored' },
             { icon: <Zap size={13} color="#3b82f6" fill="#3b82f6" />, text: '100% free to use' },
           ].map((item, i) => (
-            <span key={i} className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
+            <span key={i} className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-500">
               {item.icon}
               {item.text}
             </span>
@@ -213,16 +213,16 @@ const Landing: React.FC = () => {
         {/* Section label */}
         <motion.div {...inView(0)} className="flex items-center gap-4 mb-10">
           <div style={{ height: 1, width: 32, background: 'rgba(15,23,42,0.1)' }} />
-          <span
+          <h2
             className="text-xs font-black uppercase"
             style={{
-              color: 'rgba(15,23,42,0.4)',
+              color: 'rgba(15,23,42,0.55)',
               letterSpacing: '0.25em',
               fontFamily: 'system-ui,sans-serif',
             }}
           >
             The Suite
-          </span>
+          </h2>
         </motion.div>
 
         {/* Cards */}
@@ -290,7 +290,7 @@ const Landing: React.FC = () => {
           {/* CTA card */}
           <motion.div
             {...inView(TOOLS.length * 0.07)}
-            onClick={() => navigate('/signup')}
+            onClick={() => navigate('/register')}
             className="group cursor-pointer rounded-3xl p-6 flex flex-col justify-between transition-all duration-500 sm:col-span-2 lg:col-span-1 bg-gradient-to-br from-emerald-600 to-teal-700 border border-emerald-500/20 shadow-xl shadow-emerald-500/10"
             whileHover={{ y: -6, scale: 1.01 }}
           >
@@ -351,7 +351,7 @@ const Landing: React.FC = () => {
                 <Counter to={s.value} suffix={s.suffix} />
               </div>
               <div
-                className="text-[10px] font-black uppercase tracking-widest text-slate-400"
+                className="text-[10px] font-black uppercase tracking-widest text-slate-500"
                 style={{ fontFamily: 'system-ui,sans-serif' }}
               >
                 {s.label}
@@ -464,7 +464,7 @@ const Landing: React.FC = () => {
                 <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                 <span
                   className="ml-2 text-[10px] font-black uppercase tracking-tighter"
-                  style={{ color: 'rgba(15,23,42,0.3)', fontFamily: 'monospace' }}
+                  style={{ color: 'rgba(15,23,42,0.5)', fontFamily: 'monospace' }}
                 >
                   brain-half — engine.v1
                 </span>
@@ -570,7 +570,7 @@ const Landing: React.FC = () => {
 
           <motion.div {...inView(0.3)} className="flex flex-wrap items-center justify-center gap-4">
             <button
-              onClick={() => navigate('/signup')}
+              onClick={() => navigate('/register')}
               className="flex items-center gap-2.5 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black"
             >
               Create free account <ArrowRight size={16} />

@@ -59,7 +59,7 @@ export const AuthPromptModal: React.FC<AuthPromptModalProps> = ({
                                 Sign In
                             </button>
                             <button
-                                onClick={() => navigate('/signup', { state: { from: location.pathname } })}
+                                onClick={() => navigate('/register', { state: { from: location.pathname } })}
                                 className="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-2xl transition-all active:scale-[0.98]"
                             >
                                 Create Free Account

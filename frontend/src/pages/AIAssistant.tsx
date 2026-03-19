@@ -11,12 +11,8 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import useCVStore, { CVStore } from '../store/useCVStore';
 import axios from 'axios';
-import { useReactToPrint } from 'react-to-print';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { API_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
-import CVPreview from '../components/CVPreview';
-import { AuthPromptModal } from '../components/AuthPromptModal';
+import { API_URL } from '../config';
 
 /* ─────────────────────────────────────────────
    TYPES
@@ -46,20 +42,16 @@ const QUICK_PROMPTS = [
 /* ─────────────────────────────────────────────
    MAIN COMPONENT
 ───────────────────────────────────────────── */
-const AIAssistant: React.FC = () => {
-  const navigate = useNavigate();
+export const AIChatSidebar: React.FC = () => {
   const { isAuthenticated } = useAuth();
 
   /* ── state ── */
-  const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string>(() =>
     localStorage.getItem('chat_thread_id') || Math.random().toString(36).substr(2, 9)
   );
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [cvScale, setCvScale] = useState(0.6);
-  const [showAuthModal, setShowAuthModal] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
   const [history, setHistory] = useState<Array<{ id: string; title: string }>>([]);
@@ -194,7 +186,6 @@ const AIAssistant: React.FC = () => {
       loadThreads();
     } catch { /* silent */ }
   };
-
   const deleteThread = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isAuthenticated) { setHistory(p => p.filter(h => h.id !== id)); return; }
@@ -207,22 +198,11 @@ const AIAssistant: React.FC = () => {
     } catch { /* silent */ }
   };
 
-  const handlePrint = useReactToPrint({ contentRef: componentRef, documentTitle: 'My_AI_CV' });
-
-  const hasCVContent = cvData.personalInfo.firstName || cvData.personalInfo.lastName
-    || cvData.experience.length > 0 || cvData.education.length > 0 || cvData.skills.length > 0;
-
   /* ================================================================
      RENDER
   ================================================================ */
   return (
-    <div className="flex-1 flex flex-col lg:flex-row bg-[#F3F4F4] h-[calc(100vh-80px)] overflow-hidden text-slate-900 font-sans relative">
-      <Helmet>
-        <title>AI Assistant | Brain Half</title>
-        <meta name="description" content="AI-powered career assistant. Build and optimise your CV through conversation." />
-        <link rel="canonical" href="https://brainhalf.com/ai-assistant" />
-      </Helmet>
-
+    <div className="flex-1 flex bg-[#F3F4F4] h-full overflow-hidden text-slate-900 font-sans relative">
       {/* ══════════════════════════════════════════
           HISTORY SIDEBAR
       ══════════════════════════════════════════ */}
@@ -234,7 +214,7 @@ const AIAssistant: React.FC = () => {
             animate={{ width: 280, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: 'circOut' }}
-            className="hidden xl:flex flex-col bg-[#F3F4F4] border-r border-slate-200 shrink-0 overflow-hidden shadow-sm"
+            className="absolute inset-y-0 left-0 z-50 flex flex-col bg-white/95 backdrop-blur-xl border-r border-slate-200 shrink-0 overflow-hidden shadow-2xl"
           >
             {/* Sidebar header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
@@ -295,15 +275,15 @@ const AIAssistant: React.FC = () => {
       {/* ══════════════════════════════════════════
           MAIN CHAT PANEL
       ══════════════════════════════════════════ */}
-      <div className="flex flex-col flex-1 lg:flex-[0.7] min-w-0 bg-[#F3F4F4] border-r border-slate-200 overflow-hidden relative shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+      <div className="flex flex-col flex-1 min-w-0 w-full bg-[#F3F4F4] overflow-hidden relative">
 
         {/* Chat header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100 bg-[#F3F4F4]/80 backdrop-blur-md sticky top-0 z-10 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200/50 bg-[#F3F4F4]/80 backdrop-blur-md sticky top-0 z-10 shrink-0">
           <div className="flex items-center gap-3 sm:gap-4">
             {/* Sidebar toggle */}
             <button
               onClick={() => setSidebarOpen(p => !p)}
-              className="hidden xl:flex p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#F3F4F4] transition-all border border-transparent hover:border-slate-100"
+              className="flex p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-white transition-all border border-slate-200/50 hover:border-emerald-200 bg-white shadow-sm"
               title="Toggle history"
             >
               {sidebarOpen
@@ -336,10 +316,10 @@ const AIAssistant: React.FC = () => {
           </div>
 
           {/* Header actions */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-3 sm:gap-4">
             <button
               onClick={startNewChat}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-all"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-all border border-transparent hover:border-slate-700"
             >
               <Plus size={14} />
               <span className="hidden sm:inline">New chat</span>
@@ -526,33 +506,6 @@ const AIAssistant: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* ══════════════════════════════════════════
-          RIGHT: CV PREVIEW
-      ══════════════════════════════════════════ */}
-      <CVPreview
-        isAuthenticated={isAuthenticated}
-        isLoading={isLoading}
-        selectedTemplate={selectedTemplate}
-        setTemplate={setTemplate}
-        handleClearCV={() => clearData()}
-        handleUpdateCVContent={() => handleSend('Please update my CV with professional content based on our conversation so far.')}
-        saveCVToDB={saveCVToDB}
-        setShowAuthModal={setShowAuthModal}
-        navigate={navigate}
-        cvScale={cvScale}
-        setCvScale={setCvScale}
-        previewFullscreen={previewFullscreen}
-        setPreviewFullscreen={setPreviewFullscreen}
-      />
-
-      {/* Auth modal */}
-      <AuthPromptModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-      />
     </div>
   );
 };
-
-export default AIAssistant;

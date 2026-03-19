@@ -10,8 +10,8 @@ export const Layout: React.FC = () => {
     const isCVBuilderEdit = location.pathname === '/cv-builder/edit';
     const isAIAssistant = location.pathname === '/ai-assistant';
     const isLanding = location.pathname === '/';
-    const isLoginOrSignup = location.pathname === '/login' || location.pathname === '/signup';
-    const isAuthPage = isLoginOrSignup || location.pathname.includes('/forgot-password') || location.pathname.includes('/reset-password');
+    const isLoginOrSignup = location.pathname === '/login' || location.pathname === '/register';
+    const isAuthPage = isLoginOrSignup || location.pathname.includes('/password-forgot') || location.pathname.includes('/password-reset');
     
     // Pages that take up the full viewport height and hide footer
     const isFullViewport = isCVBuilderEdit || isAIAssistant;

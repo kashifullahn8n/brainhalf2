@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileUpload } from '../components/FileUpload';
 import { DataDisplay } from '../components/DataDisplay';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle, FileSearch, Sparkles } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 
 import { API_URL } from '../config';
@@ -97,9 +97,17 @@ export const Extractor: React.FC = () => {
     return (
         <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
             <Helmet>
-                <title>Brain Half | AI Document Extractor</title>
-                <meta name="description" content="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology." />
+                <title>AI Document Data Extractor | Brain Half</title>
+                <meta name="description" content="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology. Free, fast, and accurate." />
+                <meta name="keywords" content="AI document extractor, OCR PDF, invoice data extraction, AI OCR tool, extract data from PDF, document parser" />
                 <link rel="canonical" href="https://brainhalf.com/extractor" />
+                <meta property="og:title" content="AI Document Data Extractor | Brain Half" />
+                <meta property="og:description" content="Upload PDFs or images and let AI extract all structured data instantly. Free online tool." />
+                <meta property="og:url" content="https://brainhalf.com/extractor" />
+                <meta property="og:image" content="https://brainhalf.com/logo.png" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="AI Document Data Extractor | Brain Half" />
+                <meta name="twitter:description" content="Upload PDFs or images and let AI extract all structured data instantly." />
             </Helmet>
 
             {/* Background Effects */}
@@ -110,92 +118,79 @@ export const Extractor: React.FC = () => {
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
             </div>
 
-            <div className="relative z-10 container mx-auto px-4 pt-16 pb-24">
-                {/* Hero Section */}
-                <div className="text-center mb-16 max-w-4xl mx-auto">
-
-                    <motion.h1 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="text-4xl md:text-7xl font-black text-slate-900 tracking-tight mb-8 leading-[1.1]"
-                    >
-                        Intelligent <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600">Data Extraction</span>
-                    </motion.h1>
-
-                    <motion.p 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed font-medium"
-                    >
-                        Instantly transform complex documents into structured assets. Upload profiles, invoices, or forms and eliminate manual data entry.
-                    </motion.p>
-                </div>
+            <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-24">
+                {/* Compact Header */}
+                <motion.div 
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-center mb-6 sm:mb-8"
+                >
+                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+                        Data <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Extractor</span>
+                    </h1>
+                    <p className="text-base sm:text-lg text-slate-400 font-medium max-w-md mx-auto">
+                        Upload a PDF or image — AI extracts structured data for you.
+                    </p>
+                </motion.div>
 
                 {/* Upload Area */}
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.3 }}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 }}
                 >
                     <FileUpload onFilesSelected={handleFilesSelected} isUploading={isUploading} />
                 </motion.div>
 
-                {/* Status / Error */}
+                {/* Processing Status */}
                 <AnimatePresence>
                     {isUploading && (
                         <motion.div 
-                            initial={{ opacity: 0, y: 10 }}
+                            initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
-                            className="flex flex-col items-center justify-center gap-6 py-16"
+                            className="flex items-center gap-4 mt-6 p-4 bg-white/80 backdrop-blur-md rounded-2xl border border-emerald-100 shadow-sm"
                         >
-                            <div className="relative">
-                                <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full scale-110" />
-                                <div className="relative w-16 h-16 rounded-2xl bg-[#F3F4F4] border border-slate-100 shadow-xl flex items-center justify-center">
-                                    <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
-                                </div>
+                            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                                <Loader2 className="w-5 h-5 text-emerald-500 animate-spin" />
                             </div>
-                            <div className="flex flex-col items-center gap-2">
-                                <span className="text-emerald-700 font-black tracking-[0.25em] uppercase text-[10px]">
-                                    Engine Status: Active
-                                </span>
-                                <span className="text-slate-400 font-bold text-xs">
-                                    Parsing document geometry and text structures...
-                                </span>
+                            <div>
+                                <p className="text-base font-bold text-slate-700">Extracting data...</p>
+                                <p className="text-sm text-slate-400">AI is reading and structuring your document</p>
                             </div>
                         </motion.div>
                     )}
 
                     {error && (
                         <motion.div 
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="max-w-2xl mx-auto mt-8 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center gap-4 shadow-sm"
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="mt-4 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 flex items-center gap-3"
                         >
-                            <AlertCircle className="w-6 h-6 shrink-0" />
-                            <p className="font-medium text-sm">{error}</p>
+                            <AlertCircle className="w-5 h-5 shrink-0" />
+                            <p className="font-medium text-base">{error}</p>
                         </motion.div>
                     )}
                 </AnimatePresence>
-
-                {data.length > 0 && (
-                    <motion.div
-                        ref={resultsRef}
-                        initial={{ opacity: 0, y: 40 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mt-16 scroll-mt-24"
-                    >
-                        <DataDisplay 
-                            data={data} 
-                            onRefine={handleRefine} 
-                            isRefining={isUploading} 
-                        />
-                    </motion.div>
-                )}
             </div>
+
+            {/* Results - Full Width */}
+            {data.length > 0 && (
+                <motion.div
+                    ref={resultsRef}
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="scroll-mt-24 pb-24"
+                >
+                    <DataDisplay 
+                        data={data} 
+                        onRefine={handleRefine} 
+                        isRefining={isUploading} 
+                    />
+                </motion.div>
+            )}
         </div>
     );
 }
+
 
