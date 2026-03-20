@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime, JSON
+from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime, JSON, Boolean
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from datetime import datetime
@@ -16,6 +16,7 @@ class User(Base):
     gender = Column(String, nullable=True)
     address = Column(String, nullable=True)
     avatar_url = Column(String, nullable=True)
+    is_admin = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     cvs = relationship("CV", back_populates="owner")
@@ -60,3 +61,21 @@ class ChatMessage(Base):
 
     thread = relationship("ChatThread")
     user = relationship("User")
+class BlogPost(Base):
+    __tablename__ = "brainhalf_blog_posts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, index=True, nullable=False)
+    slug = Column(String, unique=True, index=True, nullable=False)
+    content = Column(Text, nullable=False)
+    meta_description = Column(String, nullable=True)
+    featured_image = Column(String, nullable=True)
+    author_id = Column(Integer, ForeignKey("brainhalf_users.id"), index=True)
+    category = Column(String, index=True, nullable=True)
+    tags = Column(String, nullable=True)  # Store as comma-separated tags
+    status = Column(String, default="draft")  # 'draft' | 'published'
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    author = relationship("User")

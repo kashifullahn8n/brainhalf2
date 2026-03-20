@@ -93,7 +93,11 @@ app.add_middleware(
 
 # ── Routing ──
 from password_reset_routes import router as auth_router
+from blog_routes import router as blog_router, admin_router as blog_admin_router
+
 app.include_router(auth_router)
+app.include_router(blog_router)
+app.include_router(blog_admin_router)
 
 # Ensure uploads directory exists
 UPLOAD_DIR = "uploads/profiles"

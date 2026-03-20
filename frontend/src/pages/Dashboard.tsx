@@ -189,32 +189,34 @@ const Dashboard: React.FC = () => {
                                     <motion.div
                                         key={cv.id}
                                         {...fadeUp(0.1 + i * 0.05)}
-                                        className="group relative flex items-center gap-5 bg-white/80 backdrop-blur-xl border border-slate-200/60 hover:border-emerald-300 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.05)] rounded-[2rem] px-6 py-5 transition-all cursor-pointer"
+                                        className="group relative flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 bg-white/80 backdrop-blur-xl border border-slate-200/60 hover:border-emerald-300 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.05)] rounded-[2rem] px-4 sm:px-6 py-4 sm:py-5 transition-all cursor-pointer"
                                         onClick={() => handleEditCV(cv.id)}
                                     >
-                                        {/* Icon */}
-                                        <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:border-emerald-100 transition-colors">
-                                            <FileText size={24} className="text-slate-400 group-hover:text-emerald-500 transition-colors" />
-                                        </div>
+                                        <div className="flex items-center gap-4 sm:gap-5 w-full sm:w-auto">
+                                            {/* Icon */}
+                                            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:border-emerald-100 transition-colors">
+                                                <FileText size={20} className="text-slate-400 sm:size-24 group-hover:text-emerald-500 transition-colors" />
+                                            </div>
 
-                                        {/* Info */}
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-lg font-black text-slate-900 truncate tracking-tight">{cv.filename}</p>
-                                            <div className="flex items-center gap-3 mt-1.5">
-                                                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 border border-slate-100 rounded-lg">
-                                                    <Clock size={11} className="text-slate-400" />
-                                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{formatDate(cv.updated_at)}</span>
+                                            {/* Info */}
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-base sm:text-lg font-black text-slate-900 truncate tracking-tight">{cv.filename}</p>
+                                                <div className="flex items-center gap-2 sm:gap-3 mt-1 sm:mt-1.5 flex-wrap">
+                                                    <div className="flex items-center gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-slate-50 border border-slate-100 rounded-lg">
+                                                        <Clock size={10} className="text-slate-400" />
+                                                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wide">{formatDate(cv.updated_at)}</span>
+                                                    </div>
+                                                    {cv.type && (
+                                                        <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[9px] sm:text-[10px] font-black text-emerald-600 uppercase tracking-widest">
+                                                            {cv.type}
+                                                        </span>
+                                                    )}
                                                 </div>
-                                                {cv.type && (
-                                                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[10px] font-black text-emerald-600 uppercase tracking-widest">
-                                                        {cv.type}
-                                                    </span>
-                                                )}
                                             </div>
                                         </div>
 
                                         {/* Actions */}
-                                        <div className="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
+                                        <div className="flex items-center gap-2 shrink-0 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all sm:translate-x-4 group-hover:translate-x-0 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-0 border-slate-50 mt-1 sm:mt-0">
                                             <button
                                                 onClick={e => handleDownloadCV(e, cv.id, cv.filename)}
                                                 className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all border border-transparent hover:border-emerald-100"

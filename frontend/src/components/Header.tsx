@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutTemplate, FileText, Menu, X, Library, Bot, Shield, User as UserIcon, LogOut, Settings, ChevronDown } from 'lucide-react';
+import { LayoutTemplate, FileText, Menu, X, Library, Bot, Shield, User as UserIcon, LogOut, Settings, ChevronDown, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
 import { API_URL } from '../config';
@@ -29,6 +29,7 @@ export const Header: React.FC = () => {
         { to: '/pdf-merger', icon: <Library className="w-4 h-4" />, label: 'PDF Merger' },
         { to: '/document-to-pdf', icon: <FileText className="w-4 h-4" />, label: 'Doc to PDF' },
         { to: '/redaction-tool', icon: <Shield className="w-4 h-4" />, label: 'Redactor' },
+        { to: '/blogs', icon: <Sparkles className="w-4 h-4" />, label: 'Blog' },
     ];
 
     return (
@@ -137,6 +138,16 @@ export const Header: React.FC = () => {
                                                         <UserIcon size={14} className="opacity-50" />
                                                         Profile Settings
                                                     </button>
+                                                    
+                                                    {user?.is_admin && (
+                                                        <button 
+                                                            onClick={() => { setUserMenuOpen(false); navigate('/admin/blog-editor'); }}
+                                                            className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
+                                                        >
+                                                            <Sparkles size={14} className="opacity-70" />
+                                                            Blog Admin
+                                                        </button>
+                                                    )}
                                                     
                                                     <div className="h-px bg-slate-50 my-1 mx-2" />
                                                     

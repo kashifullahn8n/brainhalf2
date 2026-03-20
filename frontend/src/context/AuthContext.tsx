@@ -8,6 +8,7 @@ interface User {
     first_name?: string;
     last_name?: string;
     avatar_url?: string;
+    is_admin?: boolean;
     created_at?: string;
 }
 

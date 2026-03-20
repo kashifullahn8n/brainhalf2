@@ -25,6 +25,10 @@ const PrivacyPolicy = lazy(() => import('./pages/LegalPages').then(m => ({ defau
 const Disclaimer = lazy(() => import('./pages/LegalPages').then(m => ({ default: m.Disclaimer })));
 const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
 const Profile = lazy(() => import('./pages/Profile'));
+const BlogList = lazy(() => import('./pages/Blog/BlogList').then(m => ({ default: m.BlogList })));
+const BlogDetail = lazy(() => import('./pages/Blog/BlogDetail').then(m => ({ default: m.BlogDetail })));
+const BlogAdmin = lazy(() => import('./pages/Blog/BlogAdmin').then(m => ({ default: m.BlogAdmin })));
+const BlogEditor = lazy(() => import('./pages/Blog/BlogEditor').then(m => ({ default: m.BlogEditor })));
 
 const LoadingSpinner = () => (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
@@ -82,6 +86,14 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
+const AdminRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
+  const { user, loading, isAuthenticated } = useAuth();
+  if (loading) return <LoadingSpinner />;
+  if (!isAuthenticated) return <Navigate to="/login" />;
+  if (!user?.is_admin) return <Navigate to="/dashboard" />;
+  return <>{children}</>;
+};
+
 function App() {
   return (
     <HelmetProvider>
@@ -113,6 +125,14 @@ function App() {
                 <Route path="disclaimer" element={<Disclaimer />} />
                 <Route path="contact-us" element={<Contact />} />
                 <Route path="profile" element={<Profile />} />
+
+                {/* Public Blog */}
+                <Route path="blogs" element={<BlogList />} />
+                <Route path="blog/:slug" element={<BlogDetail />} />
+
+                {/* Admin Blog (Private via URL) */}
+                <Route path="admin/blog-editor" element={<AdminRoute><BlogAdmin /></AdminRoute>} />
+                <Route path="admin/blog-editor/:id" element={<AdminRoute><BlogEditor /></AdminRoute>} />
 
                 {/* Catch-all 404 Route */}
                 <Route path="*" element={<NotFound />} />
