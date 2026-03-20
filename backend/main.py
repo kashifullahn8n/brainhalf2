@@ -550,6 +550,7 @@ async def read_users_me(current_user: models.User = Depends(auth.get_current_use
         "first_name": current_user.first_name,
         "last_name": current_user.last_name,
         "avatar_url": current_user.avatar_url,
+        "is_admin": current_user.is_admin,
         "created_at": current_user.created_at
     }
 

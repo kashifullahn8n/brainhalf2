@@ -233,17 +233,20 @@ export const BlogEditor: React.FC = () => {
                                                     <Filter size={12} className="text-emerald-500" /> 
                                                     Category
                                                 </label>
-                                                <select 
+                                                <input 
+                                                    list="category-options"
                                                     value={category}
                                                     onChange={(e) => setCategory(e.target.value)}
-                                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 appearance-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNMTkgOWwtNyA3LTctNyIvPjwvc3ZnPg==')] bg-[length:16px] bg-[right_16px_center] bg-no-repeat"
-                                                >
-                                                    <option value="">Select Category</option>
-                                                    <option value="AI Tools">AI Tools</option>
-                                                    <option value="Writing Tips">Writing Tips</option>
-                                                    <option value="Career Guidance">Career Guidance</option>
-                                                    <option value="Optimization">Optimization</option>
-                                                </select>
+                                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
+                                                    placeholder="e.g. AI Tools"
+                                                />
+                                                <datalist id="category-options">
+                                                    <option value="AI Tools" />
+                                                    <option value="Writing Tips" />
+                                                    <option value="Career Guidance" />
+                                                    <option value="Optimization" />
+                                                    <option value="Tech News" />
+                                                </datalist>
                                             </div>
                                             <div className="space-y-3">
                                                 <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
