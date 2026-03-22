@@ -1,252 +1,286 @@
-import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutTemplate, FileText, Menu, X, Library, Bot, Shield, User as UserIcon, LogOut, Settings, ChevronDown, Sparkles } from 'lucide-react';
+import {
+    LayoutTemplate, FileText, Menu, X, Library,
+    Shield, User as UserIcon, LogOut, Sparkles,
+    ChevronDown, Home, Briefcase
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
 import { API_URL } from '../config';
-import { useNavigate } from 'react-router-dom';
 
 export const Header: React.FC = () => {
     const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
 
-    const closeMobile = () => setMobileMenuOpen(false);
+    useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 10);
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    // Close mobile menu on route change
+    useEffect(() => {
+        setMobileMenuOpen(false);
+    }, []);
+
+    // Lock body scroll when mobile menu is open
+    useEffect(() => {
+        document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+        return () => { document.body.style.overflow = ''; };
+    }, [mobileMenuOpen]);
+
+    const closeMobile = useCallback(() => setMobileMenuOpen(false), []);
 
     const navLinkClass = ({ isActive }: { isActive: boolean }) =>
         cn(
-            "group relative flex items-center gap-2.5 px-4 py-2 text-sm font-bold transition-all duration-300 rounded-full",
+            "relative flex items-center gap-2 px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 rounded-xl",
             isActive
-                ? "text-emerald-700 bg-emerald-50 shadow-sm shadow-emerald-500/5 ring-1 ring-emerald-100"
-                : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                ? "text-emerald-700 bg-emerald-50/80"
+                : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/60"
         );
 
     const navItems = [
-        { to: '/cv-builder', icon: <FileText className="w-4 h-4" />, label: 'CV Builder' },
-        { to: '/extractor', icon: <LayoutTemplate className="w-4 h-4" />, label: 'Extractor' },
-        { to: '/pdf-merger', icon: <Library className="w-4 h-4" />, label: 'PDF Merger' },
-        { to: '/document-to-pdf', icon: <FileText className="w-4 h-4" />, label: 'Doc to PDF' },
-        { to: '/redaction-tool', icon: <Shield className="w-4 h-4" />, label: 'Redactor' },
-        { to: '/blogs', icon: <Sparkles className="w-4 h-4" />, label: 'Blog' },
+        { to: '/cv-builder', icon: <FileText className="w-3.5 h-3.5" />, label: 'CV Builder' },
+        { to: '/extractor', icon: <LayoutTemplate className="w-3.5 h-3.5" />, label: 'Extractor' },
+        { to: '/pdf-merger', icon: <Library className="w-3.5 h-3.5" />, label: 'PDF Merger' },
+        { to: '/document-to-pdf', icon: <FileText className="w-3.5 h-3.5" />, label: 'Doc to PDF' },
+        { to: '/redaction-tool', icon: <Shield className="w-3.5 h-3.5" />, label: 'Redactor' },
+        { to: '/blogs', icon: <Sparkles className="w-3.5 h-3.5" />, label: 'Blog' },
     ];
 
     return (
-        <header className="sticky top-0 z-50 bg-slate-50 border-b border-slate-200/80 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] transition-all duration-300">
-            <div className="max-w-screen-2xl mx-auto px-4 sm:px-8">
-                <div className="h-20 flex items-center justify-between gap-8">
+        <header
+            className={cn(
+                "sticky top-0 z-50 transition-all duration-300",
+                scrolled
+                    ? "bg-white/80 backdrop-blur-xl border-b border-slate-200/50 shadow-sm"
+                    : "bg-white/60 backdrop-blur-md border-b border-transparent"
+            )}
+        >
+            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="h-16 flex items-center justify-between gap-6">
 
-                    {/* ── Logo ── */}
+                    {/* Logo */}
                     <NavLink
                         to="/"
-                        className="flex items-center gap-3 shrink-0 group py-1"
+                        className="flex items-center gap-2.5 shrink-0 group"
                         onClick={closeMobile}
                     >
-                        <div className="relative">
-                            <img
-                                src="/logo.webp"
-                                alt="Brainhalf - AI Career Tools"
-                                width={80}
-                                height={80}
-                                className="relative w-20 h-20 object-contain transition-transform duration-500 hover:scale-105"
-                            />
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="text-3xl font-black leading-none tracking-tight text-slate-900 bg-clip-text">
-                                Brain Half
-                            </span>
-                        </div>
+                        <img
+                            src="/logo.webp"
+                            alt="Brain Half"
+                            width={40}
+                            height={40}
+                            className="w-10 h-10 object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <span className="text-xl font-extrabold tracking-tight text-slate-900">
+                            Brain Half
+                        </span>
                     </NavLink>
 
-                    {/* ── Desktop Nav ── */}
-                    <nav className="hidden lg:flex items-center gap-1.5 p-1.5 bg-slate-50 rounded-full border border-slate-200/50">
+                    {/* Desktop Nav */}
+                    <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center">
                         {navItems.map(item => (
                             <NavLink key={item.to} to={item.to} className={navLinkClass}>
-                                <span className="p-1.5 rounded-lg text-current opacity-70 group-hover:opacity-100 transition-opacity">
-                                    {item.icon}
-                                </span>
+                                <span className="opacity-60">{item.icon}</span>
                                 {item.label}
-                                <motion.div
-                                    layoutId="nav-glow"
-                                    className="absolute inset-0 bg-emerald-50 rounded-full -z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-                                />
                             </NavLink>
                         ))}
                     </nav>
 
-                    {/* ── Desktop Auth ── */}
-                    <div className="hidden md:flex items-center gap-6 shrink-0">
+                    {/* Desktop Auth */}
+                    <div className="hidden md:flex items-center gap-3 shrink-0">
                         {isAuthenticated ? (
-                            <div className="flex items-center gap-2">
-                                <div className="relative group/menu">
-                                    <button 
-                                        onClick={() => setUserMenuOpen(!userMenuOpen)}
-                                        className="flex items-center gap-3 pl-1 group/user focus:outline-none"
-                                    >
-                                        <div className="flex flex-col text-right hidden sm:block">
-                                            <p className="text-[11px] font-black text-slate-900 leading-none group-hover/user:text-emerald-600 transition-colors">
-                                                {user?.first_name ? `${user.first_name} ${user.last_name || ''}` : user?.email?.split('@')[0]}
-                                            </p>
-                                        </div>
-                                        <div className="relative">
-                                            <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-sm font-black shadow-lg shadow-slate-200 overflow-hidden group-hover/user:scale-105 transition-transform border-2 border-transparent group-hover/user:border-emerald-500/20">
-                                                {user?.avatar_url ? (
-                                                    <img 
-                                                        src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`} 
-                                                        alt="User" 
-                                                        className="w-full h-full object-cover" 
-                                                    />
-                                                ) : (
-                                                    user?.first_name?.[0]?.toUpperCase() || user?.email?.[0].toUpperCase()
-                                                )}
-                                            </div>
-                                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-[#F3F4F4] rounded-full" />
-                                        </div>
-                                    </button>
-
-                                    <AnimatePresence>
-                                        {userMenuOpen && (
-                                            <>
-                                                <div 
-                                                    className="fixed inset-0 z-40" 
-                                                    onClick={() => setUserMenuOpen(false)} 
+                            <div className="relative">
+                                <button
+                                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                                    className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl hover:bg-slate-100/60 transition-colors focus:outline-none"
+                                >
+                                    <div className="relative">
+                                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xs font-bold overflow-hidden">
+                                            {user?.avatar_url ? (
+                                                <img
+                                                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`}
+                                                    alt="User"
+                                                    className="w-full h-full object-cover"
                                                 />
-                                                <motion.div
-                                                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                    exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                    className="absolute right-0 mt-4 w-56 bg-white border border-slate-200 rounded-[2rem] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] p-2 z-50 overflow-hidden"
+                                            ) : (
+                                                user?.first_name?.[0]?.toUpperCase() || user?.email?.[0].toUpperCase()
+                                            )}
+                                        </div>
+                                        <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full" />
+                                    </div>
+                                    <span className="text-sm font-semibold text-slate-700 hidden xl:block max-w-[120px] truncate">
+                                        {user?.first_name || user?.email?.split('@')[0]}
+                                    </span>
+                                    <ChevronDown size={14} className={cn("text-slate-400 transition-transform", userMenuOpen && "rotate-180")} />
+                                </button>
+
+                                <AnimatePresence>
+                                    {userMenuOpen && (
+                                        <>
+                                            <div
+                                                className="fixed inset-0 z-40"
+                                                onClick={() => setUserMenuOpen(false)}
+                                            />
+                                            <motion.div
+                                                initial={{ opacity: 0, scale: 0.95, y: 8 }}
+                                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                                                transition={{ duration: 0.15 }}
+                                                className="absolute right-0 mt-2 w-52 bg-white border border-slate-200/80 rounded-2xl shadow-xl shadow-slate-200/50 p-1.5 z-50"
+                                            >
+                                                <div className="px-3 py-2 mb-1">
+                                                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Account</p>
+                                                    <p className="text-xs font-medium text-slate-700 truncate mt-0.5">{user?.email}</p>
+                                                </div>
+
+                                                <div className="h-px bg-slate-100 mx-1 my-1" />
+
+                                                <button
+                                                    onClick={() => { setUserMenuOpen(false); navigate('/dashboard'); }}
+                                                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"
                                                 >
-                                                    <div className="px-4 py-3 mb-2 border-b border-slate-50">
-                                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Account</p>
-                                                        <p className="text-xs font-bold text-slate-900 mt-1 truncate">{user?.email}</p>
-                                                    </div>
-                                                    
-                                                    <button 
-                                                        onClick={() => { setUserMenuOpen(false); navigate('/dashboard'); }}
-                                                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-all"
+                                                    <Home size={14} className="text-slate-400" />
+                                                    Dashboard
+                                                </button>
+
+                                                <button
+                                                    onClick={() => { setUserMenuOpen(false); navigate('/profile'); }}
+                                                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"
+                                                >
+                                                    <UserIcon size={14} className="text-slate-400" />
+                                                    Profile
+                                                </button>
+
+                                                {user?.is_admin && (
+                                                    <button
+                                                        onClick={() => { setUserMenuOpen(false); navigate('/admin/blog-editor'); }}
+                                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors"
                                                     >
-                                                        <Library size={14} className="opacity-50" />
-                                                        Dashboard
+                                                        <Sparkles size={14} />
+                                                        Blog Admin
                                                     </button>
-                                                    
-                                                    <button 
-                                                        onClick={() => { setUserMenuOpen(false); navigate('/profile'); }}
-                                                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-all"
-                                                    >
-                                                        <UserIcon size={14} className="opacity-50" />
-                                                        Profile Settings
-                                                    </button>
-                                                    
-                                                    {user?.is_admin && (
-                                                        <button 
-                                                            onClick={() => { setUserMenuOpen(false); navigate('/admin/blog-editor'); }}
-                                                            className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
-                                                        >
-                                                            <Sparkles size={14} className="opacity-70" />
-                                                            Blog Admin
-                                                        </button>
-                                                    )}
-                                                    
-                                                    <div className="h-px bg-slate-50 my-1 mx-2" />
-                                                    
-                                                    <button 
-                                                        onClick={() => { logout(); setUserMenuOpen(false); navigate('/'); }}
-                                                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-red-500 hover:bg-red-50 rounded-xl transition-all"
-                                                    >
-                                                        <LogOut size={14} />
-                                                        Sign Out
-                                                    </button>
-                                                </motion.div>
-                                            </>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
+                                                )}
+
+                                                <div className="h-px bg-slate-100 mx-1 my-1" />
+
+                                                <button
+                                                    onClick={() => { logout(); setUserMenuOpen(false); navigate('/'); }}
+                                                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium text-red-500 hover:bg-red-50 rounded-xl transition-colors"
+                                                >
+                                                    <LogOut size={14} />
+                                                    Sign Out
+                                                </button>
+                                            </motion.div>
+                                        </>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         ) : (
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2">
                                 <NavLink
                                     to="/login"
-                                    className="px-6 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all rounded-full hover:bg-slate-50"
+                                    className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100/60 transition-colors"
                                 >
                                     Log in
                                 </NavLink>
                                 <NavLink
                                     to="/register"
-                                    className="px-8 py-3 text-sm font-bold text-white bg-slate-900 rounded-full hover:bg-black transition-all shadow-xl shadow-slate-200 hover:shadow-slate-300 active:scale-95"
+                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition-all shadow-sm active:scale-[0.97]"
                                 >
-                                    Try for Free
+                                    Get Started
                                 </NavLink>
                             </div>
                         )}
                     </div>
 
-                    {/* ── Mobile Hamburger ── */}
+                    {/* Mobile Hamburger */}
                     <button
-                        onClick={() => setMobileMenuOpen((prev: boolean) => !prev)}
-                        className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                        onClick={() => setMobileMenuOpen(prev => !prev)}
+                        className="md:hidden p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                         aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                     >
-                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                        {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                     </button>
                 </div>
             </div>
 
-            {/* ── Mobile Menu ── */}
+            {/* Mobile Menu */}
             <AnimatePresence>
                 {mobileMenuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="md:hidden absolute top-[80px] left-4 right-4 bg-slate-50 border border-slate-200/80 p-6 space-y-3 z-50 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] overflow-hidden"
-                    >
-                        <div className="space-y-1">
-                            {navItems.map(item => (
-                                <NavLink key={item.to} to={item.to} className={navLinkClass} onClick={closeMobile}>
-                                    <span className="p-2 rounded-xl bg-slate-50/50">{item.icon}</span>
-                                    {item.label}
-                                </NavLink>
-                            ))}
-                        </div>
-                        <div className="pt-6 mt-3 border-t border-slate-100">
+                    <>
+                        {/* Backdrop */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 md:hidden"
+                            onClick={closeMobile}
+                        />
+
+                        {/* Panel */}
+                        <motion.div
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            transition={{ duration: 0.2 }}
+                            className="md:hidden absolute top-[64px] left-3 right-3 bg-white border border-slate-200/60 p-4 z-50 rounded-2xl shadow-2xl shadow-slate-300/30 max-h-[calc(100vh-80px)] overflow-y-auto"
+                        >
+                            <div className="space-y-1">
+                                {navItems.map(item => (
+                                    <NavLink key={item.to} to={item.to} className={navLinkClass} onClick={closeMobile}>
+                                        <span className="p-1.5 rounded-lg bg-slate-50">{item.icon}</span>
+                                        {item.label}
+                                    </NavLink>
+                                ))}
+                            </div>
+
+                            <div className="h-px bg-slate-100 my-3" />
+
                             {isAuthenticated ? (
-                                <div className="space-y-3">
-                                    <button 
+                                <div className="space-y-2">
+                                    <button
                                         onClick={() => { closeMobile(); navigate('/dashboard'); }}
-                                        className="w-full flex items-center gap-3 px-4 py-4 text-sm font-bold text-slate-600 bg-white border border-slate-100 rounded-3xl"
+                                        className="w-full flex items-center gap-3 px-3.5 py-3 text-sm font-semibold text-slate-600 bg-slate-50 rounded-xl"
                                     >
-                                        <Library size={18} className="text-emerald-500" />
+                                        <Home size={16} className="text-emerald-500" />
                                         Dashboard
                                     </button>
-                                    
-                                    <button 
+
+                                    <button
                                         onClick={() => { closeMobile(); navigate('/profile'); }}
-                                        className="w-full flex items-center gap-3 px-4 py-4 text-sm font-bold text-slate-600 bg-white border border-slate-100 rounded-3xl"
+                                        className="w-full flex items-center gap-3 px-3.5 py-3 text-sm font-semibold text-slate-600 bg-slate-50 rounded-xl"
                                     >
-                                        <UserIcon size={18} className="text-blue-500" />
-                                        Account Settings
+                                        <UserIcon size={16} className="text-blue-500" />
+                                        Profile
                                     </button>
 
-                                    <div className="pt-2">
-                                        <button 
-                                            onClick={() => { logout(); closeMobile(); navigate('/'); }}
-                                            className="w-full flex items-center justify-center gap-2 py-4 text-sm font-black text-white bg-slate-900 rounded-3xl active:scale-95 transition-all shadow-xl shadow-slate-200"
-                                        >
-                                            <LogOut size={18} />
-                                            Sign Out
-                                        </button>
-                                    </div>
+                                    <button
+                                        onClick={() => { logout(); closeMobile(); navigate('/'); }}
+                                        className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold text-white bg-slate-900 rounded-xl mt-2 active:scale-[0.97] transition-transform"
+                                    >
+                                        <LogOut size={16} />
+                                        Sign Out
+                                    </button>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 gap-3">
-                                    <NavLink to="/login" className="flex items-center justify-center py-4 text-sm font-bold rounded-2xl border border-slate-200 text-slate-900 bg-slate-50" onClick={closeMobile}>Log in</NavLink>
-                                    <NavLink to="/register" className="flex items-center justify-center py-4 text-sm font-bold bg-slate-900 text-white rounded-2xl shadow-xl shadow-slate-200" onClick={closeMobile}>Create Account</NavLink>
+                                <div className="space-y-2">
+                                    <NavLink to="/login" className="block text-center py-3 text-sm font-semibold rounded-xl border border-slate-200 text-slate-700 bg-white" onClick={closeMobile}>
+                                        Log in
+                                    </NavLink>
+                                    <NavLink to="/register" className="block text-center py-3 text-sm font-bold bg-slate-900 text-white rounded-xl shadow-sm" onClick={closeMobile}>
+                                        Get Started Free
+                                    </NavLink>
                                 </div>
                             )}
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    </>
                 )}
             </AnimatePresence>
         </header>

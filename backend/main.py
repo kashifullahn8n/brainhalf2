@@ -74,10 +74,20 @@ async def lifespan(app: FastAPI):
 # App
 # ---------------------------------------------------------------------------
 limiter = Limiter(key_func=get_remote_address)
-app = FastAPI(lifespan=lifespan)  # 🔑 must pass lifespan here
+app = FastAPI(
+    title="Brain Half API",
+    description="AI-powered career productivity suite",
+    version="2.0.0",
+    lifespan=lifespan,
+)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# ── GZip Middleware ──
+from starlette.middleware.gzip import GZipMiddleware
+app.add_middleware(GZipMiddleware, minimum_size=500)
+
+# ── CORS ──
 FRONTEND_URL = os.getenv("FRONTEND_URL", "*")
 if FRONTEND_URL == "*":
     allow_origins = ["*"]
@@ -91,6 +101,53 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── Request Logging Middleware ──
+import time
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.time()
+    response = await call_next(request)
+    duration = round((time.time() - start_time) * 1000, 1)
+    if request.url.path not in ["/health", "/favicon.ico"]:
+        logger.info(f"{request.method} {request.url.path} → {response.status_code} ({duration}ms)")
+    return response
+
+# ── Health Check ──
+@app.get("/health", tags=["System"])
+async def health_check():
+    """Health check endpoint for monitoring and load balancers."""
+    health = {
+        "status": "healthy",
+        "version": "2.0.0",
+        "timestamp": datetime.datetime.utcnow().isoformat(),
+    }
+
+    # Check Redis
+    try:
+        if redis_client:
+            redis_client.ping()
+            health["redis"] = "connected"
+        else:
+            health["redis"] = "not configured"
+    except Exception:
+        health["redis"] = "disconnected"
+        health["status"] = "degraded"
+
+    # Check Database
+    try:
+        db = next(database.get_db())
+        db.execute(models.text("SELECT 1"))
+        health["database"] = "connected"
+        db.close()
+    except Exception:
+        health["database"] = "disconnected"
+        health["status"] = "unhealthy"
+
+    status_code = 200 if health["status"] != "unhealthy" else 503
+    from fastapi.responses import JSONResponse
+    return JSONResponse(content=health, status_code=status_code)
 
 # ── Routing ──
 from password_reset_routes import router as auth_router

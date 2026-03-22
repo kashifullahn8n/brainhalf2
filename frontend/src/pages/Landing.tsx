@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import {
   Bot, FileText, LayoutTemplate, Library,
-  Shield, ArrowRight, Zap, Lock, Star
+  Shield, ArrowRight, Zap, Lock, Star, Check, Sparkles
 } from 'lucide-react';
 
 /* ─── tool data ─── */
@@ -13,44 +13,61 @@ const TOOLS = [
   {
     icon: Bot,
     title: 'AI Assistant',
-    desc: 'Chat your way to a perfect CV with real-time AI guidance.',
+    desc: 'Chat your way to a perfect CV with real-time AI guidance and suggestions.',
     path: '/cv-builder/edit',
-    accent: '#10b981',
-    glow: 'rgba(16,185,129,0.15)',
+    color: 'emerald',
+    gradient: 'from-emerald-500 to-teal-600',
   },
   {
     icon: FileText,
     title: 'CV Builder',
-    desc: 'Five ATS-ready templates. Export to PDF instantly.',
+    desc: 'Five ATS-optimized templates. Customize and export to PDF instantly.',
     path: '/cv-builder',
-    accent: '#3b82f6',
-    glow: 'rgba(59,130,246,0.15)',
+    color: 'blue',
+    gradient: 'from-blue-500 to-indigo-600',
   },
   {
     icon: LayoutTemplate,
-    title: 'CV Extractor',
-    desc: 'Parse any PDF or image CV into structured editable data.',
+    title: 'Data Extractor',
+    desc: 'Parse any PDF or image into structured, editable data with AI-powered OCR.',
     path: '/extractor',
-    accent: '#a855f7',
-    glow: 'rgba(168,85,247,0.15)',
+    color: 'violet',
+    gradient: 'from-violet-500 to-purple-600',
   },
   {
     icon: Library,
     title: 'PDF Merger',
-    desc: 'Combine multiple PDFs into one clean document.',
+    desc: 'Combine multiple PDFs into one clean, organized document effortlessly.',
     path: '/pdf-merger',
-    accent: '#f97316',
-    glow: 'rgba(249,115,22,0.15)',
+    color: 'orange',
+    gradient: 'from-orange-500 to-amber-600',
   },
   {
     icon: Shield,
     title: 'PII Redactor',
-    desc: 'Permanently destroy sensitive data from PDF internals.',
+    desc: 'Permanently destroy sensitive data from PDF internals — not just hidden.',
     path: '/redaction-tool',
-    accent: '#ef4444',
-    glow: 'rgba(239,68,68,0.15)',
+    color: 'rose',
+    gradient: 'from-rose-500 to-red-600',
+  },
+  {
+    icon: FileText,
+    title: 'Doc to PDF',
+    desc: 'Convert Word, PowerPoint and other documents to professional PDFs.',
+    path: '/document-to-pdf',
+    color: 'cyan',
+    gradient: 'from-cyan-500 to-blue-600',
   },
 ];
+
+const COLOR_MAP: Record<string, { bg: string; text: string; border: string; hoverBorder: string }> = {
+  emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-100', hoverBorder: 'hover:border-emerald-200' },
+  blue: { bg: 'bg-blue-50', text: 'text-blue-600', border: 'border-blue-100', hoverBorder: 'hover:border-blue-200' },
+  violet: { bg: 'bg-violet-50', text: 'text-violet-600', border: 'border-violet-100', hoverBorder: 'hover:border-violet-200' },
+  orange: { bg: 'bg-orange-50', text: 'text-orange-600', border: 'border-orange-100', hoverBorder: 'hover:border-orange-200' },
+  rose: { bg: 'bg-rose-50', text: 'text-rose-600', border: 'border-rose-100', hoverBorder: 'hover:border-rose-200' },
+  cyan: { bg: 'bg-cyan-50', text: 'text-cyan-600', border: 'border-cyan-100', hoverBorder: 'hover:border-cyan-200' },
+};
 
 /* ─── animated counter ─── */
 const Counter: React.FC<{ to: number; suffix?: string; duration?: number }> = ({
@@ -81,27 +98,28 @@ const Counter: React.FC<{ to: number; suffix?: string; duration?: number }> = ({
   return <span ref={ref}>{val}{suffix}</span>;
 };
 
+/* ─── animation helpers ─── */
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as any },
+});
+
+const inView = (delay = 0) => ({
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as any },
+});
+
 /* ─── main ─── */
 const Landing: React.FC = () => {
   const navigate = useNavigate();
 
-  const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 28 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as any },
-  });
-
-  const inView = (delay = 0) => ({
-    initial: { opacity: 0, y: 28 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: '-60px' },
-    transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as any },
-  });
-
   const faqs = [
     {
-      q: "Is Brainhalf really free?",
-      a: "Yes! Core features like our CV builder and basic PDF tools are completely free to use. We believe professional tools should be accessible to everyone."
+      q: "Is Brain Half really free?",
+      a: "Yes! All core features including our CV builder, PDF tools, and AI assistant are completely free. We believe professional tools should be accessible to everyone."
     },
     {
       q: "Is my data secure?",
@@ -112,8 +130,8 @@ const Landing: React.FC = () => {
       a: "Our AI analyzes your input and professional history to suggest impactful bullet points, optimize for ATS (Applicant Tracking Systems), and ensure professional formatting."
     },
     {
-      q: "Can I use Brainhalf on mobile?",
-      a: "Yes, Brainhalf is fully responsive and works perfectly on smartphones, tablets, and desktops."
+      q: "Can I use Brain Half on mobile?",
+      a: "Yes, Brain Half is fully responsive and works perfectly on smartphones, tablets, and desktops."
     }
   ];
 
@@ -131,106 +149,81 @@ const Landing: React.FC = () => {
   };
 
   return (
-    <div
-      className="min-h-screen text-slate-900 overflow-x-hidden bg-slate-50"
-    >
+    <div className="min-h-screen text-slate-900 overflow-x-hidden bg-slate-50">
       <SEO
         title="AI Career Productivity Suite"
-        description="Brainhalf is an AI-powered platform for career success. Build ATS-ready resumes, redact sensitive PDF data, and extract document insights instantly."
+        description="Brain Half is an AI-powered platform for career success. Build ATS-ready resumes, redact sensitive PDF data, and extract document insights instantly."
         structuredData={structuredData}
       />
 
-      {/* ── background noise + grid ── */}
+      {/* Background */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        {/* Grid */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: `
-            linear-gradient(rgba(15,23,42,0.02) 1px,transparent 1px),
-            linear-gradient(90deg,rgba(15,23,42,0.02) 1px,transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
+        <div className="absolute inset-0" style={{
+          backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.03) 1px, transparent 0)`,
+          backgroundSize: '40px 40px',
         }} />
-        {/* Radial glow top */}
-        <div style={{
-          position: 'absolute', top: '-20%', left: '50%',
-          transform: 'translateX(-50%)',
-          width: '800px', height: '500px',
-          background: 'radial-gradient(ellipse,rgba(16,185,129,0.05) 0%,transparent 70%)',
-        }} />
-        {/* Radial glow bottom right */}
-        <div style={{
-          position: 'absolute', bottom: '10%', right: '-10%',
-          width: '500px', height: '500px',
-          background: 'radial-gradient(ellipse,rgba(59,130,246,0.05) 0%,transparent 70%)',
-        }} />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-emerald-100/20 to-transparent rounded-full blur-3xl" />
       </div>
 
-      {/* ════════════════════════════════
-          HERO
-      ════════════════════════════════ */}
-      <section className="relative z-10 flex flex-col items-center justify-center text-center px-5 pt-28 pb-24 sm:pt-36 sm:pb-32">
-
+      {/* ═══ HERO ═══ */}
+      <section className="relative z-10 flex flex-col items-center justify-center text-center px-5 pt-24 pb-20 sm:pt-32 sm:pb-28">
         {/* Badge */}
+        <motion.div
+          {...fadeUp(0)}
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 mb-8"
+        >
+          <Sparkles size={13} className="text-emerald-600" />
+          <span className="text-xs font-semibold text-emerald-700">Free AI-Powered Career Tools</span>
+        </motion.div>
 
         {/* Headline */}
         <motion.h1
           {...fadeUp(0.1)}
-          className="hero-title font-black leading-[1.1] tracking-tight mb-6 text-slate-900"
-          style={{
-            fontSize: 'clamp(2.5rem,8vw,6.5rem)',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            letterSpacing: '-0.04em',
-          }}
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] tracking-tight mb-6 text-slate-900 max-w-4xl"
         >
-          Build Your Career
-          <br />
-          <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600 bg-clip-text text-transparent">
-            With AI Precision.
+          Build Your Career{' '}
+          <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-600 bg-clip-text text-transparent">
+            With AI Precision
           </span>
         </motion.h1>
 
-        {/* Sub */}
+        {/* Subtitle */}
         <motion.p
           {...fadeUp(0.2)}
-          className="max-w-xl text-lg leading-relaxed mb-10 text-slate-500 font-medium"
-          style={{
-            fontFamily: 'system-ui,sans-serif',
-          }}
+          className="max-w-xl text-base sm:text-lg leading-relaxed mb-10 text-slate-500"
         >
-          Five professional tools to create, optimize, extract
+          Six professional tools to create, optimize, extract
           and protect your career documents. Free. Fast. Private.
         </motion.p>
 
         {/* CTAs */}
-        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-4 mb-20 relative">
+        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-3 mb-16">
           <button
             onClick={() => navigate('/cv-builder/edit')}
-            className="group relative flex items-center gap-2.5 px-8 py-4 font-bold rounded-2xl text-sm overflow-hidden transition-all active:scale-[0.97] bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black"
+            className="group flex items-center gap-2 px-7 py-3.5 font-semibold rounded-xl text-sm bg-slate-900 text-white shadow-lg shadow-slate-900/10 hover:bg-slate-800 active:scale-[0.97] transition-all"
           >
-            <span>Start for free</span>
-            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            Start for free
+            <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
           </button>
           <button
             onClick={() => navigate('/cv-builder')}
-            className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm"
+            className="flex items-center gap-2 px-7 py-3.5 font-semibold rounded-xl text-sm bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 shadow-sm active:scale-[0.97] transition-all"
           >
             Browse templates
           </button>
         </motion.div>
 
-        {/* Social proof strip */}
+        {/* Trust signals */}
         <motion.div
-          {...fadeUp(0.45)}
-          className="flex flex-wrap items-center justify-center gap-8"
-          style={{ fontFamily: 'system-ui,sans-serif' }}
+          {...fadeUp(0.4)}
+          className="flex flex-wrap items-center justify-center gap-6 sm:gap-8"
         >
           {[
-            { icon: <Star size={13} fill="#f59e0b" color="#f59e0b" />, text: '5 powerful tools' },
-            { icon: <Lock size={13} color="#10b981" />, text: 'Zero data stored' },
-            { icon: <Zap size={13} color="#3b82f6" fill="#3b82f6" />, text: '100% free to use' },
+            { icon: <Star size={13} className="text-amber-500" fill="currentColor" />, text: '6 Powerful Tools' },
+            { icon: <Lock size={13} className="text-emerald-500" />, text: 'Privacy First' },
+            { icon: <Zap size={13} className="text-blue-500" fill="currentColor" />, text: '100% Free' },
           ].map((item, i) => (
-            <span key={i} className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-500">
+            <span key={i} className="flex items-center gap-2 text-xs font-medium text-slate-400 uppercase tracking-wider">
               {item.icon}
               {item.text}
             </span>
@@ -238,155 +231,60 @@ const Landing: React.FC = () => {
         </motion.div>
       </section>
 
-      {/* ════════════════════════════════
-          TOOLS GRID
-      ════════════════════════════════ */}
-      <section className="relative z-10 px-5 sm:px-8 lg:px-16 pb-32 max-w-7xl mx-auto">
-
-        {/* Section label */}
-        <motion.div {...inView(0)} className="flex items-center gap-4 mb-10">
-          <div style={{ height: 1, width: 32, background: 'rgba(15,23,42,0.1)' }} />
-          <h2
-            className="text-xs font-black uppercase"
-            style={{
-              color: 'rgba(15,23,42,0.55)',
-              letterSpacing: '0.25em',
-              fontFamily: 'system-ui,sans-serif',
-            }}
-          >
+      {/* ═══ TOOLS GRID ═══ */}
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 pb-24 max-w-7xl mx-auto">
+        <motion.div {...inView(0)} className="flex items-center gap-3 mb-8">
+          <div className="h-px w-8 bg-slate-200" />
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
             The Suite
           </h2>
         </motion.div>
 
-        {/* Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {TOOLS.map((tool, i) => {
             const Icon = tool.icon;
+            const colors = COLOR_MAP[tool.color];
             return (
               <motion.div
                 key={tool.title}
-                {...inView(i * 0.07)}
+                {...inView(i * 0.06)}
                 onClick={() => navigate(tool.path)}
-                className="group relative cursor-pointer rounded-3xl p-6 transition-all duration-500 overflow-hidden bg-slate-50 border border-slate-200/60 shadow-sm"
-                whileHover={{
-                  borderColor: `${tool.accent}30`,
-                  y: -6,
-                  boxShadow: '0 20px 40px -12px rgba(0,0,0,0.08)'
-                }}
+                className={`group relative cursor-pointer rounded-2xl p-5 sm:p-6 transition-all duration-300 bg-white border border-slate-100 ${colors.hoverBorder} hover:shadow-lg hover:shadow-slate-100 hover:-translate-y-1`}
               >
-                {/* Glow on hover */}
-                <div
-                  className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                  style={{
-                    background: `radial-gradient(ellipse at top left, ${tool.glow}, transparent 70%)`,
-                  }}
-                />
-
-                {/* Icon */}
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
-                  style={{
-                    background: `${tool.accent}18`,
-                    border: `1px solid ${tool.accent}30`,
-                  }}
-                >
-                  <Icon size={20} style={{ color: tool.accent }} />
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${colors.bg} border ${colors.border}`}>
+                  <Icon size={18} className={colors.text} />
                 </div>
 
-                {/* Text */}
-                <h3
-                  className="font-bold text-lg mb-2 text-slate-900"
-                  style={{ fontFamily: 'system-ui,sans-serif' }}
-                >
+                <h3 className="font-bold text-base mb-1.5 text-slate-900">
                   {tool.title}
                 </h3>
-                <p
-                  className="text-sm leading-relaxed text-slate-500 font-medium"
-                  style={{
-                    fontFamily: 'system-ui,sans-serif',
-                  }}
-                >
+                <p className="text-sm leading-relaxed text-slate-500">
                   {tool.desc}
                 </p>
 
-                {/* Arrow */}
-                <div
-                  className="mt-5 flex items-center gap-1.5 text-xs font-semibold opacity-0 group-hover:opacity-100 transition-all translate-x-0 group-hover:translate-x-1 duration-300"
-                  style={{ color: tool.accent, fontFamily: 'system-ui,sans-serif' }}
-                >
-                  Open tool <ArrowRight size={13} />
+                <div className={`mt-4 flex items-center gap-1.5 text-xs font-semibold ${colors.text} opacity-0 group-hover:opacity-100 transition-all duration-200`}>
+                  Open tool <ArrowRight size={12} />
                 </div>
               </motion.div>
             );
           })}
-
-          {/* CTA card */}
-          <motion.div
-            {...inView(TOOLS.length * 0.07)}
-            onClick={() => navigate('/register')}
-            className="group cursor-pointer rounded-3xl p-6 flex flex-col justify-between transition-all duration-500 sm:col-span-2 lg:col-span-1 bg-gradient-to-br from-emerald-600 to-teal-700 border border-emerald-500/20 shadow-xl shadow-emerald-500/10"
-            whileHover={{ y: -6, scale: 1.01 }}
-          >
-            <div>
-              <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 bg-slate-50/20 border border-white/30"
-              >
-                <Zap size={20} fill="#fff" color="#fff" />
-              </div>
-              <h3
-                className="font-black text-lg mb-2 text-white"
-                style={{ fontFamily: 'system-ui,sans-serif' }}
-              >
-                Get started free
-              </h3>
-              <p
-                className="text-sm leading-relaxed text-emerald-50/80 font-medium"
-                style={{ fontFamily: 'system-ui,sans-serif' }}
-              >
-                Create your account and access all five tools instantly.
-              </p>
-            </div>
-            <div
-              className="mt-6 flex items-center gap-3 text-sm font-black text-white group-hover:gap-4 transition-all"
-              style={{ fontFamily: 'system-ui,sans-serif' }}
-            >
-              Sign up now <ArrowRight size={16} />
-            </div>
-          </motion.div>
         </div>
       </section>
 
-      {/* ════════════════════════════════
-          STATS BAR
-      ════════════════════════════════ */}
-      <section
-        className="relative z-10 px-5 sm:px-8 lg:px-16 py-16 max-w-7xl mx-auto"
-        style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}
-      >
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+      {/* ═══ STATS ═══ */}
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-16 max-w-7xl mx-auto border-t border-slate-100">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
           {[
-            { value: 5, suffix: '', label: 'Tools in one place' },
-            { value: 100, suffix: '%', label: 'Free to use' },
-            { value: 0, suffix: '', label: 'Data ever stored' },
-            { value: 5, suffix: '+', label: 'CV templates' },
+            { value: 6, suffix: '', label: 'AI-Powered Tools' },
+            { value: 100, suffix: '%', label: 'Free Forever' },
+            { value: 0, suffix: '', label: 'Data Stored' },
+            { value: 5, suffix: '+', label: 'CV Templates' },
           ].map((s, i) => (
             <motion.div key={i} {...inView(i * 0.08)} className="text-center">
-              <div
-                className="text-4xl font-black mb-1"
-                style={{
-                  fontFamily: 'system-ui,sans-serif',
-                  background: 'linear-gradient(135deg,#10b981,#3b82f6)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
+              <div className="text-3xl sm:text-4xl font-extrabold mb-1 gradient-text">
                 <Counter to={s.value} suffix={s.suffix} />
               </div>
-              <div
-                className="text-[10px] font-black uppercase tracking-widest text-slate-500"
-                style={{ fontFamily: 'system-ui,sans-serif' }}
-              >
+              <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                 {s.label}
               </div>
             </motion.div>
@@ -394,131 +292,88 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* ════════════════════════════════
-          FEATURES SPLIT
-      ════════════════════════════════ */}
-      <section
-        className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-7xl mx-auto"
-        style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-
+      {/* ═══ WHY SECTION ═══ */}
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-20 max-w-7xl mx-auto border-t border-slate-100">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left */}
           <motion.div {...inView(0)}>
-            <span
-              className="text-xs font-semibold uppercase tracking-widest mb-4 block"
-              style={{ color: '#10b981', fontFamily: 'system-ui,sans-serif' }}
-            >
+            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-3 block">
               Why Brain Half
             </span>
-            <h2
-              className="text-4xl sm:text-6xl font-black leading-tight text-slate-900 mb-10"
-              style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.04em' }}
-            >
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-slate-900 mb-8 tracking-tight">
               Everything a modern<br />professional needs.
             </h2>
 
             <div className="space-y-5">
               {[
                 {
-                  icon: <Zap size={15} color="#10b981" />,
-                  bg: 'rgba(16,185,129,0.1)',
-                  label: 'ATS-Optimised layouts',
+                  icon: <Check size={14} />,
+                  color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+                  label: 'ATS-Optimized Layouts',
                   sub: 'Every template passes modern applicant tracking systems.',
                 },
                 {
-                  icon: <Bot size={15} color="#3b82f6" />,
-                  bg: 'rgba(59,130,246,0.1)',
-                  label: 'Real-time AI suggestions',
+                  icon: <Check size={14} />,
+                  color: 'bg-blue-50 text-blue-600 border-blue-100',
+                  label: 'Real-Time AI Suggestions',
                   sub: 'AI matches your skills and experience to the target role.',
                 },
                 {
-                  icon: <Shield size={15} color="#a855f7" />,
-                  bg: 'rgba(168,85,247,0.1)',
-                  label: 'True PII destruction',
+                  icon: <Check size={14} />,
+                  color: 'bg-violet-50 text-violet-600 border-violet-100',
+                  label: 'True PII Destruction',
                   sub: 'Data wiped from PDF internals — not just hidden visually.',
                 },
                 {
-                  icon: <Lock size={15} color="#f97316" />,
-                  bg: 'rgba(249,115,22,0.1)',
-                  label: 'Zero data retention',
+                  icon: <Check size={14} />,
+                  color: 'bg-orange-50 text-orange-600 border-orange-100',
+                  label: 'Zero Data Retention',
                   sub: 'Your files are processed and immediately discarded.',
                 },
               ].map((item, i) => (
-                <motion.div
-                  key={i}
-                  {...inView(0.1 + i * 0.08)}
-                  className="flex items-start gap-4"
-                >
-                  <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                    style={{ background: item.bg }}
-                  >
+                <motion.div key={i} {...inView(0.1 + i * 0.06)} className="flex items-start gap-3">
+                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${item.color}`}>
                     {item.icon}
                   </div>
-                   <div>
-                    <p
-                      className="text-sm font-black text-slate-900 mb-0.5"
-                      style={{ fontFamily: 'system-ui,sans-serif' }}
-                    >
-                      {item.label}
-                    </p>
-                    <p
-                      className="text-xs leading-relaxed text-slate-500 font-medium"
-                      style={{ fontFamily: 'system-ui,sans-serif' }}
-                    >
-                      {item.sub}
-                    </p>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900 mb-0.5">{item.label}</p>
+                    <p className="text-sm text-slate-500">{item.sub}</p>
                   </div>
                 </motion.div>
               ))}
             </div>
           </motion.div>
 
-          {/* Right — terminal-style card */}
+          {/* Right — Terminal Card */}
           <motion.div {...inView(0.2)} className="relative flex justify-center">
-            <div className="absolute inset-0 pointer-events-none"
-              style={{ background: 'radial-gradient(ellipse,rgba(16,185,129,0.12),transparent 70%)' }}
-            />
-            <div
-              className="relative w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl shadow-slate-200"
-              style={{
-                background: '#F3F4F4',
-                border: '1px solid rgba(15,23,42,0.08)',
-              }}
-            >
+            <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-emerald-50/50 to-transparent rounded-3xl blur-2xl" />
+            <div className="relative w-full max-w-sm rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xl">
               {/* Terminal bar */}
-              <div
-                className="flex items-center gap-2 px-4 py-4"
-                style={{ borderBottom: '1px solid rgba(15,23,42,0.05)', background: 'rgba(15,23,42,0.02)' }}
-              >
+              <div className="flex items-center gap-1.5 px-4 py-3 bg-slate-50 border-b border-slate-100">
                 <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
                 <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
                 <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
-                <span
-                  className="ml-2 text-[10px] font-black uppercase tracking-tighter"
-                  style={{ color: 'rgba(15,23,42,0.5)', fontFamily: 'monospace' }}
-                >
-                  brain-half — engine.v1
+                <span className="ml-2 text-[10px] font-medium text-slate-400 font-mono">
+                  brain-half — engine
                 </span>
               </div>
 
               {/* Content */}
-              <div className="p-5 space-y-3" style={{ fontFamily: 'monospace', fontSize: 12 }}>
+              <div className="p-5 space-y-2.5 font-mono text-xs">
                 {[
-                  { c: '#10b981', t: '✓ Analysing job description...' },
-                  { c: '#10b981', t: '✓ Matching skills to ATS keywords...' },
-                  { c: '#10b981', t: '✓ Generating professional summary...' },
-                  { c: '#10b981', t: '✓ Building 2-page layout...' },
-                  { c: '#3b82f6', t: '→ Exporting PDF...' },
+                  { c: 'text-emerald-600', t: '✓ Analysing job description...' },
+                  { c: 'text-emerald-600', t: '✓ Matching skills to ATS keywords...' },
+                  { c: 'text-emerald-600', t: '✓ Generating professional summary...' },
+                  { c: 'text-emerald-600', t: '✓ Building 2-page layout...' },
+                  { c: 'text-blue-600', t: '→ Exporting PDF...' },
                 ].map((line, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, x: -8 }}
+                    initial={{ opacity: 0, x: -6 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: 0.3 + i * 0.15 }}
-                    style={{ color: line.c }}
+                    transition={{ delay: 0.3 + i * 0.12 }}
+                    className={line.c}
                   >
                     {line.t}
                   </motion.div>
@@ -528,99 +383,70 @@ const Landing: React.FC = () => {
                   whileInView={{ opacity: [0, 1, 0] }}
                   viewport={{ once: true }}
                   transition={{ delay: 1.2, duration: 1, repeat: Infinity }}
-                  style={{ color: '#10b981', display: 'inline-block' }}
+                  className="text-emerald-600 inline-block"
                 >
                   █
                 </motion.div>
               </div>
 
               {/* Success banner */}
-              <div
-                className="mx-4 mb-4 rounded-xl px-4 py-3 flex items-center gap-3"
-                style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)' }}
-              >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: 'rgba(16,185,129,0.2)' }}
-                >
-                  <FileText size={15} color="#10b981" />
+              <div className="mx-4 mb-4 rounded-xl px-4 py-3 flex items-center gap-3 bg-emerald-50 border border-emerald-100">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-emerald-100">
+                  <FileText size={14} className="text-emerald-600" />
                 </div>
                 <div>
-                  <p className="text-xs font-black text-slate-900" style={{ fontFamily: 'system-ui' }}>CV Ready</p>
-                  <p className="text-[10px] text-slate-500 font-medium" style={{ fontFamily: 'system-ui' }}>
-                    ATS score: 94% · 2 pages
-                  </p>
+                  <p className="text-xs font-bold text-slate-900">CV Ready</p>
+                  <p className="text-[10px] text-slate-500">ATS score: 94% · 2 pages</p>
                 </div>
-                <div
-                  className="ml-auto text-xs font-black"
-                  style={{ color: '#059669', fontFamily: 'system-ui' }}
-                >
-                  Download
-                </div>
+                <span className="ml-auto text-xs font-bold text-emerald-600">Download</span>
               </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ════════════════════════════════
-          FAQ SECTION
-      ════════════════════════════════ */}
+      {/* ═══ FAQ ═══ */}
       <FAQ
         items={faqs}
-        subtitle="Everything you need to know about Brainhalf."
+        subtitle="Everything you need to know about Brain Half."
       />
 
-      {/* ════════════════════════════════
-          CTA SECTION
-      ════════════════════════════════ */}
-      <section
-        className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-5xl mx-auto"
-        style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}
-      >
+      {/* ═══ CTA ═══ */}
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-20 max-w-5xl mx-auto border-t border-slate-100">
         <motion.div
           {...inView(0)}
-          className="relative rounded-[3rem] overflow-hidden text-center px-8 py-16 sm:py-20"
-          style={{
-            background: 'linear-gradient(135deg,rgba(16,185,129,0.08) 0%,rgba(59,130,246,0.05) 50%,rgba(168,85,247,0.05) 100%)',
-            border: '1px solid rgba(16,185,129,0.15)',
-          }}
+          className="relative rounded-3xl overflow-hidden text-center px-6 sm:px-10 py-14 sm:py-18 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
         >
-          {/* Top glow */}
-          <div
-            className="absolute top-0 left-0 right-0 h-px"
-            style={{ background: 'linear-gradient(90deg,transparent,#10b981,#3b82f6,#a855f7,transparent)' }}
-          />
+          {/* Gradient line */}
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400 to-transparent" />
 
           <motion.h2
             {...inView(0.1)}
-            className="text-4xl sm:text-6xl font-black text-slate-900 mb-4"
-            style={{ fontFamily: 'system-ui,sans-serif', letterSpacing: '-0.04em' }}
+            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4 tracking-tight"
           >
             Ready to level up?
           </motion.h2>
 
           <motion.p
             {...inView(0.2)}
-            className="text-base mb-10 max-w-md mx-auto text-slate-500 font-medium"
-            style={{ fontFamily: 'system-ui,sans-serif' }}
+            className="text-base mb-8 max-w-md mx-auto text-slate-400"
           >
             Join professionals building better careers with Brain Half.
-            Free, fast and completely private.
+            Free, fast, and completely private.
           </motion.p>
 
-          <motion.div {...inView(0.3)} className="flex flex-wrap items-center justify-center gap-4">
+          <motion.div {...inView(0.3)} className="flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => navigate('/register')}
-              className="flex items-center gap-2.5 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black"
+              className="flex items-center gap-2 px-8 py-3.5 font-semibold rounded-xl text-sm bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 active:scale-[0.97] transition-all"
             >
-              Create free account <ArrowRight size={16} />
+              Create free account <ArrowRight size={15} />
             </button>
             <button
               onClick={() => navigate('/cv-builder')}
-              className="flex items-center gap-2 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="flex items-center gap-2 px-8 py-3.5 font-semibold rounded-xl text-sm bg-white/10 border border-white/10 text-white hover:bg-white/15 active:scale-[0.97] transition-all"
             >
-              Explore CV Builder
+              Explore tools
             </button>
           </motion.div>
         </motion.div>
@@ -628,6 +454,5 @@ const Landing: React.FC = () => {
     </div>
   );
 };
-
 
 export default Landing;

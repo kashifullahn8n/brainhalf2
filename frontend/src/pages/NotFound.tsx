@@ -1,33 +1,47 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { ArrowLeft, Home } from 'lucide-react';
 
 export const NotFound: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>404 - Not Found | Brain Half</title>
+        <title>404 - Page Not Found | Brain Half</title>
       </Helmet>
 
-      {/* Black/Dark Grey background is inherited from the App wrapper, but we reinforce it here */}
-      <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 w-full bg-transparent">
-        <h1 className="text-8xl md:text-[12rem] font-black text-slate-200 mb-2 leading-none tracking-tighter">
-          404
-        </h1>
+      <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 w-full">
+        <div className="text-center max-w-md">
+          <h1 className="text-[120px] sm:text-[160px] font-extrabold text-slate-100 leading-none tracking-tighter mb-2 select-none">
+            404
+          </h1>
 
-        <h2 className="text-xl md:text-2xl font-medium text-green-500 mb-8 tracking-wide uppercase">
-          Page Not Found
-        </h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-3">
+            Page not found
+          </h2>
 
-        <Link
-          to="/"
-          className="text-slate-400 hover:text-white transition-colors border-b border-slate-700 hover:border-green-500 pb-1"
-        >
-          Return to homepage
-        </Link>
+          <p className="text-sm text-slate-500 mb-8 leading-relaxed">
+            The page you're looking for doesn't exist or has been moved.
+          </p>
+
+          <div className="flex items-center justify-center gap-3">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-colors shadow-sm active:scale-[0.97]"
+            >
+              <Home size={15} />
+              Go home
+            </Link>
+            <button
+              onClick={() => window.history.back()}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-slate-600 text-sm font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
+            >
+              <ArrowLeft size={15} />
+              Go back
+            </button>
+          </div>
+        </div>
       </div>
     </>
   );
 };
-
-

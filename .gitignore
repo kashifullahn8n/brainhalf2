@@ -1,17 +1,63 @@
+# ── Environment ──
 .env
+.env.local
+.env.production
+backend/.env
+frontend/.env
+
+# ── Python ──
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+*.egg-info/
+.eggs/
+*.egg
+
+# ── Node ──
 node_modules/
 dist/
-*.db
-.DS_Store
-.vscode/
-.idea/
-coverage/
-build/
-*.log
-backend/.env
-.env
+.cache/
+.parcel-cache/
+
+# ── SQLite ──
 *.db
 *.db-wal
 *.db-shm
+*.sqlite3
+
+# ── Build artifacts ──
+build/
+coverage/
+.nyc_output/
+*.tar.gz
+
+# ── IDE ──
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Logs ──
+*.log
+logs/
+npm-debug.log*
+
+# ── OS ──
+Thumbs.db
+ehthumbs.db
+
+# ── Uploads (user-generated content) ──
+backend/uploads/
+
+# ── SSH Keys ──
+*.pem
+*.key
+
+# ── Claude ──
+.claude/

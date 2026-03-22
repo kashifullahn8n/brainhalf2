@@ -1,38 +1,40 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Shield, Zap } from 'lucide-react';
+import { Shield, Zap, Github, Twitter, Linkedin } from 'lucide-react';
 
 export const Footer: React.FC = () => {
     const currentYear = new Date().getFullYear();
-    
+
     return (
-        <footer className="py-14 relative z-20 border-t transition-colors duration-300 bg-slate-50 border-slate-200 text-slate-600">
-            <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-                    {/* Brand Column */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 cursor-pointer">
-                            <img src="/logo.webp" alt="Brain Half" className="w-7 h-7 object-contain" />
-                            <span className="text-xl font-bold tracking-tight text-slate-900">Brain Half</span>
+        <footer className="relative z-20 border-t border-slate-100 bg-white">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8">
+                {/* Main Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-12">
+                    {/* Brand */}
+                    <div className="col-span-2 md:col-span-1 space-y-4">
+                        <div className="flex items-center gap-2">
+                            <img src="/logo.webp" alt="Brain Half" className="w-8 h-8 object-contain" />
+                            <span className="text-lg font-bold tracking-tight text-slate-900">Brain Half</span>
                         </div>
-                        <p className="text-sm font-medium leading-relaxed text-slate-500 max-w-xs">
-                            The ultimate AI-powered productivity suite. Build ATS-friendly CVs and automate document workflows with professional precision.
+                        <p className="text-sm text-slate-500 leading-relaxed max-w-[280px]">
+                            AI-powered productivity suite for building professional CVs and automating document workflows.
                         </p>
                     </div>
 
-                    {/* AI Tools Column */}
+                    {/* Tools */}
                     <div>
-                        <h4 className="font-bold text-slate-900 uppercase tracking-widest text-[11px] mb-6">Tools</h4>
-                        <ul className="space-y-3">
+                        <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Tools</h4>
+                        <ul className="space-y-2.5">
                             {[
-                                { name: 'AI CV Builder', path: '/cv-builder' },
-                                { name: 'Chat Assistant', path: '/cv-builder/edit' },
-                                { name: 'CV Extractor', path: '/extractor' },
+                                { name: 'CV Builder', path: '/cv-builder' },
+                                { name: 'AI Assistant', path: '/cv-builder/edit' },
+                                { name: 'Data Extractor', path: '/extractor' },
                                 { name: 'PDF Merger', path: '/pdf-merger' },
-                                { name: 'PII Redactor', path: '/redaction-tool' }
+                                { name: 'PII Redactor', path: '/redaction-tool' },
+                                { name: 'Doc to PDF', path: '/document-to-pdf' },
                             ].map((tool) => (
                                 <li key={tool.name}>
-                                    <Link to={tool.path} className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">
+                                    <Link to={tool.path} className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">
                                         {tool.name}
                                     </Link>
                                 </li>
@@ -40,41 +42,41 @@ export const Footer: React.FC = () => {
                         </ul>
                     </div>
 
-                    {/* Support Column */}
+                    {/* Company */}
                     <div>
-                        <h4 className="font-bold text-slate-900 uppercase tracking-widest text-[11px] mb-6">Support</h4>
-                        <ul className="space-y-3">
-                            <li><Link to="/contact-us" className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Contact Us</Link></li>
-                            <li><a href="mailto:support@brainhalf.com" className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Email Support</a></li>
-                            <li><Link to="/contact-us" className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Report a Bug</Link></li>
+                        <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Company</h4>
+                        <ul className="space-y-2.5">
+                            <li><Link to="/blogs" className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">Blog</Link></li>
+                            <li><Link to="/contact-us" className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">Contact</Link></li>
+                            <li><a href="mailto:support@brainhalf.com" className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">Support</a></li>
                         </ul>
                     </div>
 
-                    {/* Legal Column */}
+                    {/* Legal */}
                     <div>
-                        <h4 className="font-bold text-slate-900 uppercase tracking-widest text-[11px] mb-6">Legal</h4>
-                        <ul className="space-y-3">
-                            <li><Link to="/terms" className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Terms of Service</Link></li>
-                            <li><Link to="/privacy" className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Privacy Policy</Link></li>
-                            <li><Link to="/disclaimer" className="text-[13px] font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Legal Disclaimer</Link></li>
+                        <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Legal</h4>
+                        <ul className="space-y-2.5">
+                            <li><Link to="/terms" className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">Terms of Service</Link></li>
+                            <li><Link to="/privacy" className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">Privacy Policy</Link></li>
+                            <li><Link to="/disclaimer" className="text-sm text-slate-500 hover:text-emerald-600 transition-colors">Disclaimer</Link></li>
                         </ul>
                     </div>
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-6">
-                    <p className="text-[12px] font-bold text-slate-700">
-                        &copy; {currentYear} Brain Half · Developed by 
-                        <span className="text-slate-900 font-extrabold ml-1">Kashif Ullah</span>
+                <div className="py-6 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <p className="text-xs text-slate-500">
+                        &copy; {currentYear} Brain Half. Built by{' '}
+                        <span className="font-semibold text-slate-700">Kashif Ullah</span>
                     </p>
-                    <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            <Shield size={12} className="text-emerald-500" />
-                            <span>SSL Secured</span>
+                    <div className="flex items-center gap-5">
+                        <div className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+                            <Shield size={11} className="text-emerald-500" />
+                            <span>Secured</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            <Zap size={12} className="text-emerald-500" />
-                            <span>V1.2.4</span>
+                        <div className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+                            <Zap size={11} className="text-emerald-500" />
+                            <span>v2.0.0</span>
                         </div>
                     </div>
                 </div>

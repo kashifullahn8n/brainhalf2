@@ -1,5 +1,7 @@
 fastapi[standard]
-uvicorn
+uvicorn[standard]
+uvloop
+httptools
 python-dotenv
 langchain
 langchain-core
@@ -9,7 +11,6 @@ langgraph
 langgraph-checkpoint-sqlite
 groq
 pydantic
-fastapi[all]
 python-multipart
 pytesseract
 Pillow
@@ -25,3 +26,5 @@ slowapi
 pymupdf
 fastapi-mail
 redis
+pytest
+pytest-asyncio
