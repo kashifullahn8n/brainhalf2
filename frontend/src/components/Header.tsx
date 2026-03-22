@@ -20,7 +20,7 @@ export const Header: React.FC = () => {
             "group relative flex items-center gap-2.5 px-4 py-2 text-sm font-bold transition-all duration-300 rounded-full",
             isActive
                 ? "text-emerald-700 bg-emerald-50 shadow-sm shadow-emerald-500/5 ring-1 ring-emerald-100"
-                : "text-slate-500 hover:text-slate-900 hover:bg-[#F3F4F4]"
+                : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
         );
 
     const navItems = [
@@ -33,7 +33,7 @@ export const Header: React.FC = () => {
     ];
 
     return (
-        <header className="sticky top-0 z-50 bg-[#F3F4F4] border-b border-slate-200/80 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] transition-all duration-300">
+        <header className="sticky top-0 z-50 bg-slate-50 border-b border-slate-200/80 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.03)] transition-all duration-300">
             <div className="max-w-screen-2xl mx-auto px-4 sm:px-8">
                 <div className="h-20 flex items-center justify-between gap-8">
 
@@ -46,7 +46,7 @@ export const Header: React.FC = () => {
                         <div className="relative">
                             <img
                                 src="/logo.webp"
-                                alt="Brain Half"
+                                alt="Brainhalf - AI Career Tools"
                                 width={80}
                                 height={80}
                                 className="relative w-20 h-20 object-contain transition-transform duration-500 hover:scale-105"
@@ -60,7 +60,7 @@ export const Header: React.FC = () => {
                     </NavLink>
 
                     {/* ── Desktop Nav ── */}
-                    <nav className="hidden lg:flex items-center gap-1.5 p-1.5 bg-[#F3F4F4] rounded-full border border-slate-200/50">
+                    <nav className="hidden lg:flex items-center gap-1.5 p-1.5 bg-slate-50 rounded-full border border-slate-200/50">
                         {navItems.map(item => (
                             <NavLink key={item.to} to={item.to} className={navLinkClass}>
                                 <span className="p-1.5 rounded-lg text-current opacity-70 group-hover:opacity-100 transition-opacity">
@@ -168,7 +168,7 @@ export const Header: React.FC = () => {
                             <div className="flex items-center gap-3">
                                 <NavLink
                                     to="/login"
-                                    className="px-6 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all rounded-full hover:bg-[#F3F4F4]"
+                                    className="px-6 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition-all rounded-full hover:bg-slate-50"
                                 >
                                     Log in
                                 </NavLink>
@@ -185,7 +185,7 @@ export const Header: React.FC = () => {
                     {/* ── Mobile Hamburger ── */}
                     <button
                         onClick={() => setMobileMenuOpen((prev: boolean) => !prev)}
-                        className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-[#F3F4F4] transition-colors"
+                        className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
                         aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                     >
                         {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -200,12 +200,12 @@ export const Header: React.FC = () => {
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="md:hidden absolute top-[80px] left-4 right-4 bg-[#F3F4F4] border border-slate-200/80 p-6 space-y-3 z-50 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] overflow-hidden"
+                        className="md:hidden absolute top-[80px] left-4 right-4 bg-slate-50 border border-slate-200/80 p-6 space-y-3 z-50 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] overflow-hidden"
                     >
                         <div className="space-y-1">
                             {navItems.map(item => (
                                 <NavLink key={item.to} to={item.to} className={navLinkClass} onClick={closeMobile}>
-                                    <span className="p-2 rounded-xl bg-[#F3F4F4]/50">{item.icon}</span>
+                                    <span className="p-2 rounded-xl bg-slate-50/50">{item.icon}</span>
                                     {item.label}
                                 </NavLink>
                             ))}
@@ -241,7 +241,7 @@ export const Header: React.FC = () => {
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 gap-3">
-                                    <NavLink to="/login" className="flex items-center justify-center py-4 text-sm font-bold rounded-2xl border border-slate-200 text-slate-900 bg-[#F3F4F4]" onClick={closeMobile}>Log in</NavLink>
+                                    <NavLink to="/login" className="flex items-center justify-center py-4 text-sm font-bold rounded-2xl border border-slate-200 text-slate-900 bg-slate-50" onClick={closeMobile}>Log in</NavLink>
                                     <NavLink to="/register" className="flex items-center justify-center py-4 text-sm font-bold bg-slate-900 text-white rounded-2xl shadow-xl shadow-slate-200" onClick={closeMobile}>Create Account</NavLink>
                                 </div>
                             )}

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
+import SEO from '../components/SEO';
+import SEO from '../components/SEO';
 import {
   Bot, FileText, LayoutTemplate, Library,
   Shield, ArrowRight, Zap, Lock, Star
 } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
 
 /* ─── tool data ─── */
 const TOOLS = [
@@ -99,13 +100,12 @@ const Landing: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen text-slate-900 overflow-x-hidden bg-[#F3F4F4]"
+      className="min-h-screen text-slate-900 overflow-x-hidden bg-slate-50"
     >
-      <Helmet>
-        <title>Brain Half | AI CV Builder & Career Tools</title>
-        <meta name="description" content="Build, optimise and manage your professional presence with AI-powered CV builder, templates and document tools." />
-        <link rel="canonical" href="https://brainhalf.com/" />
-      </Helmet>
+      <SEO
+        title="AI Career Productivity Suite"
+        description="Brainhalf is an AI-powered platform for career success. Build ATS-ready resumes, redact sensitive PDF data, and extract document insights instantly."
+      />
 
       {/* ── background noise + grid ── */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -180,7 +180,7 @@ const Landing: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/cv-builder')}
-            className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97] bg-[#F3F4F4] border border-slate-200 text-slate-600 hover:bg-[#F3F4F4] shadow-sm"
+            className="flex items-center gap-2 px-8 py-4 font-bold rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm"
           >
             Browse templates
           </button>
@@ -234,7 +234,7 @@ const Landing: React.FC = () => {
                 key={tool.title}
                 {...inView(i * 0.07)}
                 onClick={() => navigate(tool.path)}
-                className="group relative cursor-pointer rounded-3xl p-6 transition-all duration-500 overflow-hidden bg-[#F3F4F4] border border-slate-200/60 shadow-sm"
+                className="group relative cursor-pointer rounded-3xl p-6 transition-all duration-500 overflow-hidden bg-slate-50 border border-slate-200/60 shadow-sm"
                 whileHover={{
                   borderColor: `${tool.accent}30`,
                   y: -6,
@@ -296,7 +296,7 @@ const Landing: React.FC = () => {
           >
             <div>
               <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 bg-[#F3F4F4]/20 border border-white/30"
+                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 bg-slate-50/20 border border-white/30"
               >
                 <Zap size={20} fill="#fff" color="#fff" />
               </div>
@@ -577,7 +577,7 @@ const Landing: React.FC = () => {
             </button>
             <button
               onClick={() => navigate('/cv-builder')}
-              className="flex items-center gap-2 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-[#F3F4F4] border border-slate-200 text-slate-600 hover:bg-[#F3F4F4]"
+              className="flex items-center gap-2 px-10 py-4 font-black rounded-2xl text-sm transition-all active:scale-[0.97] bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-50"
             >
               Explore CV Builder
             </button>

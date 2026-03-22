@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import useCVStore from '../../store/useCVStore';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../../components/SEO';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CVTemplateCard } from '../../components/CVTemplateCard';
 import { cn } from '../../lib/utils';
@@ -34,12 +34,12 @@ const CVGallery: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden relative">
-      <Helmet>
-        <title>Free AI CV Builder | Brain Half</title>
-        <meta name="description" content="Create a professional CV in minutes with AI. Choose from 5 templates and export to PDF for free." />
-        <link rel="canonical" href="https://brainhalf.com/cv-builder" />
-      </Helmet>
+    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden relative">
+      <SEO
+        title="Free AI CV Builder"
+        description="Create a professional, ATS-optimized CV in minutes with our AI builder. Choose from modern templates and export to PDF for free."
+        canonical="/cv-builder"
+      />
 
       {/* PDF-Merger Style Layered Background */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">

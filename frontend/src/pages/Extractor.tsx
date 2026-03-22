@@ -4,8 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FileUpload } from '../components/FileUpload';
 import { DataDisplay } from '../components/DataDisplay';
 import { Loader2, AlertCircle, FileSearch, Sparkles } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
-
+import SEO from '../components/SEO';
 import { API_URL } from '../config';
 
 export const Extractor: React.FC = () => {
@@ -95,20 +94,12 @@ export const Extractor: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
-            <Helmet>
-                <title>AI Document Data Extractor | Brain Half</title>
-                <meta name="description" content="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology. Free, fast, and accurate." />
-                <meta name="keywords" content="AI document extractor, OCR PDF, invoice data extraction, AI OCR tool, extract data from PDF, document parser" />
-                <link rel="canonical" href="https://brainhalf.com/extractor" />
-                <meta property="og:title" content="AI Document Data Extractor | Brain Half" />
-                <meta property="og:description" content="Upload PDFs or images and let AI extract all structured data instantly. Free online tool." />
-                <meta property="og:url" content="https://brainhalf.com/extractor" />
-                <meta property="og:image" content="https://brainhalf.com/logo.webp" />
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content="AI Document Data Extractor | Brain Half" />
-                <meta name="twitter:description" content="Upload PDFs or images and let AI extract all structured data instantly." />
-            </Helmet>
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
+            <SEO
+                title="AI Document Data Extractor"
+                description="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology. Free, fast, and accurate."
+                canonical="/extractor"
+            />
 
             {/* Background Effects */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">

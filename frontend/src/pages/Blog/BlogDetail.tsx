@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { 
+import {
   Calendar, User, ArrowLeft, Share2, Twitter, 
   Linkedin, Facebook, Copy, Check, Clock, ChevronRight 
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import SEO from '../../components/SEO';
 import { blogService } from '../../services/blogService';
 import { BlogCard } from '../../components/Blog/BlogCard';
 import { toast } from 'react-hot-toast';
@@ -58,14 +58,38 @@ export const BlogDetail: React.FC = () => {
 
     const authorName = `${post.author?.first_name || ''} ${post.author?.last_name || ''}`.trim() || 'Admin';
 
+    const structuredData = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": post.title,
+        "description": post.meta_description,
+        "image": post.featured_image,
+        "author": {
+            "@type": "Person",
+            "name": authorName
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Brainhalf",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://brainhalf.com/logo.png"
+            }
+        },
+        "datePublished": post.published_at,
+        "dateModified": post.updated_at || post.published_at
+    };
+
     return (
         <article className="min-h-screen bg-white pt-24 pb-32">
-            <Helmet>
-                <title>{post.title} | Brain Half Blog</title>
-                <meta name="description" content={post.meta_description} />
-                <meta property="og:title" content={post.title} />
-                <meta property="og:image" content={post.featured_image} />
-            </Helmet>
+            <SEO
+                title={post.title}
+                description={post.meta_description}
+                ogImage={post.featured_image}
+                ogType="article"
+                canonical={`/blogs/${post.slug}`}
+                structuredData={structuredData}
+            />
 
             {/* ── Progress Bar ── */}
             <motion.div 

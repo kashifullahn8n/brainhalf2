@@ -1,3 +1,4 @@
+from utils.logger import logger
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional
 import os
@@ -10,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 # Standard imports only at top level for faster load
 from fastapi import FastAPI, UploadFile, File, HTTPException, Form, status, Depends, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
@@ -94,6 +95,34 @@ app.add_middleware(
 # ── Routing ──
 from password_reset_routes import router as auth_router
 from blog_routes import router as blog_router, admin_router as blog_admin_router
+
+# ── Sitemap Generation ──
+@app.get("/sitemap.xml")
+async def get_sitemap(db: Session = Depends(database.get_db)):
+    """Dynamically generates a sitemap.xml."""
+    base_url = "https://brainhalf.com"
+    static_pages = [
+        "", "/cv-builder", "/extractor", "/pdf-merger",
+        "/document-to-pdf", "/redaction-tool", "/blogs", "/contact"
+    ]
+
+    # Fetch published blogs
+    blogs = db.query(models.BlogPost).filter(models.BlogPost.status == "published").all()
+
+    xml_content = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    xml_content += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+
+    # Static pages
+    for page in static_pages:
+        xml_content += f'  <url>\n    <loc>{base_url}{page}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n'
+
+    # Dynamic blog pages
+    for blog in blogs:
+        lastmod = blog.updated_at.date().isoformat() if blog.updated_at else blog.created_at.date().isoformat()
+        xml_content += f'  <url>\n    <loc>{base_url}/blogs/{blog.slug}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n'
+
+    xml_content += '</urlset>'
+    return Response(content=xml_content, media_type="application/xml")
 
 app.include_router(auth_router)
 app.include_router(blog_router)
@@ -268,7 +297,7 @@ async def chat_with_agent(
     except HTTPException:
         raise
     except Exception as e:
-        print(f"CHAT ERROR: {e}")
+        logger.error(f"CHAT ERROR: {e}")
         raise HTTPException(status_code=500, detail=f"AI Agent Error: {str(e)}")
 
 @app.get("/chat/threads")
@@ -467,7 +496,7 @@ Structure:
         return json.loads(cleaned)
 
     except Exception as e:
-        print(f"REFINE ERROR: {e}")
+        logger.error(f"REFINE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -498,7 +527,8 @@ Return ONLY the improved text, no explanations."""
 # ---------------------------------------------------------------------------
 
 @app.post("/signup", response_model=Token)
-async def signup(user: UserCreate, db: Session = Depends(database.get_db)):
+@limiter.limit("5/minute")
+async def signup(request: Request, user: UserCreate, db: Session = Depends(database.get_db)):
     if auth.get_user(db, email=user.email):
         raise HTTPException(status_code=400, detail="Email already registered")
 

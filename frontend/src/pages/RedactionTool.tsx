@@ -22,7 +22,7 @@ import {
     AlertCircle,
     Lock
 } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../components/SEO';
 import { API_URL } from '../config';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '../lib/utils';
@@ -132,20 +132,12 @@ export const RedactionTool: React.FC = () => {
     const hasUnprocessed = files.some(f => f.status === 'idle' || f.status === 'error');
 
     return (
-        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
-            <Helmet>
-                <title>PDF Redactor: Remove Sensitive Data Free | Brain Half</title>
-                <meta name="description" content="Permanently remove emails, phone numbers, SSNs, and other sensitive information from your PDF documents. AI-powered, secure, and free." />
-                <meta name="keywords" content="PDF redactor, remove PII from PDF, redact PDF online, hide sensitive data PDF, GDPR PDF redaction tool" />
-                <link rel="canonical" href="https://brainhalf.com/redaction-tool" />
-                <meta property="og:title" content="PDF Redactor: Remove Sensitive Data Free | Brain Half" />
-                <meta property="og:description" content="Permanently redact emails, phone numbers, SSNs, and other PII from PDF. AI-powered, private, and free." />
-                <meta property="og:url" content="https://brainhalf.com/redaction-tool" />
-                <meta property="og:image" content="https://brainhalf.com/logo.webp" />
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content="PDF Redactor: Remove Sensitive Data Free | Brain Half" />
-                <meta name="twitter:description" content="Permanently redact PII from PDF. AI-powered, private, free." />
-            </Helmet>
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+            <SEO
+                title="AI PDF Redactor: Securely Remove Sensitive Data"
+                description="Permanently remove emails, phone numbers, SSNs, and other sensitive information from your PDF documents. AI-powered, secure, and free."
+                canonical="/redaction-tool"
+            />
 
             {/* Background Effects */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">

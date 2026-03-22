@@ -19,7 +19,7 @@ import {
     Lock,
     Upload
 } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../components/SEO';
 import { cn } from '../lib/utils';
 
 interface PDFFile {
@@ -129,12 +129,12 @@ const PDFMerger: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
-            <Helmet>
-                <title>PDF Merger | Brain Half Career Tools</title>
-                <meta name="description" content="Combine multiple PDF documents into a single professional file. Secure, browser-based merging." />
-                <link rel="canonical" href="https://brainhalf.com/pdf-merger" />
-            </Helmet>
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+            <SEO
+                title="Secure PDF Merger"
+                description="Combine multiple PDF documents into a single professional file instantly. Secure, browser-based merging for free."
+                canonical="/pdf-merger"
+            />
 
             {/* Background Effects */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
