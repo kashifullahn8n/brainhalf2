@@ -6,7 +6,6 @@ import {
     Trash2, 
     Download, 
     Loader2, 
-    AlertCircle, 
     ShieldCheck, 
     CheckCircle2,
     Lock,
@@ -89,7 +88,6 @@ const DocToPDF: React.FC = () => {
             const f = newFiles[i];
             if (f.status === 'success') continue;
 
-            // Update status to processing
             f.status = 'converting';
             setFiles([...newFiles]);
 
@@ -146,6 +144,18 @@ const DocToPDF: React.FC = () => {
         {
             q: "Is there a file size limit?",
             a: "We support documents up to 50MB. If your file is larger, try removing high-resolution images or splitting the document before conversion."
+        },
+        {
+            q: "Are my files stored after conversion?",
+            a: "No. Uploaded files are immediately processed and then permanently deleted from our servers. The converted PDF is generated in-memory and sent directly to you."
+        },
+        {
+            q: "Can I convert multiple files at once?",
+            a: "Yes! Drop as many Word or PowerPoint files as you need. Each one will be converted to PDF sequentially and automatically downloaded."
+        },
+        {
+            q: "Does the converter handle complex tables and charts?",
+            a: "Yes — our engine uses LibreOffice under the hood, which handles complex tables, charts, SmartArt, and embedded images with high fidelity."
         }
     ];
 
@@ -171,16 +181,18 @@ const DocToPDF: React.FC = () => {
                 structuredData={structuredData}
             />
 
-            {/* Background Effects */}
+            {/* Background */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]" />
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+                <div className="absolute inset-0" style={{
+                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
+                    backgroundSize: '32px 32px',
+                }} />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
             </div>
 
             <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-24">
-                {/* Compact Header */}
+                {/* Header */}
                 <motion.div 
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}

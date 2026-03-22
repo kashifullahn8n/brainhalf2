@@ -116,6 +116,8 @@ jobs:
             --exclude '*.pyc' \
             --exclude 'cv_buddy_memory.db' \
             --exclude 'uploads/' \
+            --exclude 'downloads/' \
+            --exclude 'dist.tar.gz' \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             ./ ${EC2_USER}@${EC2_HOST}:~/brainhalf/
 
@@ -129,15 +131,20 @@ jobs:
               pip install -r backend/requirements.txt --quiet
             fi
 
-            # Restart backend service
-            sudo systemctl restart brainhalf-backend 2>/dev/null || true
+            # Restart backend service (graceful reload if possible)
+            if sudo systemctl is-active --quiet brainhalf-backend; then
+              sudo systemctl reload brainhalf-backend 2>/dev/null || \
+              sudo systemctl restart brainhalf-backend
+            else
+              sudo systemctl restart brainhalf-backend 2>/dev/null || true
+            fi
 
             # ── Frontend ──
             # Copy built frontend to nginx serve directory
             sudo cp -r frontend/dist/* /var/www/brainhalf/ 2>/dev/null || \
             sudo cp -r frontend/dist/* /usr/share/nginx/html/ 2>/dev/null || true
 
-            # Reload Nginx
+            # Reload Nginx (test config first)
             sudo nginx -t && sudo systemctl reload nginx
 
             echo "✅ Deployment complete!"

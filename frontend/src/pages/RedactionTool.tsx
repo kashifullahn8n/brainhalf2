@@ -15,7 +15,6 @@ import {
     Hash,
     Calendar,
     Globe,
-    Upload,
     X,
     Eye,
     ChevronDown,
@@ -144,6 +143,18 @@ export const RedactionTool: React.FC = () => {
         {
             q: "Can I choose what information to hide?",
             a: "Yes! You can toggle specific categories like phone numbers or addresses using the 'What to redact' chips before processing your files."
+        },
+        {
+            q: "Is the redaction truly permanent?",
+            a: "Yes. Unlike simple visual overlaps or annotations, Brain Half physically removes the text from the PDF's internal structure. The underlying data is destroyed, not just hidden."
+        },
+        {
+            q: "Can I redact multiple files at once?",
+            a: "Yes — upload as many PDFs as you need and click 'Redact All'. Each file will be processed sequentially with the same category settings."
+        },
+        {
+            q: "What if the AI misses something?",
+            a: "Our AI has high accuracy for standard formats, but complex or unusual layouts may occasionally miss entries. Always review the redacted output before sharing sensitive documents."
         }
     ];
 
@@ -169,16 +180,18 @@ export const RedactionTool: React.FC = () => {
                 structuredData={structuredData}
             />
 
-            {/* Background Effects */}
+            {/* Background */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]" />
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+                <div className="absolute inset-0" style={{
+                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
+                    backgroundSize: '32px 32px',
+                }} />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
             </div>
 
             <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-24">
-                {/* Compact Header */}
+                {/* Header */}
                 <motion.div 
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -192,7 +205,7 @@ export const RedactionTool: React.FC = () => {
                     </p>
                 </motion.div>
 
-                {/* Category Toggle - Compact chips */}
+                {/* Category Toggle */}
                 <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -385,7 +398,7 @@ export const RedactionTool: React.FC = () => {
                                             </p>
                                         </div>
 
-                                        {/* Actions - Always visible */}
+                                        {/* Actions */}
                                         <div className="flex items-center gap-1 shrink-0">
                                             {f.status === 'completed' ? (
                                                 <button 
@@ -454,7 +467,7 @@ export const RedactionTool: React.FC = () => {
                                     )}
                                 </button>
 
-                                <p className="text-center text-[11px] text-slate-300 font-medium mt-3">
+                                <p className="text-center text-[11px] text-slate-400 font-medium mt-3">
                                     🔒 Your documents are processed securely — no data stored
                                 </p>
                             </div>
@@ -468,7 +481,7 @@ export const RedactionTool: React.FC = () => {
                 subtitle="Common questions about our AI redaction tool."
             />
 
-            {/* Preview Modal - Mobile Friendly */}
+            {/* Preview Modal */}
             <AnimatePresence>
                 {previewFile && (
                     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">

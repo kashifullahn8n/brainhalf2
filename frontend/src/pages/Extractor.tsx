@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileUpload } from '../components/FileUpload';
 import { DataDisplay } from '../components/DataDisplay';
-import { Loader2, AlertCircle, FileSearch, Sparkles } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import { API_URL } from '../config';
@@ -105,7 +105,19 @@ export const Extractor: React.FC = () => {
         },
         {
             q: "Is my data stored during extraction?",
-            a: "No. Brainhalf processes your documents in secure, ephemeral memory. Once the extraction is complete or you leave the page, the data is discarded unless you choose to save it to your Library."
+            a: "No. Brain Half processes your documents in secure, ephemeral memory. Once the extraction is complete or you leave the page, the data is discarded unless you choose to save it to your Library."
+        },
+        {
+            q: "Can I define a custom schema for extraction?",
+            a: "Yes! You can specify a custom JSON schema or list of field names before uploading, and the AI will extract data into exactly those fields instead of auto-detecting the structure."
+        },
+        {
+            q: "Can I extract data from scanned or handwritten documents?",
+            a: "Yes — our multi-engine OCR system can handle scanned PDFs and images. Handwritten text accuracy may vary depending on legibility, but printed text achieves near-perfect results."
+        },
+        {
+            q: "How do I refine extracted data?",
+            a: "After extraction, click the 'Refine' button on any result card and type natural language instructions like 'split the address into street and city' or 'rename amount to total_price'. The AI will restructure the data accordingly."
         }
     ];
 
@@ -131,16 +143,18 @@ export const Extractor: React.FC = () => {
                 structuredData={structuredData}
             />
 
-            {/* Background Effects */}
+            {/* Background */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]" />
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+                <div className="absolute inset-0" style={{
+                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
+                    backgroundSize: '32px 32px',
+                }} />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
             </div>
 
             <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-24">
-                {/* Compact Header */}
+                {/* Header */}
                 <motion.div 
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}

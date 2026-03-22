@@ -9,12 +9,10 @@ import {
     ArrowDown, 
     Download, 
     Loader2, 
-    Plus, 
     AlertCircle, 
     ShieldCheck, 
     X, 
     Eye, 
-    GripVertical,
     CheckCircle2,
     Lock,
     Upload
@@ -141,6 +139,18 @@ const PDFMerger: React.FC = () => {
         {
             q: "Are password-protected PDFs supported?",
             a: "Currently, we only support unprotected PDFs. Please ensure your files are unlocked before attempting to merge them."
+        },
+        {
+            q: "Does the merging happen on your servers?",
+            a: "No. The entire merge process runs locally in your browser using WebAssembly. Your files never leave your device, ensuring complete privacy."
+        },
+        {
+            q: "Will the merged PDF preserve bookmarks and links?",
+            a: "The merger preserves page content, fonts, and images perfectly. Bookmarks and internal hyperlinks from original files may not carry over in all cases."
+        },
+        {
+            q: "What's the maximum file size I can merge?",
+            a: "There's no fixed limit, but files over 100 MB each may cause slowdowns on devices with limited memory. For very large files, consider splitting them first."
         }
     ];
 
@@ -166,16 +176,18 @@ const PDFMerger: React.FC = () => {
                 structuredData={structuredData}
             />
 
-            {/* Background Effects */}
+            {/* Background */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]" />
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+                <div className="absolute inset-0" style={{
+                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
+                    backgroundSize: '32px 32px',
+                }} />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
             </div>
 
             <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-24">
-                {/* Compact Header */}
+                {/* Header */}
                 <motion.div 
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -189,7 +201,7 @@ const PDFMerger: React.FC = () => {
                     </p>
                 </motion.div>
 
-                {/* Upload Zone - Compact & Friendly */}
+                {/* Upload Zone */}
                 <motion.div
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -232,7 +244,7 @@ const PDFMerger: React.FC = () => {
                     </div>
                 </motion.div>
 
-                {/* Trust Badges - Inline & Minimal */}
+                {/* Trust Badges */}
                 {files.length === 0 && (
                     <motion.div 
                         initial={{ opacity: 0 }}
@@ -297,7 +309,7 @@ const PDFMerger: React.FC = () => {
                                             <p className="text-xs text-slate-400 font-medium">{(file.file.size / 1024 / 1024).toFixed(1)} MB</p>
                                         </div>
 
-                                        {/* Actions - always visible on mobile */}
+                                        {/* Actions */}
                                         <div className="flex items-center gap-1 shrink-0">
                                             <button 
                                                 onClick={() => moveFile(index, 'up')}
@@ -396,7 +408,7 @@ const PDFMerger: React.FC = () => {
                 subtitle="Common questions about our secure PDF merger tool."
             />
 
-            {/* Preview Modal - Mobile Friendly */}
+            {/* Preview Modal */}
             <AnimatePresence>
                 {previewFile && (
                     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">

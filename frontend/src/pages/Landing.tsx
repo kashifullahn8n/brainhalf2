@@ -123,15 +123,31 @@ const Landing: React.FC = () => {
     },
     {
       q: "Is my data secure?",
-      a: "Absolutely. We use industry-standard encryption and privacy-first practices. Your documents are processed securely and your data is never sold to third parties."
+      a: "Absolutely. We use industry-standard encryption and privacy-first practices. Your documents are processed securely and your data is never sold to third parties. Most tools run directly in your browser."
     },
     {
       q: "How does the AI CV builder work?",
-      a: "Our AI analyzes your input and professional history to suggest impactful bullet points, optimize for ATS (Applicant Tracking Systems), and ensure professional formatting."
+      a: "Our AI analyzes your input and professional history to suggest impactful bullet points, optimize for ATS (Applicant Tracking Systems), and ensure professional formatting. Just chat naturally and the AI fills in your CV."
     },
     {
       q: "Can I use Brain Half on mobile?",
-      a: "Yes, Brain Half is fully responsive and works perfectly on smartphones, tablets, and desktops."
+      a: "Yes, Brain Half is fully responsive and works perfectly on smartphones, tablets, and desktops. Every tool is optimized for touch interaction."
+    },
+    {
+      q: "What file formats do you support?",
+      a: "Our platform supports PDF, DOCX, DOC, PPT, PPTX, PNG, JPG, and WebP. The extractor handles PDFs and images, the converter handles Office documents, and the merger and redactor work with PDFs."
+    },
+    {
+      q: "Do I need to create an account?",
+      a: "No account is required for most tools. Creating a free account gives you extra features like saving your CV drafts, chat history, and dashboard analytics."
+    },
+    {
+      q: "How is the PII redaction different from other tools?",
+      a: "Unlike simple visual overlays, Brain Half physically removes the sensitive text from the PDF file structure. The underlying data is permanently destroyed, not just hidden behind a black box."
+    },
+    {
+      q: "Can I use Brain Half for my team or company?",
+      a: "Brain Half is designed for individual professionals. For team or enterprise needs, contact us at support@brainhalf.com to discuss custom solutions."
     }
   ];
 
@@ -160,17 +176,17 @@ const Landing: React.FC = () => {
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute inset-0" style={{
           backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.03) 1px, transparent 0)`,
-          backgroundSize: '40px 40px',
+          backgroundSize: '32px 32px',
         }} />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-emerald-100/20 to-transparent rounded-full blur-3xl" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-b from-emerald-100/20 to-transparent rounded-full blur-3xl" />
       </div>
 
       {/* ═══ HERO ═══ */}
-      <section className="relative z-10 flex flex-col items-center justify-center text-center px-5 pt-24 pb-20 sm:pt-32 sm:pb-28">
+      <section className="relative z-10 flex flex-col items-center justify-center text-center px-5 pt-20 pb-16 sm:pt-28 sm:pb-24">
         {/* Badge */}
         <motion.div
           {...fadeUp(0)}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 mb-8"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 mb-7"
         >
           <Sparkles size={13} className="text-emerald-600" />
           <span className="text-xs font-semibold text-emerald-700">Free AI-Powered Career Tools</span>
@@ -179,7 +195,7 @@ const Landing: React.FC = () => {
         {/* Headline */}
         <motion.h1
           {...fadeUp(0.1)}
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] tracking-tight mb-6 text-slate-900 max-w-4xl"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.08] tracking-tight mb-5 text-slate-900 max-w-4xl"
         >
           Build Your Career{' '}
           <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-600 bg-clip-text text-transparent">
@@ -190,14 +206,14 @@ const Landing: React.FC = () => {
         {/* Subtitle */}
         <motion.p
           {...fadeUp(0.2)}
-          className="max-w-xl text-base sm:text-lg leading-relaxed mb-10 text-slate-500"
+          className="max-w-lg text-base sm:text-lg leading-relaxed mb-9 text-slate-500"
         >
           Six professional tools to create, optimize, extract
           and protect your career documents. Free. Fast. Private.
         </motion.p>
 
         {/* CTAs */}
-        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-3 mb-16">
+        <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center justify-center gap-3 mb-14">
           <button
             onClick={() => navigate('/cv-builder/edit')}
             className="group flex items-center gap-2 px-7 py-3.5 font-semibold rounded-xl text-sm bg-slate-900 text-white shadow-lg shadow-slate-900/10 hover:bg-slate-800 active:scale-[0.97] transition-all"
@@ -232,7 +248,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* ═══ TOOLS GRID ═══ */}
-      <section className="relative z-10 px-5 sm:px-8 lg:px-12 pb-24 max-w-7xl mx-auto">
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 pb-20 max-w-7xl mx-auto">
         <motion.div {...inView(0)} className="flex items-center gap-3 mb-8">
           <div className="h-px w-8 bg-slate-200" />
           <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
@@ -272,7 +288,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* ═══ STATS ═══ */}
-      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-16 max-w-7xl mx-auto border-t border-slate-100">
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-14 max-w-7xl mx-auto border-t border-slate-100">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
           {[
             { value: 6, suffix: '', label: 'AI-Powered Tools' },
@@ -293,7 +309,7 @@ const Landing: React.FC = () => {
       </section>
 
       {/* ═══ WHY SECTION ═══ */}
-      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-20 max-w-7xl mx-auto border-t border-slate-100">
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-16 max-w-7xl mx-auto border-t border-slate-100">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left */}
           <motion.div {...inView(0)}>
@@ -412,7 +428,7 @@ const Landing: React.FC = () => {
       />
 
       {/* ═══ CTA ═══ */}
-      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-20 max-w-5xl mx-auto border-t border-slate-100">
+      <section className="relative z-10 px-5 sm:px-8 lg:px-12 py-16 max-w-5xl mx-auto border-t border-slate-100">
         <motion.div
           {...inView(0)}
           className="relative rounded-3xl overflow-hidden text-center px-6 sm:px-10 py-14 sm:py-18 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
