@@ -20,6 +20,10 @@ import {
 import SEO from '../components/SEO';
 import { cn } from '../lib/utils';
 import FAQ from '../components/FAQ';
+import { useAuth } from '../context/AuthContext';
+import { AuthPromptModal } from '../components/AuthPromptModal';
+
+const FREE_FILE_LIMIT = 2;
 
 interface PDFFile {
     file: File;
@@ -28,11 +32,13 @@ interface PDFFile {
 }
 
 const PDFMerger: React.FC = () => {
+    const { isAuthenticated } = useAuth();
     const [files, setFiles] = useState<PDFFile[]>([]);
     const [isMerging, setIsMerging] = useState(false);
     const [mergeProgress, setMergeProgress] = useState(0);
     const [error, setError] = useState<string | null>(null);
     const [previewFile, setPreviewFile] = useState<PDFFile | null>(null);
+    const [showAuthModal, setShowAuthModal] = useState(false);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const newFiles = acceptedFiles
@@ -43,9 +49,24 @@ const PDFMerger: React.FC = () => {
                 url: URL.createObjectURL(file)
             }));
         
+        // Check free limit for guests
+        if (!isAuthenticated) {
+            const totalAfter = files.length + newFiles.length;
+            if (totalAfter > FREE_FILE_LIMIT) {
+                // Allow up to the limit, prompt for the rest
+                const allowed = Math.max(0, FREE_FILE_LIMIT - files.length);
+                if (allowed > 0) {
+                    setFiles(prev => [...prev, ...newFiles.slice(0, allowed)]);
+                }
+                setShowAuthModal(true);
+                setError(null);
+                return;
+            }
+        }
+
         setFiles(prev => [...prev, ...newFiles]);
         setError(null);
-    }, []);
+    }, [isAuthenticated, files.length]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -174,6 +195,13 @@ const PDFMerger: React.FC = () => {
                 description="Combine multiple PDF documents into a single professional file instantly. Secure, browser-based merging for free."
                 canonical="/pdf-merger"
                 structuredData={structuredData}
+            />
+
+            <AuthPromptModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
+                title="Free Limit Reached"
+                description={`Merging more than ${FREE_FILE_LIMIT} PDFs requires a free account. Sign in to unlock unlimited merging.`}
             />
 
             {/* Background */}

@@ -17,6 +17,10 @@ import FAQ from '../components/FAQ';
 import { cn } from '../lib/utils';
 import axios from 'axios';
 import { API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
+import { AuthPromptModal } from '../components/AuthPromptModal';
+
+const FREE_FILE_LIMIT = 2;
 
 interface DocFile {
     file: File;
@@ -28,8 +32,10 @@ interface DocFile {
 }
 
 const DocToPDF: React.FC = () => {
+    const { isAuthenticated } = useAuth();
     const [files, setFiles] = useState<DocFile[]>([]);
     const [isConverting, setIsConverting] = useState(false);
+    const [showAuthModal, setShowAuthModal] = useState(false);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const allowedTypes = [
@@ -48,8 +54,21 @@ const DocToPDF: React.FC = () => {
                 status: 'idle' as const
             }));
         
+        // Check free limit for guests
+        if (!isAuthenticated) {
+            const totalAfter = files.length + newFiles.length;
+            if (totalAfter > FREE_FILE_LIMIT) {
+                const allowed = Math.max(0, FREE_FILE_LIMIT - files.length);
+                if (allowed > 0) {
+                    setFiles(prev => [...prev, ...newFiles.slice(0, allowed)]);
+                }
+                setShowAuthModal(true);
+                return;
+            }
+        }
+
         setFiles(prev => [...prev, ...newFiles]);
-    }, []);
+    }, [isAuthenticated, files.length]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -179,6 +198,13 @@ const DocToPDF: React.FC = () => {
                 description="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs instantly."
                 canonical="/document-to-pdf"
                 structuredData={structuredData}
+            />
+
+            <AuthPromptModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
+                title="Free Limit Reached"
+                description={`You can convert ${FREE_FILE_LIMIT} files for free. Sign in to convert unlimited documents.`}
             />
 
             {/* Background */}

@@ -7,12 +7,19 @@ import { Loader2, AlertCircle } from 'lucide-react';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import { API_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
+import { AuthPromptModal } from '../components/AuthPromptModal';
+
+const FREE_EXTRACT_LIMIT = 2;
 
 export const Extractor: React.FC = () => {
+    const { isAuthenticated } = useAuth();
     const [data, setData] = useState<any[]>([]);
     const [isUploading, setIsUploading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const resultsRef = useRef<HTMLDivElement>(null);
+    const [extractCount, setExtractCount] = useState(0);
+    const [showAuthModal, setShowAuthModal] = useState(false);
 
     // Auto-scroll to results when data arrives
     useEffect(() => {
@@ -25,6 +32,16 @@ export const Extractor: React.FC = () => {
 
     const handleFilesSelected = async (files: File[], schema?: string, isMerge?: boolean, ocrEngine?: string) => {
         if (files.length === 0) return;
+
+        // Check free limit for guests
+        if (!isAuthenticated) {
+            const totalAfter = extractCount + files.length;
+            if (totalAfter > FREE_EXTRACT_LIMIT) {
+                setShowAuthModal(true);
+                return;
+            }
+            setExtractCount(totalAfter);
+        }
 
         setIsUploading(true);
         setError(null);
@@ -141,6 +158,13 @@ export const Extractor: React.FC = () => {
                 description="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology. Free, fast, and accurate."
                 canonical="/extractor"
                 structuredData={structuredData}
+            />
+
+            <AuthPromptModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
+                title="Free Limit Reached"
+                description={`You can extract from ${FREE_EXTRACT_LIMIT} files for free. Sign in to extract unlimited documents.`}
             />
 
             {/* Background */}
