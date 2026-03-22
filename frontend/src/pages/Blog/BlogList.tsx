@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Search, Grid, List, Sparkles, Filter, ArrowRight } from 'lucide-react';
+import SEO from '../../components/SEO';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BlogCard } from '../../components/Blog/BlogCard';
 import { blogService } from '../../services/blogService';
@@ -32,10 +32,11 @@ export const BlogList: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-[#F8FAFB] pt-32 pb-20 px-4 font-sans">
-            <Helmet>
-                <title>Blog | Brain Half - AI Insights & Career Tips</title>
-                <meta name="description" content="Explore expert articles on AI productivity, CV writing, and career optimization from the Brain Half team." />
-            </Helmet>
+            <SEO
+                title="Blog: AI Insights & Career Tips"
+                description="Explore expert articles on AI productivity, CV writing, and career optimization from the Brainhalf team."
+                canonical="/blogs"
+            />
 
             {/* ── Header Section ── */}
             <div className="max-w-[1240px] mx-auto mb-16 text-center">

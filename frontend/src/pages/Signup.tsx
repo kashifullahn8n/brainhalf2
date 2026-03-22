@@ -3,7 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Bot, Loader2, Mail, Lock, User, Phone, MapPin, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
-import { Helmet } from 'react-helmet-async';
+import SEO from '../components/SEO';
 import { motion } from 'framer-motion';
 
 export const Signup: React.FC = () => {
@@ -57,11 +57,12 @@ export const Signup: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#F3F4F4] relative overflow-hidden font-sans">
-            <Helmet>
-                <title>Create Account | Brain Half</title>
-                <meta name="description" content="Create your Brain Half account to access AI-powered CV builder and professional tools." />
-            </Helmet>
+        <div className="min-h-screen flex items-center justify-center px-4 py-16 bg-slate-50 relative overflow-hidden font-sans">
+            <SEO
+                title="Create Account"
+                description="Join Brainhalf to build your professional CV and access advanced AI-powered career tools."
+                canonical="/register"
+            />
 
             {/* ── background noise + grid ── */}
             <div className="fixed inset-0 pointer-events-none z-0">

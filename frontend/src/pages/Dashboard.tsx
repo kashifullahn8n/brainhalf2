@@ -8,7 +8,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import useCVStore from '../store/useCVStore';
 import { useNavigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../components/SEO';
 import axios from 'axios';
 import { API_URL } from '../config';
 
@@ -141,11 +141,12 @@ const Dashboard: React.FC = () => {
 
     /* ── render ── */
     return (
-        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 pb-20 font-sans">
-            <Helmet>
-                <title>Library | Brain Half</title>
-                <meta name="description" content="Access your saved professional documents." />
-            </Helmet>
+        <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 font-sans">
+            <SEO
+                title="Library"
+                description="Access and manage your saved professional documents and AI-generated CVs."
+                canonical="/dashboard"
+            />
 
             {/* ── Focused Content ── */}
             <main className="max-w-4xl mx-auto px-6 py-16">

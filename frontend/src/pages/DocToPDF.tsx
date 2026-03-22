@@ -13,7 +13,7 @@ import {
     Upload,
     FileImage
 } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../components/SEO';
 import { cn } from '../lib/utils';
 import axios from 'axios';
 import { API_URL } from '../config';
@@ -134,14 +134,12 @@ const DocToPDF: React.FC = () => {
     const pendingCount = files.filter(f => f.status === 'idle' || f.status === 'error').length;
 
     return (
-        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
-            <Helmet>
-                <title>Convert Word & PowerPoint to PDF Free | Brain Half</title>
-                <meta name="description" content="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs instantly using LibreOffice technology." />
-                <link rel="canonical" href="https://brainhalf.com/document-to-pdf" />
-                <meta property="og:title" content="Convert Word & PowerPoint to PDF Free | Brain Half" />
-                <meta property="og:description" content="Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs instantly." />
-            </Helmet>
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+            <SEO
+                title="Convert Word & PowerPoint to PDF"
+                description="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs instantly."
+                canonical="/document-to-pdf"
+            />
 
             {/* Background Effects */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">

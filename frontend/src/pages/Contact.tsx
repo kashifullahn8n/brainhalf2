@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Mail, MessageSquare, Clock, Send, ExternalLink, CheckCircle2, Loader2 } from 'lucide-react';
+import SEO from '../components/SEO';
 import axios from 'axios';
 import { API_URL } from '../config';
 
@@ -35,17 +36,12 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F4F4] text-slate-700 py-20 px-6">
-      <Helmet>
-        <title>Contact Us | Brain Half</title>
-        <meta name="description" content="Get in touch with the Brain Half team. We are here to help you with any questions about our AI CV builder, PDF tools, and document extractor." />
-        <meta name="keywords" content="contact Brain Half, support, AI tools help, CV builder support" />
-        <link rel="canonical" href="https://brainhalf.com/contact-us" />
-        <meta property="og:title" content="Contact Us | Brain Half" />
-        <meta property="og:description" content="Get in touch with the Brain Half team. We are here to help you." />
-        <meta property="og:url" content="https://brainhalf.com/contact-us" />
-        <meta property="og:image" content="https://brainhalf.com/logo.webp" />
-      </Helmet>
+    <div className="min-h-screen bg-slate-50 text-slate-700 py-20 px-6">
+      <SEO
+        title="Contact Us"
+        description="Get in touch with the Brainhalf team for support or inquiries about our AI-powered career tools."
+        canonical="/contact"
+      />
 
       <div className="max-w-5xl mx-auto">
         <motion.div 
@@ -68,7 +64,7 @@ export const Contact: React.FC = () => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-[#F3F4F4] p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-slate-50 p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 mb-4">
                 <Mail size={24} />
@@ -88,7 +84,7 @@ export const Contact: React.FC = () => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-[#F3F4F4] p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-slate-50 p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-4">
                 <MessageSquare size={24} />
@@ -105,9 +101,9 @@ export const Contact: React.FC = () => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-[#F3F4F4] p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-slate-50 p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className="w-12 h-12 bg-[#F3F4F4] rounded-2xl flex items-center justify-center text-slate-600 mb-4">
+              <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-600 mb-4">
                 <Clock size={24} />
               </div>
               <h2 className="text-lg font-bold text-slate-900 mb-1">Office Hours</h2>
@@ -123,7 +119,7 @@ export const Contact: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="md:col-span-2 bg-[#F3F4F4] p-8 md:p-10 rounded-[2.5rem] border border-slate-200 shadow-xl shadow-slate-200/50 min-h-[500px] flex flex-col justify-center"
+            className="md:col-span-2 bg-slate-50 p-8 md:p-10 rounded-[2.5rem] border border-slate-200 shadow-xl shadow-slate-200/50 min-h-[500px] flex flex-col justify-center"
           >
             {isSent ? (
                <motion.div 
@@ -157,7 +153,7 @@ export const Contact: React.FC = () => {
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="John Doe"
-                      className="w-full px-6 py-4 bg-[#F3F4F4] border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none"
+                      className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none"
                     />
                   </div>
                   <div className="space-y-2">
@@ -169,7 +165,7 @@ export const Contact: React.FC = () => {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="john@example.com"
-                      className="w-full px-6 py-4 bg-[#F3F4F4] border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none"
+                      className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none"
                     />
                   </div>
                 </div>
@@ -183,7 +179,7 @@ export const Contact: React.FC = () => {
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="How can we help?"
-                    className="w-full px-6 py-4 bg-[#F3F4F4] border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none"
+                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none"
                   />
                 </div>
 
@@ -196,7 +192,7 @@ export const Contact: React.FC = () => {
                     value={formData.message}
                     onChange={handleChange}
                     placeholder="Tell us more about your inquiry..."
-                    className="w-full px-6 py-4 bg-[#F3F4F4] border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none resize-none"
+                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none resize-none"
                   />
                 </div>
 

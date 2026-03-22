@@ -3,7 +3,7 @@ import SidebarForm from './SidebarForm';
 import Templates from './Templates';
 import { useReactToPrint } from 'react-to-print';
 import { Download, ChevronLeft, Eye, X } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import SEO from '../../components/SEO';
 import useCVStore from '../../store/useCVStore';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -74,18 +74,15 @@ export const CVEditor: React.FC = () => {
 
 
   return (
-    <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] bg-[#F3F4F4]/50 relative overflow-hidden">
-      <Helmet>
-        <title>Edit Your CV | Brain Half</title>
-        <meta name="description" content="Manually edit and fine-tune your AI-generated CV. Update sections, reorder content and export to PDF." />
-        <meta property="og:title" content="Edit Your CV | Brain Half" />
-        <meta property="og:description" content="Manually edit and fine-tune your AI-generated CV." />
-        <meta property="og:url" content="https://brainhalf.com/cv-builder/edit" />
-        <link rel="canonical" href="https://brainhalf.com/cv-builder/edit" />
-      </Helmet>
+    <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] bg-slate-50/50 relative overflow-hidden">
+      <SEO
+        title="Edit Your CV"
+        description="Fine-tune your professional CV with our intuitive editor. Update sections, reorder content, and export to PDF instantly."
+        canonical="/cv-builder/edit"
+      />
 
       {/* Sidebar Form */}
-      <div ref={sidebarRef} className="w-full h-[calc(100vh-80px)] bg-[#F3F4F4] border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
+      <div ref={sidebarRef} className="w-full h-[calc(100vh-80px)] bg-slate-50 border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
         <ModeToggle activeMode={editorMode} onModeChange={handleModeChange} />
         {editorMode === 'manual' ? <SidebarForm /> : <AIChatSidebar />}
       </div>
