@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import SEO from '../components/SEO';
 import {
   Bot, FileText, LayoutTemplate, Library,
   Shield, ArrowRight, Zap, Lock, Star
