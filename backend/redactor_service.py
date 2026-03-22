@@ -1,3 +1,4 @@
+from utils.logger import logger
 import fitz  # PyMuPDF
 import re
 import os
@@ -123,6 +124,6 @@ if __name__ == "__main__":
     if os.path.exists(test_pdf):
         redactor = PDFRedactor(test_pdf)
         redactor.redact(categories=["EMAIL", "PHONE", "SSN"])
-        print(f"Redacted PDF saved as: {redactor.output_path}")
+        logger.info(f"Redacted PDF saved as: {redactor.output_path}")
     else:
-        print(f"Please provide a valid PDF at {test_pdf} for testing.")
+        logger.warning(f"Please provide a valid PDF at {test_pdf} for testing.")

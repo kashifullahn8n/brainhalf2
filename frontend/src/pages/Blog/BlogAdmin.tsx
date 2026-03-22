@@ -47,7 +47,7 @@ export const BlogAdmin: React.FC = () => {
     );
 
     return (
-        <div className="min-h-screen bg-[#F3F4F4] pt-24 pb-40 px-4 font-sans">
+        <div className="min-h-screen bg-slate-50 pt-24 pb-40 px-4 font-sans">
             <Helmet>
                 <title>Blog Dashboard | Admin</title>
             </Helmet>

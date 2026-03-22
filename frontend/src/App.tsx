@@ -35,7 +35,7 @@ const LoadingSpinner = () => (
       <motion.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2 }}
-        className="w-20 h-20 bg-[#F3F4F4] rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
+        className="w-20 h-20 bg-slate-50 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
         <img src="/logo.webp" alt="Loading..." className="w-full h-full object-contain" />
       </motion.div>
@@ -65,7 +65,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       <motion.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2 }}
-        className="w-20 h-20 bg-[#F3F4F4] rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
+        className="w-20 h-20 bg-slate-50 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
         <img src="/logo.webp" alt="Loading..." className="w-full h-full object-contain" />
       </motion.div>

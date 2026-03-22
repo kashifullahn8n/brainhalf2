@@ -98,13 +98,13 @@ const Profile: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F3F4F4] text-slate-900 pb-20 font-sans selection:bg-emerald-100 selection:text-emerald-900">
+        <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 font-sans selection:bg-emerald-100 selection:text-emerald-900">
             <Helmet>
                 <title>Account Settings | Brain Half</title>
             </Helmet>
 
             {/* ── Modern Header ── */}
-            <div className="sticky top-0 z-30 bg-[#F3F4F4]/80 backdrop-blur-2xl border-b border-slate-200/60">
+            <div className="sticky top-0 z-30 bg-slate-50/80 backdrop-blur-2xl border-b border-slate-200/60">
                 <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
                     <button 
                         onClick={() => navigate('/dashboard')}

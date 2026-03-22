@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import axios from 'axios';
+import axios from '../lib/axios';
 import { API_URL } from '../config';
 
 interface User {
@@ -48,7 +48,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const fetchUserProfile = async () => {
         try {
-            const response = await axios.get(`${API_URL}/users/me`);
+            const response = await axios.get(`users/me`);
             setUser(response.data);
         } catch (error) {
             console.error("Failed to fetch user profile", error);
@@ -64,7 +64,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         formData.append('password', password);
 
         try {
-            const response = await axios.post(`${API_URL}/token`, formData);
+            const response = await axios.post(`token`, formData);
             setToken(response.data.access_token);
             return true;
         } catch (error) {
@@ -75,7 +75,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const signup = async (userData: any): Promise<boolean> => {
         try {
-            const response = await axios.post(`${API_URL}/signup`, userData);
+            const response = await axios.post(`signup`, userData);
             setToken(response.data.access_token);
             return true;
         } catch (error) {
@@ -102,18 +102,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const updateProfile = async (data: any) => {
-        await axios.put(`${API_URL}/users/me/profile`, data);
+        await axios.put(`users/me/profile`, data);
         await fetchUserProfile();
     };
 
     const updatePassword = async (data: any) => {
-        await axios.put(`${API_URL}/users/me/password`, data);
+        await axios.put(`users/me/password`, data);
     };
 
     const updatePhoto = async (file: File): Promise<string> => {
         const formData = new FormData();
         formData.append('file', file);
-        const res = await axios.post(`${API_URL}/users/me/photo`, formData);
+        const res = await axios.post(`users/me/photo`, formData);
         await fetchUserProfile();
         return res.data.avatar_url;
     };

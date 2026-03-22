@@ -1,3 +1,4 @@
+from utils.logger import logger
 import os
 import uuid
 import io
@@ -38,7 +39,7 @@ async def upload_and_optimize(file: UploadFile) -> str:
         # For now, return a logical path
         return f"/uploads/blog/{filename}"
     except Exception as e:
-        print(f"Error optimizing image: {e}")
+        logger.error(f"Error optimizing image: {e}")
         return ""
 
 def delete_image(path: str):
@@ -52,4 +53,4 @@ def delete_image(path: str):
         if os.path.exists(local_path):
             os.remove(local_path)
     except Exception as e:
-        print(f"Error deleting image: {e}")
+        logger.error(f"Error deleting image: {e}")

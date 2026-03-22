@@ -5,6 +5,7 @@ import { FileUpload } from '../components/FileUpload';
 import { DataDisplay } from '../components/DataDisplay';
 import { Loader2, AlertCircle, FileSearch, Sparkles } from 'lucide-react';
 import SEO from '../components/SEO';
+import FAQ from '../components/FAQ';
 import { API_URL } from '../config';
 
 export const Extractor: React.FC = () => {
@@ -93,12 +94,41 @@ export const Extractor: React.FC = () => {
         }
     };
 
+    const faqs = [
+        {
+            q: "How accurate is the AI data extraction?",
+            a: "Our AI uses advanced OCR and LLM technology to achieve high accuracy (95%+) on standard documents. You can also 'refine' results with custom instructions if any field needs adjustment."
+        },
+        {
+            q: "What file formats are supported?",
+            a: "The Extractor currently supports PDF documents and image formats including PNG, JPG, and WebP."
+        },
+        {
+            q: "Is my data stored during extraction?",
+            a: "No. Brainhalf processes your documents in secure, ephemeral memory. Once the extraction is complete or you leave the page, the data is discarded unless you choose to save it to your Library."
+        }
+    ];
+
+    const structuredData = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(f => ({
+            "@type": "Question",
+            "name": f.q,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": f.a
+            }
+        }))
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
             <SEO
                 title="AI Document Data Extractor"
                 description="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology. Free, fast, and accurate."
                 canonical="/extractor"
+                structuredData={structuredData}
             />
 
             {/* Background Effects */}
@@ -180,6 +210,11 @@ export const Extractor: React.FC = () => {
                     />
                 </motion.div>
             )}
+
+            <FAQ
+                items={faqs}
+                subtitle="Common questions about our AI data extraction tool."
+            />
         </div>
     );
 }

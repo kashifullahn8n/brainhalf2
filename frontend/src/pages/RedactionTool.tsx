@@ -23,6 +23,7 @@ import {
     Lock
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import FAQ from '../components/FAQ';
 import { API_URL } from '../config';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '../lib/utils';
@@ -131,12 +132,41 @@ export const RedactionTool: React.FC = () => {
     const completedCount = files.filter(f => f.status === 'completed').length;
     const hasUnprocessed = files.some(f => f.status === 'idle' || f.status === 'error');
 
+    const faqs = [
+        {
+            q: "How does the AI redact my data?",
+            a: "Our AI model identifies sensitive patterns (emails, SSNs, credit cards) and places permanent black rectangles over them, ensuring the underlying text is physically removed from the document."
+        },
+        {
+            q: "Is my original file safe?",
+            a: "Absolutely. We process the redaction on a copy of your document. Your original file remains untouched on your device, and the redacted version is generated in real-time."
+        },
+        {
+            q: "Can I choose what information to hide?",
+            a: "Yes! You can toggle specific categories like phone numbers or addresses using the 'What to redact' chips before processing your files."
+        }
+    ];
+
+    const structuredData = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(f => ({
+            "@type": "Question",
+            "name": f.q,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": f.a
+            }
+        }))
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <SEO
                 title="AI PDF Redactor: Securely Remove Sensitive Data"
                 description="Permanently remove emails, phone numbers, SSNs, and other sensitive information from your PDF documents. AI-powered, secure, and free."
                 canonical="/redaction-tool"
+                structuredData={structuredData}
             />
 
             {/* Background Effects */}
@@ -432,6 +462,11 @@ export const RedactionTool: React.FC = () => {
                     )}
                 </AnimatePresence>
             </div>
+
+            <FAQ
+                items={faqs}
+                subtitle="Common questions about our AI redaction tool."
+            />
 
             {/* Preview Modal - Mobile Friendly */}
             <AnimatePresence>

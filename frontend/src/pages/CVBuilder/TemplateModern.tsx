@@ -16,7 +16,7 @@ const TemplateModern: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-[210mm] min-h-[297mm] bg-[#F3F4F4] font-sans text-gray-800 flex">
+    <div className="w-[210mm] min-h-[297mm] bg-slate-50 font-sans text-gray-800 flex">
 
       {/* LEFT SIDEBAR */}
       <div className="w-[34%] bg-slate-900 text-white px-7 py-7 flex flex-col gap-7">

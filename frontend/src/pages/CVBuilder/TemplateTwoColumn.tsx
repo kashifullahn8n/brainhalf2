@@ -15,7 +15,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-[210mm] h-[297mm] bg-[#F3F4F4] font-['Zilla_Slab'] text-[10pt] leading-[17px] flex shadow-lg mx-auto overflow-hidden">
+    <div className="w-[210mm] h-[297mm] bg-slate-50 font-['Zilla_Slab'] text-[10pt] leading-[17px] flex shadow-lg mx-auto overflow-hidden">
       {/* LEFT SIDEBAR (44%) */}
       <div className="w-[44%] bg-[#193141] text-white flex flex-col p-[15mm] overflow-hidden">
         {/* Profile Image */}
@@ -64,7 +64,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
         {/* Education */}
         {education.length > 0 && (
           <div className="mb-10">
-            <div className="flex items-center justify-center bg-[#F3F4F4]/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
+            <div className="flex items-center justify-center bg-slate-50/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
               <GraduationCap size={18} />
               <span>Education</span>
             </div>
@@ -83,13 +83,13 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
         {/* Skills */}
         {skills.length > 0 && (
           <div className="mb-10">
-            <div className="flex items-center justify-center bg-[#F3F4F4]/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
+            <div className="flex items-center justify-center bg-slate-50/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
               <Brain size={18} />
               <span>Skills</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {skills.map((skill, i) => (
-                <span key={i} className="bg-[#F3F4F4]/10 px-2 py-1 rounded text-[9pt]">
+                <span key={i} className="bg-slate-50/10 px-2 py-1 rounded text-[9pt]">
                   {skill}
                 </span>
               ))}
@@ -100,7 +100,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
         {/* Languages */}
         {languages.length > 0 && (
           <div className="mb-10">
-            <div className="flex items-center justify-center bg-[#F3F4F4]/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
+            <div className="flex items-center justify-center bg-slate-50/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
               <Globe size={18} />
               <span>Languages</span>
             </div>
@@ -118,7 +118,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
         {/* Projects in Sidebar (matching the requested structure) */}
         {projects.length > 0 && (
           <div className="mb-10">
-            <div className="flex items-center justify-center bg-[#F3F4F4]/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
+            <div className="flex items-center justify-center bg-slate-50/10 py-1.5 rounded mb-4 uppercase font-bold tracking-wider text-[12pt] gap-2 font-['Outfit']">
               <FolderOpen size={18} />
               <span>Projects</span>
             </div>
@@ -140,7 +140,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
       </div>
 
       {/* RIGHT CONTENT (56%) */}
-      <div className="w-[56%] bg-[#F3F4F4] text-[#222222] flex flex-col p-[15mm] overflow-hidden">
+      <div className="w-[56%] bg-slate-50 text-[#222222] flex flex-col p-[15mm] overflow-hidden">
         
         {/* Profile / Summary - MOVED TO TOP */}
         {personalInfo.summary && (

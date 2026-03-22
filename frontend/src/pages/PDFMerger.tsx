@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import { cn } from '../lib/utils';
+import FAQ from '../components/FAQ';
 
 interface PDFFile {
     file: File;
@@ -128,12 +129,41 @@ const PDFMerger: React.FC = () => {
         }
     };
 
+    const faqs = [
+        {
+            q: "Is there a limit to how many PDFs I can merge?",
+            a: "There is no hard limit on the number of files. However, merging very large sets of documents depends on your device's available memory since the process happens locally in your browser."
+        },
+        {
+            q: "Can I reorder files before merging?",
+            a: "Yes! Once you upload your PDFs, use the up and down arrows on each file card to arrange them in the exact sequence you want."
+        },
+        {
+            q: "Are password-protected PDFs supported?",
+            a: "Currently, we only support unprotected PDFs. Please ensure your files are unlocked before attempting to merge them."
+        }
+    ];
+
+    const structuredData = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(f => ({
+            "@type": "Question",
+            "name": f.q,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": f.a
+            }
+        }))
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <SEO
                 title="Secure PDF Merger"
                 description="Combine multiple PDF documents into a single professional file instantly. Secure, browser-based merging for free."
                 canonical="/pdf-merger"
+                structuredData={structuredData}
             />
 
             {/* Background Effects */}
@@ -360,6 +390,11 @@ const PDFMerger: React.FC = () => {
                     )}
                 </AnimatePresence>
             </div>
+
+            <FAQ
+                items={faqs}
+                subtitle="Common questions about our secure PDF merger tool."
+            />
 
             {/* Preview Modal - Mobile Friendly */}
             <AnimatePresence>

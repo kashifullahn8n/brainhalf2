@@ -18,11 +18,11 @@ const MD3Input: React.FC<MD3InputProps> = ({ label, name, value, onChange, type 
       name={name}
       value={value}
       onChange={onChange}
-      className="block px-4 pb-2.5 pt-5 w-full text-base text-slate-900 bg-transparent rounded-xl border-2 border-slate-200 appearance-none focus:outline-none focus:border-blue-600 peer transition-colors hover:border-slate-300 hover:bg-[#F3F4F4]/50 focus:bg-[#F3F4F4]"
+      className="block px-4 pb-2.5 pt-5 w-full text-base text-slate-900 bg-transparent rounded-xl border-2 border-slate-200 appearance-none focus:outline-none focus:border-blue-600 peer transition-colors hover:border-slate-300 hover:bg-slate-50/50 focus:bg-slate-50"
       placeholder=" "
       {...props}
     />
-    <label className="absolute text-slate-500 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] px-2 left-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 pointer-events-none peer-focus:bg-[#F3F4F4] bg-[#F3F4F4] peer-[&:not(:placeholder-shown)]:bg-[#F3F4F4] peer-[&:not(:placeholder-shown)]:-translate-y-3 peer-[&:not(:placeholder-shown)]:scale-75">
+    <label className="absolute text-slate-500 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] px-2 left-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 pointer-events-none peer-focus:bg-slate-50 bg-slate-50 peer-[&:not(:placeholder-shown)]:bg-slate-50 peer-[&:not(:placeholder-shown)]:-translate-y-3 peer-[&:not(:placeholder-shown)]:scale-75">
       {label}
     </label>
   </div>
@@ -39,11 +39,11 @@ const MD3TextArea: React.FC<MD3TextAreaProps> = ({ label, name, value, onChange,
       value={value}
       onChange={onChange}
       rows={rows}
-      className="block px-4 pb-2.5 pt-5 w-full text-base text-slate-900 bg-transparent rounded-xl border-2 border-slate-200 appearance-none focus:outline-none focus:border-blue-600 peer transition-colors resize-y hover:border-slate-300 hover:bg-[#F3F4F4]/50 focus:bg-[#F3F4F4] min-h-[120px]"
+      className="block px-4 pb-2.5 pt-5 w-full text-base text-slate-900 bg-transparent rounded-xl border-2 border-slate-200 appearance-none focus:outline-none focus:border-blue-600 peer transition-colors resize-y hover:border-slate-300 hover:bg-slate-50/50 focus:bg-slate-50 min-h-[120px]"
       placeholder=" "
       {...props}
     />
-    <label className="absolute text-slate-500 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] px-2 left-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 pointer-events-none peer-focus:bg-[#F3F4F4] bg-[#F3F4F4] peer-[&:not(:placeholder-shown)]:bg-[#F3F4F4] peer-[&:not(:placeholder-shown)]:-translate-y-3 peer-[&:not(:placeholder-shown)]:scale-75">
+    <label className="absolute text-slate-500 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] px-2 left-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 pointer-events-none peer-focus:bg-slate-50 bg-slate-50 peer-[&:not(:placeholder-shown)]:bg-slate-50 peer-[&:not(:placeholder-shown)]:-translate-y-3 peer-[&:not(:placeholder-shown)]:scale-75">
       {label}
     </label>
   </div>
@@ -59,15 +59,15 @@ interface AccordionSectionProps {
 }
 
 const AccordionSection: React.FC<AccordionSectionProps> = ({ title, isOpen, onToggle, children }) => (
-  <div className={`bg-[#F3F4F4] border-b border-slate-200 last:border-b-0 transition-all duration-300 overflow-hidden`}>
+  <div className={`bg-slate-50 border-b border-slate-200 last:border-b-0 transition-all duration-300 overflow-hidden`}>
     <button 
       onClick={onToggle}
-      className={`w-full flex items-center justify-between py-6 px-4 transition-colors hover:bg-[#F3F4F4]`}
+      className={`w-full flex items-center justify-between py-6 px-4 transition-colors hover:bg-slate-50`}
     >
       <h3 className={`text-[1.1rem] font-bold tracking-tight transition-colors ${isOpen ? 'text-slate-800' : 'text-slate-600'}`}>
         {title}
       </h3>
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 border ${isOpen ? 'border-slate-300 bg-[#F3F4F4] shadow-sm' : 'border-slate-200 bg-[#F3F4F4]'}`}>
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 border ${isOpen ? 'border-slate-300 bg-slate-50 shadow-sm' : 'border-slate-200 bg-slate-50'}`}>
         <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-slate-800' : 'text-slate-500'}`} />
       </div>
     </button>
@@ -225,7 +225,7 @@ const SidebarForm: React.FC = () => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#F3F4F4]/30 overflow-hidden">
+    <div className="h-full flex flex-col bg-slate-50/30 overflow-hidden">
       
       {/* Form Content Area */}
       <div className="flex-1 overflow-x-hidden overflow-y-auto px-4 sm:px-6 py-6 lg:p-8 relative">
@@ -269,11 +269,11 @@ const SidebarForm: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-[#F3F4F4] shadow-sm hover:shadow-md transition-shadow"
+                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-slate-50 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <button
                         onClick={() => removeExperience(index)}
-                        className="absolute -top-3 -right-3 bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute -top-3 -right-3 bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
                         title="Delete Experience"
                       >
                         <Trash2 size={16} />
@@ -313,7 +313,7 @@ const SidebarForm: React.FC = () => {
 
                 <button
                   onClick={() => addExperience({ title: '', company: '', startDate: '', endDate: '', description: '' })}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add another employment
                 </button>
@@ -336,11 +336,11 @@ const SidebarForm: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-[#F3F4F4] shadow-sm hover:shadow-md transition-shadow"
+                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-slate-50 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <button
                         onClick={() => removeEducation(index)}
-                        className="absolute -top-3 -right-3 bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute -top-3 -right-3 bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
                         title="Delete Education"
                       >
                         <Trash2 size={16} />
@@ -358,7 +358,7 @@ const SidebarForm: React.FC = () => {
 
                 <button
                   onClick={() => addEducation({ degree: '', school: '', startDate: '', endDate: '' })}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add another education
                 </button>
@@ -381,11 +381,11 @@ const SidebarForm: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-[#F3F4F4] shadow-sm hover:shadow-md transition-shadow"
+                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-slate-50 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <button
                         onClick={() => removeProject(index)}
-                        className="absolute -top-3 -right-3 bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute -top-3 -right-3 bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
                         title="Delete Project"
                       >
                         <Trash2 size={16} />
@@ -411,7 +411,7 @@ const SidebarForm: React.FC = () => {
 
                 <button
                   onClick={() => addProject({ name: '', description: '', startDate: '', endDate: '', link: '' })}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add another project
                 </button>
@@ -434,11 +434,11 @@ const SidebarForm: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-[#F3F4F4] shadow-sm hover:shadow-md transition-shadow"
+                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-slate-50 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <button
                         onClick={() => removeCertification(index)}
-                        className="absolute -top-3 -right-3 bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute -top-3 -right-3 bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
                         title="Delete Certification"
                       >
                         <Trash2 size={16} />
@@ -455,7 +455,7 @@ const SidebarForm: React.FC = () => {
 
                 <button
                   onClick={() => addCertification({ name: '', issuer: '', date: '' })}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add another certification
                 </button>
@@ -483,7 +483,7 @@ const SidebarForm: React.FC = () => {
                       <MD3Input label={`Language ${index + 1}`} value={lang.name || ''} onChange={(e) => updateLanguage(index, { name: e.target.value })} />
                       <button
                         onClick={() => removeLanguage(index)}
-                        className="bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl shadow-sm border border-slate-200 transition-all"
+                        className="bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl shadow-sm border border-slate-200 transition-all"
                         title="Delete Language"
                       >
                         <Trash2 size={20} />
@@ -494,7 +494,7 @@ const SidebarForm: React.FC = () => {
 
                 <button
                   onClick={() => addLanguage({ name: '', level: '' })}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add a language
                 </button>
@@ -529,7 +529,7 @@ const SidebarForm: React.FC = () => {
                           const newSkills = cvData.skills.filter((_, i) => i !== index);
                           setSkills(newSkills);
                         }}
-                        className="bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl shadow-sm border border-slate-200 transition-all"
+                        className="bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-3 rounded-xl shadow-sm border border-slate-200 transition-all"
                         title="Delete Skill"
                       >
                         <Trash2 size={20} />
@@ -540,7 +540,7 @@ const SidebarForm: React.FC = () => {
 
                 <button
                   onClick={() => setSkills([...cvData.skills, ''])}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add a skill
                 </button>
@@ -616,11 +616,11 @@ const SidebarForm: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-[#F3F4F4] shadow-sm hover:shadow-md transition-shadow mb-4"
+                      className="p-6 border border-slate-200/60 rounded-2xl relative group bg-slate-50 shadow-sm hover:shadow-md transition-shadow mb-4"
                     >
                       <button
                         onClick={() => removeCustomField(index)}
-                        className="absolute -top-3 -right-3 bg-[#F3F4F4] text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute -top-3 -right-3 bg-slate-50 text-red-500 hover:text-red-700 hover:bg-red-50 p-2.5 rounded-full shadow-sm border border-slate-100 transition-all opacity-0 group-hover:opacity-100"
                         title="Delete Entry"
                       >
                         <Trash2 size={16} />
@@ -675,7 +675,7 @@ const SidebarForm: React.FC = () => {
                 </AnimatePresence>
                 <button
                   onClick={() => addCustomField({})}
-                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-[#F3F4F4] rounded-xl hover:bg-[#F3F4F4] hover:border-slate-300 transition-all font-medium text-sm mt-2"
+                  className="w-full py-4 flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 text-slate-600 bg-slate-50 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-sm mt-2"
                 >
                   <Plus size={18} /> Add custom entry
                 </button>

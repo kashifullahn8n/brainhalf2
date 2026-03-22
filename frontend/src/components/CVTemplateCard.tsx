@@ -53,7 +53,7 @@ export const CVTemplateCard: React.FC<CVTemplateCardProps> = ({
             "px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md shadow-sm border",
             id === 'modern' ? "bg-emerald-500/90 text-white border-emerald-400/50" :
             id === 'professional' ? "bg-slate-900/90 text-white border-slate-700/50" :
-            "bg-[#F3F4F4]/90 text-slate-900 border-white/50"
+            "bg-slate-50/90 text-slate-900 border-white/50"
           )}>
             {tag}
           </span>

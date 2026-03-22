@@ -109,29 +109,29 @@ const CVPreview: React.FC<CVPreviewProps> = ({
           : '0',
         flexShrink: 0,
       }}
-      className="bg-[#F3F4F4] shadow-2xl shadow-slate-900/15 border border-slate-200/60"
+      className="bg-slate-50 shadow-2xl shadow-slate-900/15 border border-slate-200/60"
     >
       <Templates ref={componentRef} />
     </div>
   );
 
   /* ── Dotted background pattern ── */
-  const patternBg = 'bg-[repeating-conic-gradient(#e2e8f0_0%_25%,transparent_0%_50%)] bg-[length:20px_20px] bg-[#F3F4F4]';
+  const patternBg = 'bg-[repeating-conic-gradient(#e2e8f0_0%_25%,transparent_0%_50%)] bg-[length:20px_20px] bg-slate-50';
 
   /* ──────────────────────────────────────────────────
      DESKTOP TOOLBAR
   ────────────────────────────────────────────────── */
   const DesktopToolbar = (
-    <div className="hidden lg:flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-[#F3F4F4] shrink-0 gap-3">
+    <div className="hidden lg:flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0 gap-3">
 
       {/* Template switcher */}
-      <div className="flex items-center gap-0.5 bg-[#F3F4F4] rounded-xl p-1">
+      <div className="flex items-center gap-0.5 bg-slate-50 rounded-xl p-1">
         {templateOptions.map(opt => (
           <button
             key={opt.value}
             onClick={() => setTemplate(opt.value)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${selectedTemplate === opt.value
-                ? 'bg-[#F3F4F4] text-slate-900 shadow-sm'
+                ? 'bg-slate-50 text-slate-900 shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
               }`}
           >
@@ -192,17 +192,17 @@ const CVPreview: React.FC<CVPreviewProps> = ({
         {/* Fullscreen toggle */}
         <button
           onClick={() => setPreviewFullscreen(!previewFullscreen)}
-          className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-[#F3F4F4] transition-all"
+          className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-all"
           title={previewFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
         >
           {previewFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
 
         {/* Zoom controls */}
-        <div className="flex items-center gap-0.5 bg-[#F3F4F4] rounded-lg p-0.5">
+        <div className="flex items-center gap-0.5 bg-slate-50 rounded-lg p-0.5">
           <button
             onClick={() => setCvScale(prev => Math.max(0.3, parseFloat((prev - 0.1).toFixed(1))))}
-            className="p-1.5 rounded-md hover:bg-[#F3F4F4] hover:text-slate-900 transition-all text-slate-500"
+            className="p-1.5 rounded-md hover:bg-slate-50 hover:text-slate-900 transition-all text-slate-500"
             title="Zoom Out"
           >
             <ZoomOut size={14} />
@@ -216,7 +216,7 @@ const CVPreview: React.FC<CVPreviewProps> = ({
           </button>
           <button
             onClick={() => setCvScale(prev => Math.min(1.5, parseFloat((prev + 0.1).toFixed(1))))}
-            className="p-1.5 rounded-md hover:bg-[#F3F4F4] hover:text-slate-900 transition-all text-slate-500"
+            className="p-1.5 rounded-md hover:bg-slate-50 hover:text-slate-900 transition-all text-slate-500"
             title="Zoom In"
           >
             <ZoomIn size={14} />
@@ -238,13 +238,13 @@ const CVPreview: React.FC<CVPreviewProps> = ({
      MOBILE TOOLBAR (shown inside fullscreen modal)
   ────────────────────────────────────────────────── */
   const MobileToolbar = (
-    <div className="border-b border-slate-200 bg-[#F3F4F4] shrink-0">
+    <div className="border-b border-slate-200 bg-slate-50 shrink-0">
 
       {/* Row 1: Close + title + export */}
       <div className="flex items-center justify-between px-3 py-2.5">
         <button
           onClick={() => setPreviewFullscreen(false)}
-          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-[#F3F4F4] transition-all"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-all"
         >
           <X size={20} />
         </button>
@@ -266,7 +266,7 @@ const CVPreview: React.FC<CVPreviewProps> = ({
           <select
             value={selectedTemplate}
             onChange={(e) => setTemplate(e.target.value)}
-            className="w-full appearance-none bg-[#F3F4F4] border border-slate-200 rounded-xl px-3 py-2 pr-8 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-400 transition-all cursor-pointer"
+            className="w-full appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 pr-8 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-400 transition-all cursor-pointer"
           >
             {templateOptions.map(opt => (
               <option key={opt.value} value={opt.value}>{opt.name}</option>
@@ -349,8 +349,8 @@ const CVPreview: React.FC<CVPreviewProps> = ({
     <>
       {/* ── DESKTOP PANEL ── */}
       <div className={`
-        hidden lg:flex flex-col bg-[#F3F4F4] flex-1 overflow-hidden
-        ${previewFullscreen ? 'fixed inset-0 z-50 bg-[#F3F4F4]' : ''}
+        hidden lg:flex flex-col bg-slate-50 flex-1 overflow-hidden
+        ${previewFullscreen ? 'fixed inset-0 z-50 bg-slate-50' : ''}
       `}>
         {DesktopToolbar}
         <div className={`flex-1 overflow-auto flex justify-center items-start p-6 ${patternBg}`}>
@@ -378,7 +378,7 @@ const CVPreview: React.FC<CVPreviewProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="lg:hidden fixed inset-0 z-50 bg-[#F3F4F4] flex flex-col"
+            className="lg:hidden fixed inset-0 z-50 bg-slate-50 flex flex-col"
           >
             {MobileToolbar}
             <div className={`flex-1 overflow-auto flex justify-center items-start p-4 ${patternBg}`}>

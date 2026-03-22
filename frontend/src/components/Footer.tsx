@@ -6,7 +6,7 @@ export const Footer: React.FC = () => {
     const currentYear = new Date().getFullYear();
     
     return (
-        <footer className="py-14 relative z-20 border-t transition-colors duration-300 bg-[#F3F4F4] border-slate-200 text-slate-600">
+        <footer className="py-14 relative z-20 border-t transition-colors duration-300 bg-slate-50 border-slate-200 text-slate-600">
             <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
                     {/* Brand Column */}

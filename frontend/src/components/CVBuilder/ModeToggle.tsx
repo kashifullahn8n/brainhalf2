@@ -13,7 +13,7 @@ export const ModeToggle: React.FC<ModeToggleProps> = ({ activeMode, onModeChange
   const loadDummyData = useCVStore(s => s.loadDummyData);
 
   return (
-    <div className="w-full px-2 sm:px-4 py-3 bg-[#F3F4F4] border-b border-slate-200/80 flex items-center justify-between shrink-0 gap-2 overflow-x-auto scrollbar-none">
+    <div className="w-full px-2 sm:px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between shrink-0 gap-2 overflow-x-auto scrollbar-none">
       <div className="bg-slate-200/50 p-1 rounded-xl flex shadow-inner border border-slate-200/60 w-fit shrink-0">
         <button 
           onClick={() => onModeChange('ai')}

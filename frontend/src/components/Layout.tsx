@@ -24,7 +24,7 @@ export const Layout: React.FC = () => {
             "min-h-screen selection:bg-emerald-100 selection:text-emerald-900 font-sans flex flex-col",
             isDarkTheme
                 ? "bg-slate-950 text-white"
-                : "bg-[#F3F4F4] text-slate-900"
+                : "bg-slate-50 text-slate-900"
         )}>
 
             {!isDarkTheme && (

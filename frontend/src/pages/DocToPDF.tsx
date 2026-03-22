@@ -14,6 +14,7 @@ import {
     FileImage
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import FAQ from '../components/FAQ';
 import { cn } from '../lib/utils';
 import axios from 'axios';
 import { API_URL } from '../config';
@@ -133,12 +134,41 @@ const DocToPDF: React.FC = () => {
 
     const pendingCount = files.filter(f => f.status === 'idle' || f.status === 'error').length;
 
+    const faqs = [
+        {
+            q: "Will my document's formatting stay the same?",
+            a: "Yes! Our conversion engine preserves fonts, margins, and layouts with high precision, ensuring your PDF looks exactly like your original Word or PowerPoint file."
+        },
+        {
+            q: "What file types can I convert?",
+            a: "We currently support Word documents (.doc, .docx) and PowerPoint presentations (.ppt, .pptx). More formats are being added soon!"
+        },
+        {
+            q: "Is there a file size limit?",
+            a: "We support documents up to 50MB. If your file is larger, try removing high-resolution images or splitting the document before conversion."
+        }
+    ];
+
+    const structuredData = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(f => ({
+            "@type": "Question",
+            "name": f.q,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": f.a
+            }
+        }))
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <SEO
                 title="Convert Word & PowerPoint to PDF"
                 description="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs instantly."
                 canonical="/document-to-pdf"
+                structuredData={structuredData}
             />
 
             {/* Background Effects */}
@@ -332,6 +362,11 @@ const DocToPDF: React.FC = () => {
                     )}
                 </AnimatePresence>
             </div>
+
+            <FAQ
+                items={faqs}
+                subtitle="Common questions about our document converter."
+            />
         </div>
     );
 };

@@ -15,7 +15,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-[210mm] min-h-[297mm] bg-[#F3F4F4] font-sans text-gray-800 flex flex-col">
+    <div className="w-[210mm] min-h-[297mm] bg-slate-50 font-sans text-gray-800 flex flex-col">
 
       {/* HEADER */}
       <div className="bg-gradient-to-r from-teal-500 to-emerald-500 text-white px-10 py-7 flex justify-between">

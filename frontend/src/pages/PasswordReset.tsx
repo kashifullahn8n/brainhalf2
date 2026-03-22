@@ -47,7 +47,7 @@ export const ForgotPassword: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 bg-[#F3F4F4] relative overflow-hidden font-sans">
+        <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50 relative overflow-hidden font-sans">
             <Helmet>
                 <title>Forgot Password | Brain Half</title>
             </Helmet>
@@ -180,7 +180,7 @@ export const ResetPassword: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 bg-[#F3F4F4] relative overflow-hidden font-sans">
+        <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50 relative overflow-hidden font-sans">
             <Helmet>
                 <title>Secure Reset | Brain Half</title>
             </Helmet>

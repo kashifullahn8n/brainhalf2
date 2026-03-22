@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import useCVStore from '../../store/useCVStore';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
 import SEO from '../../components/SEO';
+import FAQ from '../../components/FAQ';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CVTemplateCard } from '../../components/CVTemplateCard';
 import { cn } from '../../lib/utils';
@@ -28,6 +29,34 @@ const CVGallery: React.FC = () => {
     { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.webp', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' }
   ];
 
+  const faqs = [
+    {
+      q: "Are these templates ATS-friendly?",
+      a: "Yes! All our templates, especially the 'ATS Pro' variant, are designed following standard parsing rules to ensure your CV passes through Applicant Tracking Systems without issues."
+    },
+    {
+      q: "Can I switch templates later?",
+      a: "Absolutely. Your data is saved independently of the template. You can switch between 'Modern', 'Executive', or any other style at any time in the editor without losing your progress."
+    },
+    {
+      q: "Is the AI assistant free to use?",
+      a: "Brainhalf offers free AI-powered CV optimization. Our AI helps you refine bullet points, summarize your profile, and match your skills to job descriptions automatically."
+    }
+  ];
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map(f => ({
+      "@type": "Question",
+      "name": f.q,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": f.a
+      }
+    }))
+  };
+
   const handleSelect = (templateId: string) => {
     setTemplate(templateId);
     navigate('/cv-builder/edit');
@@ -39,6 +68,7 @@ const CVGallery: React.FC = () => {
         title="Free AI CV Builder"
         description="Create a professional, ATS-optimized CV in minutes with our AI builder. Choose from modern templates and export to PDF for free."
         canonical="/cv-builder"
+        structuredData={structuredData}
       />
 
       {/* PDF-Merger Style Layered Background */}
@@ -113,6 +143,11 @@ const CVGallery: React.FC = () => {
              </button>
           </div>
         </motion.div>
+
+        <FAQ
+          items={faqs}
+          subtitle="Everything you need to know about our AI CV builder."
+        />
       </div>
     </div>
   );
