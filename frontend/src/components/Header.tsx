@@ -10,6 +10,25 @@ import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
 import { API_URL } from '../config';
 
+// Map routes to their lazy imports for prefetching on hover
+const prefetchRoute = (to: string) => {
+    const routeMap: Record<string, () => Promise<any>> = {
+        '/cv-builder': () => import('../pages/CVBuilder/Root'),
+        '/extractor': () => import('../pages/Extractor'),
+        '/pdf-merger': () => import('../pages/PDFMerger'),
+        '/document-to-pdf': () => import('../pages/DocToPDF'),
+        '/redaction-tool': () => import('../pages/RedactionTool'),
+        '/blogs': () => import('../pages/Blog/BlogList'),
+        '/login': () => import('../pages/Login'),
+        '/register': () => import('../pages/Signup')
+    };
+    
+    const prefetchFn = routeMap[to];
+    if (prefetchFn) {
+        prefetchFn().catch(() => {}); // silently fail if network error
+    }
+};
+
 export const Header: React.FC = () => {
     const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
@@ -86,7 +105,13 @@ export const Header: React.FC = () => {
                     {/* Desktop Nav */}
                     <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center">
                         {navItems.map(item => (
-                            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+                            <NavLink 
+                                key={item.to} 
+                                to={item.to} 
+                                className={navLinkClass}
+                                onMouseEnter={() => prefetchRoute(item.to)}
+                                onFocus={() => prefetchRoute(item.to)}
+                            >
                                 <span className="opacity-60">{item.icon}</span>
                                 {item.label}
                             </NavLink>
@@ -186,12 +211,14 @@ export const Header: React.FC = () => {
                             <div className="flex items-center gap-2">
                                 <NavLink
                                     to="/login"
+                                    onMouseEnter={() => prefetchRoute('/login')}
                                     className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100/60 transition-colors"
                                 >
                                     Log in
                                 </NavLink>
                                 <NavLink
                                     to="/register"
+                                    onMouseEnter={() => prefetchRoute('/register')}
                                     className="px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition-all shadow-sm active:scale-[0.97]"
                                 >
                                     Get Started
