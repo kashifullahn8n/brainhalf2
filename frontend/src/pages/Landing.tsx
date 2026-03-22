@@ -97,6 +97,45 @@ const Landing: React.FC = () => {
     transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as any },
   });
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Brainhalf really free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes! Core features like our CV builder and basic PDF tools are completely free to use. We believe professional tools should be accessible to everyone."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my data secure?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Absolutely. We use industry-standard encryption and privacy-first practices. Your documents are processed securely and your data is never sold to third parties."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the AI CV builder work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Our AI analyzes your input and professional history to suggest impactful bullet points, optimize for ATS (Applicant Tracking Systems), and ensure professional formatting."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use Brainhalf on mobile?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, Brainhalf is fully responsive and works perfectly on smartphones, tablets, and desktops."
+        }
+      }
+    ]
+  };
+
   return (
     <div
       className="min-h-screen text-slate-900 overflow-x-hidden bg-slate-50"
@@ -104,6 +143,7 @@ const Landing: React.FC = () => {
       <SEO
         title="AI Career Productivity Suite"
         description="Brainhalf is an AI-powered platform for career success. Build ATS-ready resumes, redact sensitive PDF data, and extract document insights instantly."
+        structuredData={structuredData}
       />
 
       {/* ── background noise + grid ── */}
@@ -526,6 +566,48 @@ const Landing: React.FC = () => {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════
+          FAQ SECTION
+      ════════════════════════════════ */}
+      <section className="relative z-10 px-5 sm:px-8 lg:px-16 py-24 max-w-4xl mx-auto">
+        <motion.div {...inView(0)} className="text-center mb-16">
+          <h2 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">
+            Frequently Asked <span className="text-emerald-500">Questions</span>
+          </h2>
+          <p className="text-slate-500 font-medium">Everything you need to know about Brainhalf.</p>
+        </motion.div>
+
+        <div className="space-y-4">
+          {[
+            {
+              q: "Is Brainhalf really free?",
+              a: "Yes! Core features like our CV builder and basic PDF tools are completely free to use. We believe professional tools should be accessible to everyone."
+            },
+            {
+              q: "Is my data secure?",
+              a: "Absolutely. We use industry-standard encryption and privacy-first practices. Your documents are processed securely and your data is never sold to third parties."
+            },
+            {
+              q: "How does the AI CV builder work?",
+              a: "Our AI analyzes your input and professional history to suggest impactful bullet points, optimize for ATS (Applicant Tracking Systems), and ensure professional formatting."
+            },
+            {
+              q: "Can I use Brainhalf on mobile?",
+              a: "Yes, Brainhalf is fully responsive and works perfectly on smartphones, tablets, and desktops."
+            }
+          ].map((faq, i) => (
+            <motion.div
+              key={i}
+              {...inView(0.1 * i)}
+              className="bg-white border border-slate-100 p-8 rounded-[2rem] shadow-sm hover:shadow-md transition-all"
+            >
+              <h3 className="text-lg font-black text-slate-900 mb-2">{faq.q}</h3>
+              <p className="text-slate-500 font-medium leading-relaxed">{faq.a}</p>
+            </motion.div>
+          ))}
         </div>
       </section>
 
