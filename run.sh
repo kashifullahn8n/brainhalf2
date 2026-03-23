@@ -84,6 +84,7 @@ if [ "$UPDATE_MODE" = false ]; then
     # Install system dependencies
     sudo apt install -y \
         nginx postgresql postgresql-contrib python3 python3-venv python3-pip \
+        redis-server \
         curl jq git lsof tesseract-ocr libtesseract-dev certbot python3-certbot-nginx \
         build-essential libssl-dev libffi-dev \
         libreoffice-writer libreoffice-calc libreoffice-impress > /dev/null 2>&1
@@ -272,7 +273,7 @@ NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 cat << EOF | sudo tee $NGINX_CONF > /dev/null
 server {
     listen 80;
-    server_name \$DOMAIN_NAME www.\$DOMAIN_NAME;
+    server_name $DOMAIN_NAME www.$DOMAIN_NAME;
 
     client_max_body_size 100M;
     root $ABS_BACKEND_DIR/../frontend/dist;
@@ -315,15 +316,15 @@ server {
 EOF
 
 # Append SSL block if certificate exists
-if [ -f "/etc/letsencrypt/live/\$DOMAIN_NAME/fullchain.pem" ]; then
+if [ -f "/etc/letsencrypt/live/$DOMAIN_NAME/fullchain.pem" ]; then
 cat << EOF | sudo tee -a $NGINX_CONF > /dev/null
 
 server {
     listen 443 ssl;
-    server_name \$DOMAIN_NAME www.\$DOMAIN_NAME;
+    server_name $DOMAIN_NAME www.$DOMAIN_NAME;
 
-    ssl_certificate /etc/letsencrypt/live/\$DOMAIN_NAME/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/\$DOMAIN_NAME/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/$DOMAIN_NAME/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN_NAME/privkey.pem;
 
     client_max_body_size 100M;
     root $ABS_BACKEND_DIR/../frontend/dist;
