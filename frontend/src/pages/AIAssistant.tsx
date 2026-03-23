@@ -13,6 +13,7 @@ import useCVStore, { CVStore } from '../store/useCVStore';
 import axios from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import { AuthPromptModal } from '../components/AuthPromptModal';
+import { cn } from '../lib/utils';
 
 /* ─────────────────────────────────────────────
    TYPES & CONSTANTS
@@ -459,7 +460,7 @@ export const AIChatSidebar: React.FC = () => {
                        className="flex-1 bg-transparent border-none focus:ring-0 text-base font-bold py-4 px-6 resize-none min-h-[56px] max-h-[220px] text-slate-800 placeholder-slate-400 outline-none scrollbar-thin leading-relaxed"
                        rows={1}
                      />
-                     <button onClick={() => handleSend()} disabled={!input.trim() || isLoading} className={cn(
+                      <button onClick={() => handleSend()} disabled={!input.trim() || isLoading} className={cn(
                        "w-14 h-14 sm:w-16 sm:h-16 rounded-3xl flex items-center justify-center transition-all duration-300 shrink-0",
                        !input.trim() || isLoading
                         ? 'text-slate-300 bg-white/20 border border-white/20'
