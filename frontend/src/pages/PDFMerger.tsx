@@ -39,6 +39,7 @@ const PDFMerger: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [previewFile, setPreviewFile] = useState<PDFFile | null>(null);
     const [showAuthModal, setShowAuthModal] = useState(false);
+    const [processCount, setProcessCount] = useState(0);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const newFiles = acceptedFiles
@@ -48,25 +49,22 @@ const PDFMerger: React.FC = () => {
                 id: Math.random().toString(36).substring(7),
                 url: URL.createObjectURL(file)
             }));
-        
+
+        if (newFiles.length === 0) return;
+
         // Check free limit for guests
         if (!isAuthenticated) {
-            const totalAfter = files.length + newFiles.length;
+            const totalAfter = processCount + newFiles.length;
             if (totalAfter > FREE_FILE_LIMIT) {
-                // Allow up to the limit, prompt for the rest
-                const allowed = Math.max(0, FREE_FILE_LIMIT - files.length);
-                if (allowed > 0) {
-                    setFiles(prev => [...prev, ...newFiles.slice(0, allowed)]);
-                }
                 setShowAuthModal(true);
-                setError(null);
                 return;
             }
+            setProcessCount(totalAfter);
         }
 
         setFiles(prev => [...prev, ...newFiles]);
         setError(null);
-    }, [isAuthenticated, files.length]);
+    }, [isAuthenticated, processCount]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -191,8 +189,8 @@ const PDFMerger: React.FC = () => {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <SEO
-                title="Secure PDF Merger"
-                description="Combine multiple PDF documents into a single professional file instantly. Secure, browser-based merging for free."
+                title="Secure PDF Merger: Combine PDFs Online"
+                description="Combine multiple PDF documents into a single professional file instantly. Secure, browser-based merging for free. No file upload required."
                 canonical="/pdf-merger"
                 structuredData={structuredData}
             />

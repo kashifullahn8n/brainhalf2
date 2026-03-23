@@ -35,11 +35,11 @@ const TemplateProfessional: React.FC<TemplateProps> = ({ data }) => {
 
   return (
     <div
-      className="w-[210mm] min-h-[297mm] bg-[#FAFAF8] mx-auto overflow-hidden"
+      className="w-full min-h-full bg-[#FAFAF8] mx-auto overflow-hidden"
       style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
     >
       {/* ── LEFT ACCENT STRIPE ── */}
-      <div className="flex min-h-[297mm]">
+      <div className="flex min-h-full">
 
         {/* ── SIDEBAR ── */}
         <aside

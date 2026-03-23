@@ -8,6 +8,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CVTemplateCard } from '../../components/CVTemplateCard';
 import { cn } from '../../lib/utils';
 
+import TemplateModern from './TemplateModern';
+import TemplateProfessional from './TemplateProfessional';
+import TemplateCreative from './TemplateCreative';
+import TemplateElegant from './TemplateElegant';
+import TemplateTwoColumn from './TemplateTwoColumn';
+import TemplateMinimalist from './TemplateMinimalist';
+import TemplateHighImpact from './TemplateHighImpact';
+import TemplateSidebar from './TemplateSidebar';
+
 interface Template {
   id: string;
   name: string;
@@ -22,11 +31,14 @@ const CVGallery: React.FC = () => {
   const selectedTemplate = useCVStore((state) => state.selectedTemplate);
 
   const templates: Template[] = [
-    { id: 'modern', name: 'Modern UI', image: '/thumbnails/modern.webp', tag: 'Most Popular', desc: 'Sleek design with high-impact visuals.' },
-    { id: 'professional', name: 'ATS Pro', image: '/thumbnails/professional.webp', tag: 'ATS Optimized', desc: 'Built for enterprise hiring systems.' },
-    { id: 'creative', name: 'Creative Hub', image: '/thumbnails/creative.webp', tag: 'Stand Out', desc: 'Distinctive layout for creative roles.' },
-    { id: 'elegant', name: 'Elegant Silk', image: '/thumbnails/elegant.webp', tag: 'Minimalist', desc: 'Understated luxury and clean lines.' },
-    { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.webp', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' }
+    { id: 'modern', name: 'Modern UI', image: '/thumbnails/modern.png', tag: 'Most Popular', desc: 'Sleek design with high-impact visuals.' },
+    { id: 'professional', name: 'ATS Pro', image: '/thumbnails/professional.png', tag: 'ATS Optimized', desc: 'Built for enterprise hiring systems.' },
+    { id: 'creative', name: 'Creative Hub', image: '/thumbnails/creative.png', tag: 'Stand Out', desc: 'Distinctive layout for creative roles.' },
+    { id: 'elegant', name: 'Elegant Silk', image: '/thumbnails/elegant.png', tag: 'Minimalist', desc: 'Understated luxury and clean lines.' },
+    { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.png', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' },
+    { id: 'minimalist-ivory', name: 'Minimalist Ivory', image: '/thumbnails/modern.png', tag: 'Clean & Simple', desc: 'A timeless, sans-serif design for clarity.' },
+    { id: 'high-impact-tech', name: 'Tech Impact', image: '/thumbnails/professional.png', tag: 'Visual Tech', desc: 'High-contrast design for engineering roles.' },
+    { id: 'sidebar-premium', name: 'Sidebar Premium', image: '/thumbnails/two-column.png', tag: 'Data Rich', desc: 'Two-column layout with performance metrics.' }
   ];
 
   const faqs = [

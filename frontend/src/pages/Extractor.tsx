@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileUpload } from '../components/FileUpload';
 import { DataDisplay } from '../components/DataDisplay';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle, Settings2 } from 'lucide-react';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import { API_URL } from '../config';
@@ -154,8 +154,8 @@ export const Extractor: React.FC = () => {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
             <SEO
-                title="AI Document Data Extractor"
-                description="Extract structured data from PDFs, images, and invoices instantly using Brain Half's AI-powered OCR technology. Free, fast, and accurate."
+                title="AI Document Data Extractor & OCR"
+                description="Extract structured data from PDFs, invoices, and receipts instantly with Brain Half's AI-powered OCR. The most accurate tool for document automation."
                 canonical="/extractor"
                 structuredData={structuredData}
             />
@@ -184,12 +184,28 @@ export const Extractor: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="text-center mb-6 sm:mb-8"
                 >
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
-                        Data <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Extractor</span>
+                    <h1 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">
+                        Data <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500">Extractor</span>
                     </h1>
-                    <p className="text-base sm:text-lg text-slate-400 font-medium max-w-md mx-auto">
-                        Upload a PDF or image — AI extracts structured data for you.
+                    <p className="text-lg sm:text-xl text-slate-500 font-medium max-w-lg mx-auto leading-relaxed">
+                        Precision OCR & AI extraction. Transform messy documents into clean, structured data in seconds.
                     </p>
+                </motion.div>
+
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.15 }}
+                    className="mb-8 p-8 bg-white/40 backdrop-blur-2xl border border-white/20 rounded-[2.5rem] shadow-2xl shadow-emerald-500/5 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden"
+                >
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full -mr-16 -mt-16 blur-2xl" />
+                    <div className="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center text-emerald-600 shrink-0 shadow-inner">
+                        <Settings2 size={36} />
+                    </div>
+                    <div className="text-center sm:text-left">
+                        <h3 className="text-xl font-black text-slate-900 tracking-tight">Enterprise Data Extraction</h3>
+                        <p className="text-base text-slate-500 font-medium mt-1 leading-relaxed">Define custom schemas, extract complex tables, and automate your document workflow with AI precision.</p>
+                    </div>
                 </motion.div>
 
                 {/* Upload Area */}

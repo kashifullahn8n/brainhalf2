@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Download, Trash2, RefreshCw, Save,
   Minimize2, Maximize2, ZoomOut, ZoomIn, Pencil, X, ChevronDown, EyeOff, Eye,
-  Check, Loader2
+  Check, Loader2, Keyboard
 } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
 import Templates from '../pages/CVBuilder/Templates';
@@ -41,7 +41,10 @@ const templateOptions = [
   { name: 'Professional', value: 'professional' },
   { name: 'Creative', value: 'creative' },
   { name: 'Elegant', value: 'elegant' },
-  { name: 'Executive', value: 'two-column' },
+  { name: 'Executive', value: 'executive-premium' },
+  { name: 'Minimalist', value: 'minimalist-ivory' },
+  { name: 'Tech', value: 'high-impact-tech' },
+  { name: 'Sidebar', value: 'sidebar-premium' },
 ];
 
 const CVPreview: React.FC<CVPreviewProps> = ({
@@ -60,6 +63,34 @@ const CVPreview: React.FC<CVPreviewProps> = ({
   setPreviewFullscreen,
 }) => {
   const componentRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard Shortcuts (Alt + 1-8 for templates, Alt + Arrows to cycle)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey) {
+        // Numbers 1-8
+        if (e.key >= '1' && e.key <= '8') {
+          const index = parseInt(e.key) - 1;
+          if (templateOptions[index]) {
+            setTemplate(templateOptions[index].value);
+          }
+        }
+        // Arrow Cycling
+        const currentIndex = templateOptions.findIndex(opt => opt.value === selectedTemplate);
+        if (e.key === 'ArrowRight') {
+          const nextIndex = (currentIndex + 1) % templateOptions.length;
+          setTemplate(templateOptions[nextIndex].value);
+        }
+        if (e.key === 'ArrowLeft') {
+          const prevIndex = (currentIndex - 1 + templateOptions.length) % templateOptions.length;
+          setTemplate(templateOptions[prevIndex].value);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedTemplate, setTemplate]);
 
   const handlePrint = useReactToPrint({
     contentRef: componentRef,

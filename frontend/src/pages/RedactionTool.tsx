@@ -62,6 +62,7 @@ export const RedactionTool: React.FC = () => {
     const [isGlobalProcessing, setIsGlobalProcessing] = useState(false);
     const [showCategories, setShowCategories] = useState(true);
     const [showAuthModal, setShowAuthModal] = useState(false);
+    const [processCount, setProcessCount] = useState(0);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const newFiles = acceptedFiles
@@ -74,21 +75,20 @@ export const RedactionTool: React.FC = () => {
                 error: null
             }));
 
+        if (newFiles.length === 0) return;
+
         // Check free limit for guests
         if (!isAuthenticated) {
-            const totalAfter = files.length + newFiles.length;
+            const totalAfter = processCount + newFiles.length;
             if (totalAfter > FREE_FILE_LIMIT) {
-                const allowed = Math.max(0, FREE_FILE_LIMIT - files.length);
-                if (allowed > 0) {
-                    setFiles(prev => [...prev, ...newFiles.slice(0, allowed)]);
-                }
                 setShowAuthModal(true);
                 return;
             }
+            setProcessCount(totalAfter);
         }
 
         setFiles(prev => [...prev, ...newFiles]);
-    }, [isAuthenticated, files.length]);
+    }, [isAuthenticated, processCount]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -194,8 +194,8 @@ export const RedactionTool: React.FC = () => {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <SEO
-                title="AI PDF Redactor: Securely Remove Sensitive Data"
-                description="Permanently remove emails, phone numbers, SSNs, and other sensitive information from your PDF documents. AI-powered, secure, and free."
+                title="AI PDF Redactor: Securely Remove Sensitive Data Permanently"
+                description="Permanently remove emails, phone numbers, SSNs, and other sensitive information from your PDF documents. AI-powered, secure, and truly destructive redaction."
                 canonical="/redaction-tool"
                 structuredData={structuredData}
             />

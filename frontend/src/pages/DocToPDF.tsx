@@ -35,15 +35,16 @@ const DocToPDF: React.FC = () => {
     const [files, setFiles] = useState<DocFile[]>([]);
     const [isConverting, setIsConverting] = useState(false);
     const [showAuthModal, setShowAuthModal] = useState(false);
+    const [processCount, setProcessCount] = useState(0);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const allowedTypes = [
-            'application/msword', 
+            'application/msword',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             'application/vnd.ms-powerpoint',
             'application/vnd.openxmlformats-officedocument.presentationml.presentation'
         ];
-        
+
         const newFiles = acceptedFiles
             .filter(file => allowedTypes.includes(file.type) || file.name.match(/\.(doc|docx|ppt|pptx)$/i))
             .map(file => ({
@@ -52,22 +53,21 @@ const DocToPDF: React.FC = () => {
                 url: URL.createObjectURL(file),
                 status: 'idle' as const
             }));
-        
+
+        if (newFiles.length === 0) return;
+
         // Check free limit for guests
         if (!isAuthenticated) {
-            const totalAfter = files.length + newFiles.length;
+            const totalAfter = processCount + newFiles.length;
             if (totalAfter > FREE_FILE_LIMIT) {
-                const allowed = Math.max(0, FREE_FILE_LIMIT - files.length);
-                if (allowed > 0) {
-                    setFiles(prev => [...prev, ...newFiles.slice(0, allowed)]);
-                }
                 setShowAuthModal(true);
                 return;
             }
+            setProcessCount(totalAfter);
         }
 
         setFiles(prev => [...prev, ...newFiles]);
-    }, [isAuthenticated, files.length]);
+    }, [isAuthenticated, processCount]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -193,8 +193,8 @@ const DocToPDF: React.FC = () => {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
             <SEO
-                title="Convert Word & PowerPoint to PDF"
-                description="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs instantly."
+                title="Convert Word & PowerPoint to PDF Instantly"
+                description="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs with perfect formatting preservation."
                 canonical="/document-to-pdf"
                 structuredData={structuredData}
             />

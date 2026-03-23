@@ -5,6 +5,10 @@ import TemplateProfessional from './TemplateProfessional';
 import TemplateCreative from './TemplateCreative';
 import TemplateElegant from './TemplateElegant';
 import TemplateTwoColumn from './TemplateTwoColumn';
+import TemplateMinimalist from './TemplateMinimalist';
+import TemplateHighImpact from './TemplateHighImpact';
+import TemplateSidebar from './TemplateSidebar';
+import TemplateExecutive from './TemplateExecutive';
 
 const Templates = forwardRef<HTMLDivElement, {}>((_props, ref) => {
   const selectedTemplate = useCVStore((state) => state.selectedTemplate);
@@ -22,8 +26,20 @@ const Templates = forwardRef<HTMLDivElement, {}>((_props, ref) => {
     case 'elegant':
       TemplateComponent = TemplateElegant;
       break;
+    case 'executive-premium':
+      TemplateComponent = TemplateExecutive;
+      break;
     case 'two-column':
       TemplateComponent = TemplateTwoColumn;
+      break;
+    case 'minimalist-ivory':
+      TemplateComponent = TemplateMinimalist;
+      break;
+    case 'high-impact-tech':
+      TemplateComponent = TemplateHighImpact;
+      break;
+    case 'sidebar-premium':
+      TemplateComponent = TemplateSidebar;
       break;
     case 'modern':
     default:
@@ -32,7 +48,7 @@ const Templates = forwardRef<HTMLDivElement, {}>((_props, ref) => {
   }
 
   return (
-    <div ref={ref} className="w-full h-auto bg-slate-50 relative overflow-hidden print:overflow-visible print:w-[210mm] print:h-auto text-left">
+    <div ref={ref} className="w-full h-auto bg-slate-50 relative overflow-hidden print:overflow-visible print:w-full print:h-auto text-left">
       <TemplateComponent data={cvData} />
     </div>
   );
