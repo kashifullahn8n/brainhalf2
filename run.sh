@@ -275,7 +275,7 @@ server {
     server_name \$DOMAIN_NAME www.\$DOMAIN_NAME;
 
     client_max_body_size 100M;
-    root \$ABS_BACKEND_DIR/../frontend/dist;
+    root $ABS_BACKEND_DIR/../frontend/dist;
     index index.html;
 
     # Gzip Compression
@@ -326,7 +326,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/\$DOMAIN_NAME/privkey.pem;
 
     client_max_body_size 100M;
-    root \$ABS_BACKEND_DIR/../frontend/dist;
+    root $ABS_BACKEND_DIR/../frontend/dist;
     index index.html;
 
     location /api/ {
