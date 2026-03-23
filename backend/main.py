@@ -5,6 +5,7 @@ import os
 import datetime
 import json
 import asyncio
+import asyncio.subprocess
 import logging
 
 logger = logging.getLogger(__name__)
@@ -156,8 +157,8 @@ from blog_routes import router as blog_router, admin_router as blog_admin_router
 # ── Sitemap Generation ──
 @app.get("/sitemap.xml")
 async def get_sitemap(db: Session = Depends(database.get_db)):
-    """Dynamically generates a sitemap.xml."""
-    base_url = "https://brainhalf.com"
+    # Fetch base URL from environment (default to brainhalf.com if not set)
+    base_url = os.getenv("SITEMAP_BASE_URL", "https://brainhalf.com").rstrip("/")
     static_pages = [
         "", "/cv-builder", "/extractor", "/pdf-merger",
         "/document-to-pdf", "/redaction-tool", "/blogs", "/contact"

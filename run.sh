@@ -264,43 +264,19 @@ log_success "Frontend built successfully"
 #--------------------------------------------------
 log_step "Step 5: Configuring Nginx..."
 
+# Use SERVER_IP if no domain is provided
+DOMAIN_NAME="${DOMAIN:-brainhalf.com}"
 NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 
+# We write a configuration that supports both HTTP (initially) and upgrades safely
 cat << EOF | sudo tee \$NGINX_CONF > /dev/null
-# 1. Canonical Redirect: www.brainhalf.com -> brainhalf.com (HTTP)
 server {
     listen 80;
-    server_name www.brainhalf.com;
-    return 301 https://brainhalf.com\$request_uri;
-}
+    server_name \$DOMAIN_NAME www.\$DOMAIN_NAME;
 
-# 2. Canonical Redirect: www.brainhalf.com -> brainhalf.com (HTTPS)
-server {
-    listen 443 ssl;
-    server_name www.brainhalf.com;
-    ssl_certificate /etc/letsencrypt/live/brainhalf.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/brainhalf.com/privkey.pem;
-    return 301 https://brainhalf.com\$request_uri;
-}
-
-# 3. HTTP to HTTPS Redirect (brainhalf.com)
-server {
-    listen 80;
-    server_name brainhalf.com;
-    return 301 https://brainhalf.com\$request_uri;
-}
-
-# 4. Main HTTPS Server Block (brainhalf.com)
-server {
-    listen 443 ssl;
-    server_name brainhalf.com;
-
-    # SSL Config (Managed paths)
-    ssl_certificate /etc/letsencrypt/live/brainhalf.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/brainhalf.com/privkey.pem;
-
-    # Client upload size limit
     client_max_body_size 100M;
+    root \$ABS_BACKEND_DIR/../frontend/dist;
+    index index.html;
 
     # Gzip Compression
     gzip on;
@@ -308,27 +284,15 @@ server {
     gzip_min_length 1024;
     gzip_proxied expired no-cache no-store private auth;
     gzip_types text/plain text/css text/xml text/javascript application/x-javascript application/xml application/javascript;
-    gzip_disable "MSIE [1-6]\.";
+    gzip_disable "MSIE [1-6].";
 
     # Serve React Frontend
-    root $FRONTEND_DIR/dist;
-    index index.html index.htm;
-
-    # Cache static assets for 1 year
-    location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg)$ {
-        expires 1y;
-        access_log off;
-        add_header Cache-Control "public, max-age=31536000, immutable";
-        try_files \$uri =404;
-    }
-
     location / {
         try_files \$uri \$uri/ /index.html;
-        add_header Cache-Control \"public, max-age=3600\";
     }
 
     # API Routes - proxy to backend
-    location ~ ^/(api/)?(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password)(/|$) {
+    location ~ ^/(api/)?(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password|convert-to-pdf)(/|$) {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -344,8 +308,7 @@ server {
     # Health check
     location /health {
         access_log off;
-        return 200 \"healthy\n\";
-        add_header Content-Type text/plain;
+        return 200 "healthy\n";
     }
 }
 EOF
