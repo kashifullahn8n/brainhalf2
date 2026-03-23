@@ -255,7 +255,7 @@ npm install > /dev/null 2>&1
 log_success "Frontend dependencies installed"
 
 # Build frontend
-export VITE_API_URL="/"
+export VITE_API_URL="/api"
 npm run build > /dev/null 2>&1
 log_success "Frontend built successfully"
 
@@ -268,8 +268,8 @@ log_step "Step 5: Configuring Nginx..."
 DOMAIN_NAME="${DOMAIN:-brainhalf.com}"
 NGINX_CONF="/etc/nginx/sites-available/brainhalf"
 
-# We write a configuration that supports both HTTP (initially) and upgrades safely
-cat << EOF | sudo tee \$NGINX_CONF > /dev/null
+# Create a robust Nginx config
+cat << EOF | sudo tee $NGINX_CONF > /dev/null
 server {
     listen 80;
     server_name \$DOMAIN_NAME www.\$DOMAIN_NAME;
@@ -286,32 +286,75 @@ server {
     gzip_types text/plain text/css text/xml text/javascript application/x-javascript application/xml application/javascript;
     gzip_disable "MSIE [1-6].";
 
-    # Serve React Frontend
-    location / {
-        try_files \$uri \$uri/ /index.html;
-    }
-
-    # API Routes - proxy to backend
-    location ~ ^/(api/)?(chat|upload|ocr|extract|improve|signup|token|users|cv|download|contact|refine|redact|reset-password|forgot-password|convert-to-pdf)(/|$) {
+    # API Routes (/api/ -> backend)
+    location /api/ {
+        rewrite ^/api/(.*)$ /\$1 break;
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
-        
-        # Timeouts for long-running requests (OCR, PDF processing)
-        proxy_connect_timeout 60s;
-        proxy_send_timeout 300s;
         proxy_read_timeout 300s;
+        client_max_body_size 100M;
     }
 
-    # Health check
+    location /sitemap.xml {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host \$host;
+    }
+
     location /health {
         access_log off;
         return 200 "healthy\n";
     }
+
+    location / {
+        try_files \$uri \$uri/ /index.html;
+    }
 }
 EOF
+
+# Append SSL block if certificate exists
+if [ -f "/etc/letsencrypt/live/\$DOMAIN_NAME/fullchain.pem" ]; then
+cat << EOF | sudo tee -a $NGINX_CONF > /dev/null
+
+server {
+    listen 443 ssl;
+    server_name \$DOMAIN_NAME www.\$DOMAIN_NAME;
+
+    ssl_certificate /etc/letsencrypt/live/\$DOMAIN_NAME/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/\$DOMAIN_NAME/privkey.pem;
+
+    client_max_body_size 100M;
+    root \$ABS_BACKEND_DIR/../frontend/dist;
+    index index.html;
+
+    location /api/ {
+        rewrite ^/api/(.*)$ /\$1 break;
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 300s;
+    }
+
+    location /sitemap.xml {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host \$host;
+    }
+
+    location /health {
+        access_log off;
+        return 200 "healthy\n";
+    }
+
+    location / {
+        try_files \$uri \$uri/ /index.html;
+    }
+}
+EOF
+fi
 
 # Remove default Nginx config
 if [ -L /etc/nginx/sites-enabled/default ]; then
