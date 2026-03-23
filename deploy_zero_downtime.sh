@@ -37,7 +37,6 @@ git pull origin main || {
 echo -e "${YELLOW}3. Building the React frontend (isolated so production traffic continues)...${NC}"
 cd "$TEMP_DIR/frontend"
 npm install
-export VITE_API_URL="/api"
 npm run build
 
 echo -e "${YELLOW}4. Moving new frontend build into production...${NC}"

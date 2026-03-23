@@ -1,8 +1,8 @@
 import axios from '../lib/axios';
 import { API_URL } from '../config';
 
-const BLOG_API = `${API_URL}/blogs`;
-const ADMIN_BLOG_API = `${API_URL}/admin-blog`;
+const BLOG_API = `blogs`;
+const ADMIN_BLOG_API = `admin-blog`;
 
 export const blogService = {
   // Public

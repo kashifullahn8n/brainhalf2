@@ -256,7 +256,6 @@ npm install > /dev/null 2>&1
 log_success "Frontend dependencies installed"
 
 # Build frontend
-export VITE_API_URL="/api"
 npm run build > /dev/null 2>&1
 log_success "Frontend built successfully"
 
