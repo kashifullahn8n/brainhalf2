@@ -9,8 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import useCVStore from '../store/useCVStore';
 import { useNavigate, Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import axios from 'axios';
-import { API_URL } from '../config';
+import axios from '../lib/axios';
 
 /* ─────────────────────────────────────────────
    TYPES
@@ -67,9 +66,7 @@ const Dashboard: React.FC = () => {
         if (!isAuthenticated) return;
         const load = async () => {
             try {
-                const res = await axios.get(`${API_URL}/cv/list`, {
-                    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-                });
+                const res = await axios.get(`cv/list`);
                 if (Array.isArray(res.data)) {
                     setCvs(res.data);
                 } else {
@@ -84,9 +81,7 @@ const Dashboard: React.FC = () => {
     const deleteCV = async (id: string) => {
         setDeleting(id);
         try {
-            await axios.delete(`${API_URL}/cv/${id}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-            });
+            await axios.delete(`cv/${id}`);
             setCvs(prev => prev.filter(c => c.id !== id));
         } catch { /* silent */ }
         finally { setDeleting(null); }
@@ -95,9 +90,7 @@ const Dashboard: React.FC = () => {
     const handleEditCV = async (id: string) => {
         setLoading(true);
         try {
-            const res = await axios.get(`${API_URL}/cv/load?cv_id=${id}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-            });
+            const res = await axios.get(`cv/load?cv_id=${id}`);
             if (res.data.content) {
                 useCVStore.getState().setCVData(res.data.content);
                 useCVStore.getState().setCVId(res.data.id);
@@ -113,8 +106,7 @@ const Dashboard: React.FC = () => {
     const handleDownloadCV = async (e: React.MouseEvent, id: string, filename: string) => {
         e.stopPropagation();
         try {
-            const res = await axios.get(`${API_URL}/download?cv_id=${id}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            const res = await axios.get(`download?cv_id=${id}`, {
                 responseType: 'blob'
             });
             const url = window.URL.createObjectURL(new Blob([res.data]));

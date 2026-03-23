@@ -15,8 +15,7 @@ import {
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import { cn } from '../lib/utils';
-import axios from 'axios';
-import { API_URL } from '../config';
+import axios from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 
@@ -114,7 +113,7 @@ const DocToPDF: React.FC = () => {
             formData.append('file', f.file);
 
             try {
-                const response = await axios.post(`${API_URL}/api/convert-to-pdf`, formData, {
+                const response = await axios.post(`api/convert-to-pdf`, formData, {
                     responseType: 'blob',
                     headers: { 'Content-Type': 'multipart/form-data' }
                 });

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '../lib/axios';
 import { API_URL } from '../config';
 
 const BLOG_API = `${API_URL}/blogs`;
@@ -34,5 +34,8 @@ export const blogService = {
     return axios.post(`${ADMIN_BLOG_API}/upload-media`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
-  }
+  },
+
+  getUsers: (page = 0, limit = 20, search = '') =>
+    axios.get(`${ADMIN_BLOG_API}/users?skip=${page * limit}&limit=${limit}&search=${search}`)
 };

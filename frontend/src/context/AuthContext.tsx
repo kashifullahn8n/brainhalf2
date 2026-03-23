@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import axios from '../lib/axios';
 import { API_URL } from '../config';
 
-interface User {
+export interface User {
     id: number;
     email: string;
     first_name?: string;
@@ -10,6 +10,7 @@ interface User {
     avatar_url?: string;
     is_admin?: boolean;
     created_at?: string;
+    phone?: string;
 }
 
 interface AuthContextType {

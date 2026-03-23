@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from datetime import datetime
@@ -174,3 +175,38 @@ async def upload_media(
     if not url:
         raise HTTPException(status_code=400, detail="Failed to upload/optimize image.")
     return {"url": url}
+
+# --- USER MANAGEMENT ENDPOINTS ---
+
+class UserAdminOut(BaseModel):
+    id: int
+    email: str
+    first_name: Optional[str]
+    last_name: Optional[str]
+    phone: Optional[str]
+    created_at: datetime
+    is_admin: bool
+
+    class Config:
+        from_attributes = True
+
+@admin_router.get("/users", response_model=List[UserAdminOut])
+def get_admin_users(
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(check_admin),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    search: Optional[str] = None
+):
+    """Admin only: list all registered users with search and pagination."""
+    query = db.query(models.User)
+    
+    if search:
+        search_filter = f"%{search}%"
+        query = query.filter(
+            (models.User.email.ilike(search_filter)) |
+            (models.User.first_name.ilike(search_filter)) |
+            (models.User.last_name.ilike(search_filter))
+        )
+    
+    return query.order_by(models.User.created_at.desc()).offset(skip).limit(limit).all()

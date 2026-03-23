@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { Key, Mail, ArrowLeft, CheckCircle2, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Link, useSearchParams, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
-import { API_URL } from '../config';
+import axios from '../lib/axios';
 
 const BackgroundSystem = () => (
     <div className="fixed inset-0 pointer-events-none z-0">
@@ -37,7 +36,7 @@ export const ForgotPassword: React.FC = () => {
         setLoading(true);
         setError('');
         try {
-            await axios.post(`${API_URL}/forgot-password`, { email });
+            await axios.post(`forgot-password`, { email });
             setIsSent(true);
         } catch (err: any) {
             setError(err.response?.data?.detail || "Something went wrong. Please try again.");
@@ -80,7 +79,7 @@ export const ForgotPassword: React.FC = () => {
                                 <motion.img 
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    src="/logo.webp" 
+                                    src="/logo.png" 
                                     alt="Brain Half" 
                                     className="w-20 h-20 object-contain cursor-pointer shrink-0" 
                                     onClick={() => navigate('/')}
@@ -170,7 +169,7 @@ export const ResetPassword: React.FC = () => {
         setLoading(true);
         setError('');
         try {
-            await axios.post(`${API_URL}/reset-password`, { token, new_password: newPassword });
+            await axios.post(`reset-password`, { token, new_password: newPassword });
             setIsSuccess(true);
         } catch (err: any) {
             setError(err.response?.data?.detail || "Invalid or expired token.");
@@ -211,7 +210,7 @@ export const ResetPassword: React.FC = () => {
                                 <motion.img 
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    src="/logo.webp" 
+                                    src="/logo.png" 
                                     alt="Brain Half" 
                                     className="w-20 h-20 object-contain cursor-pointer shrink-0" 
                                     onClick={() => navigate('/')}

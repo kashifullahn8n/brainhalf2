@@ -91,7 +91,7 @@ export const Header: React.FC = () => {
                         onClick={closeMobile}
                     >
                         <img
-                            src="/logo.webp"
+                            src="/logo.png"
                             alt="Brain Half"
                             width={40}
                             height={40}
@@ -189,7 +189,7 @@ export const Header: React.FC = () => {
                                                         className="w-full flex items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors"
                                                     >
                                                         <Sparkles size={14} />
-                                                        Blog Admin
+                                                        Admin Console
                                                     </button>
                                                 )}
 

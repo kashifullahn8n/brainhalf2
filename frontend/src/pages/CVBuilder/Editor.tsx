@@ -9,8 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import CVPreview from '../../components/CVPreview';
 import { useAuth } from '../../context/AuthContext';
-import axios from 'axios';
-import { API_URL } from '../../config';
+import axios from '../../lib/axios';
 import { AuthPromptModal } from '../../components/AuthPromptModal';
 import { ModeToggle } from '../../components/CVBuilder/ModeToggle';
 import { AIChatSidebar } from '../AIAssistant';
@@ -49,12 +48,10 @@ export const CVEditor: React.FC = () => {
     if (!isAuthenticated) return;
     setIsLoading(true);
     try {
-      const res = await axios.post(`${API_URL}/cv/save`, {
+      const res = await axios.post(`cv/save`, {
         id: cvId,
         content: cvData,
         filename: `${cvData.personalInfo.firstName || 'My'} CV`
-      }, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });
       
       if (res.data?.cv_id) {

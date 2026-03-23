@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
                     {/* Brand */}
                     <div className="col-span-2 md:col-span-1 space-y-4">
                         <div className="flex items-center gap-2">
-                            <img src="/logo.webp" alt="Brain Half" className="w-8 h-8 object-contain" />
+                            <img src="/logo.png" alt="Brain Half" className="w-8 h-8 object-contain" />
                             <span className="text-lg font-bold tracking-tight text-slate-900">Brain Half</span>
                         </div>
                         <p className="text-sm text-slate-500 leading-relaxed max-w-[280px]">

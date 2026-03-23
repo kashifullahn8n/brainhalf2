@@ -85,7 +85,8 @@ if [ "$UPDATE_MODE" = false ]; then
     sudo apt install -y \
         nginx postgresql postgresql-contrib python3 python3-venv python3-pip \
         curl jq git lsof tesseract-ocr libtesseract-dev certbot python3-certbot-nginx \
-        build-essential libssl-dev libffi-dev > /dev/null 2>&1
+        build-essential libssl-dev libffi-dev \
+        libreoffice-writer libreoffice-calc libreoffice-impress > /dev/null 2>&1
 
     log_success "System dependencies installed"
 
@@ -150,6 +151,12 @@ EOF
     log_success "PostgreSQL and PgBouncer configured"
 else
     log_step "Step 1 & 2: Skipping system dependencies and DB config for update..."
+    # Ensure critical conversion dependency exists
+    if ! command -v soffice &> /dev/null; then
+        log_step "Installing missing conversion dependencies..."
+        sudo apt update > /dev/null 2>&1
+        sudo apt install -y libreoffice-writer libreoffice-calc libreoffice-impress > /dev/null 2>&1
+    fi
 fi
 
 #--------------------------------------------------

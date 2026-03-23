@@ -10,9 +10,8 @@ import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import useCVStore, { CVStore } from '../store/useCVStore';
-import axios from 'axios';
+import axios from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
-import { API_URL } from '../config';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 
 /* ─────────────────────────────────────────────
@@ -100,9 +99,7 @@ export const AIChatSidebar: React.FC = () => {
   const loadThreads = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      const res = await axios.get(`${API_URL}/chat/threads`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
+      const res = await axios.get(`chat/threads`);
       if (res.data.threads) {
         setHistory(res.data.threads.map((t: any) => ({ id: t.id, title: t.title })));
       }
@@ -117,9 +114,7 @@ export const AIChatSidebar: React.FC = () => {
       if (!isAuthenticated || !activeThreadId) { setMessages([]); return; }
       setIsLoadingThread(true);
       try {
-        const res = await axios.get(`${API_URL}/chat/threads/${activeThreadId}/messages`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        });
+        const res = await axios.get(`chat/threads/${activeThreadId}/messages`);
         const msgs = res.data.messages || [];
         setMessages(msgs.map((m: any) => ({ role: m.role as 'user' | 'assistant', content: m.content || '' })));
       } catch { setMessages([]); }
@@ -143,9 +138,8 @@ export const AIChatSidebar: React.FC = () => {
   const saveCVToDB = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      await axios.post(`${API_URL}/cv/save`,
-        { content: cvData, filename: `${cvData.personalInfo.firstName || 'My'} CV` },
-        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      await axios.post(`cv/save`,
+        { content: cvData, filename: `${cvData.personalInfo.firstName || 'My'} CV` }
       );
     } catch { /* silent */ }
   }, [cvData, isAuthenticated]);
@@ -181,9 +175,8 @@ export const AIChatSidebar: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const res = await axios.post<ChatResponse>(`${API_URL}/chat`,
-        { messages: [{ role: 'user', content: text }], thread_id: activeThreadId },
-        { headers: isAuthenticated ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {} }
+      const res = await axios.post<ChatResponse>(`chat`,
+        { messages: [{ role: 'user', content: text }], thread_id: activeThreadId }
       );
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.content }]);
       if (res.data.cv_update) setCVData(res.data.cv_update);
@@ -207,9 +200,7 @@ export const AIChatSidebar: React.FC = () => {
      }
 
      try {
-        const res = await axios.post(`${API_URL}/chat/threads`, { title: 'New Chat' },
-           { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
-        );
+        const res = await axios.post(`chat/threads`, { title: 'New Chat' });
         setActiveThreadId(res.data.thread_id);
         setMessages([]);
         clearData();
@@ -226,9 +217,7 @@ export const AIChatSidebar: React.FC = () => {
     e.stopPropagation();
     if (!isAuthenticated) { setHistory(p => p.filter(h => h.id !== id)); return; }
     try {
-      await axios.delete(`${API_URL}/chat/threads/${id}`,
-        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
-      );
+      await axios.delete(`chat/threads/${id}`);
       loadThreads();
       if (activeThreadId === id) startNewChat();
     } catch { /* silent */ }

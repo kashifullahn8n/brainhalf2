@@ -3,8 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Mail, MessageSquare, Clock, Send, ExternalLink, CheckCircle2, Loader2 } from 'lucide-react';
 import SEO from '../components/SEO';
-import axios from 'axios';
-import { API_URL } from '../config';
+import axios from '../lib/axios';
 
 export const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -22,7 +21,7 @@ export const Contact: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await axios.post(`${API_URL}/contact`, formData);
+      await axios.post(`contact`, formData);
       setIsSent(true);
     } catch (err: any) {
       setError(err.response?.data?.detail || "Failed to send message. Please try again.");

@@ -85,7 +85,7 @@ export const Signup: React.FC = () => {
                     <div className="mb-8">
                         <div className="flex items-center gap-3 mb-4">
                             <img
-                                src="/logo.webp"
+                                src="/logo.png"
                                 alt="Brain Half"
                                 className="w-10 h-10 object-contain cursor-pointer"
                                 onClick={() => navigate('/')}

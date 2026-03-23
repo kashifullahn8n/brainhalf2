@@ -2,9 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import useCVStore from '../../store/useCVStore';
 import { User, Briefcase, GraduationCap, Wrench, FileText, ChevronDown, Plus, Trash2, Wand2, Loader2, Heart, Bot } from 'lucide-react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../config';
+import axios from '../../lib/axios';
 import { CVData, CustomField } from './types';
 
 interface MD3InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -184,7 +183,7 @@ const SidebarForm: React.FC = () => {
 
     setIsGenerating((prev) => ({ ...prev, [index]: true }));
     try {
-      const response = await axios.post(`${API_BASE_URL}/cv/improve`, {
+      const response = await axios.post(`cv/improve`, {
         text: `Generate 3 professional, active, action-driven resume bullet points for a ${jobTitle}. Do not include a preamble or conclusion, just the 3 bullet points starting with a dash.`,
         section: "experience"
       });
@@ -208,7 +207,7 @@ const SidebarForm: React.FC = () => {
 
     setIsGeneratingSummary(true);
     try {
-      const response = await axios.post(`${API_BASE_URL}/cv/improve`, {
+      const response = await axios.post(`cv/improve`, {
         text: `Write a punchy, professional 3-sentence resume summary for a ${jobTitle}. Do not include a preamble or conclusion, just the summary text.`,
         section: "summary"
       });
