@@ -38,36 +38,44 @@ export const Login: React.FC = () => {
                 canonical="/login"
             />
 
-            {/* Background */}
+            {/* Background Blobs */}
             <div className="fixed inset-0 pointer-events-none z-0">
+                <motion.div
+                    animate={{ y: [0, 20, 0], x: [0, 10, 0] }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                    className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-100/30 rounded-full blur-[120px]"
+                />
+                <motion.div
+                    animate={{ y: [0, -20, 0], x: [0, -10, 0] }}
+                    transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+                    className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]"
+                />
                 <div className="absolute inset-0" style={{
-                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.02) 1px, transparent 0)`,
-                    backgroundSize: '40px 40px',
+                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
+                    backgroundSize: '32px 32px',
                 }} />
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-gradient-to-b from-emerald-100/20 to-transparent rounded-full blur-3xl" />
             </div>
 
             <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full max-w-[420px] relative z-10"
+                className="w-full max-w-[440px] relative z-10"
             >
-                <div className="bg-white rounded-2xl border border-slate-200/60 p-8 sm:p-10 shadow-xl shadow-slate-200/30">
+                <div className="bg-white/40 backdrop-blur-2xl border border-white/20 p-8 sm:p-12 shadow-2xl shadow-emerald-500/5 rounded-[2.5rem] relative overflow-hidden">
                     {/* Header */}
-                    <div className="mb-8">
-                        <div className="flex items-center gap-3 mb-4">
-                            <img
-                                src="/logo.png"
-                                alt="Brain Half"
-                                className="w-10 h-10 object-contain cursor-pointer"
-                                onClick={() => navigate('/')}
-                            />
-                            <div className="h-6 w-px bg-slate-200" />
-                            <span className="text-sm font-semibold text-slate-400">Sign In</span>
+                    <div className="mb-10 text-center">
+                        <div className="flex flex-col items-center gap-4 mb-6">
+                            <div className="w-16 h-16 rounded-3xl bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-3 border border-slate-50">
+                                <img
+                                    src="/logo.png"
+                                    alt="Brain Half"
+                                    className="w-full h-full object-contain"
+                                />
+                            </div>
+                            <h1 className="text-3xl font-black tracking-tight text-slate-900">Welcome Back</h1>
                         </div>
-                        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Welcome back</h2>
-                        <p className="text-sm text-slate-500 mt-1">Enter your credentials to continue</p>
+                        <p className="text-base text-slate-500 font-medium leading-relaxed">Enter your credentials to access your professional workspace.</p>
                     </div>
 
                     {/* Error */}

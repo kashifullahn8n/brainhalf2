@@ -59,8 +59,8 @@ export const Header: React.FC = () => {
         cn(
             "relative flex items-center gap-2 px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 rounded-xl",
             isActive
-                ? "text-emerald-700 bg-emerald-50/80"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/60"
+                ? "text-emerald-700 bg-emerald-50/80 shadow-sm shadow-emerald-500/5"
+                : "text-slate-500 hover:text-slate-800 hover:bg-white/60 hover:backdrop-blur-sm"
         );
 
     const navItems = [

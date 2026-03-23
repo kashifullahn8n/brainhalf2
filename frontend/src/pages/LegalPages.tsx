@@ -4,17 +4,37 @@ import { motion } from 'framer-motion';
 import { Shield, Lock, FileText, Scale, AlertCircle } from 'lucide-react';
 
 const LegalLayout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="min-h-screen bg-slate-50 text-slate-700 py-20 px-6">
+  <div className=\"min-h-screen bg-slate-50 relative overflow-hidden text-slate-700 py-20 px-6\">
     <Helmet>
       <title>{title} | Brain Half</title>
     </Helmet>
-    <div className="max-w-3xl mx-auto">
+
+    {/* Background Blobs */}
+    <div className=\"fixed inset-0 pointer-events-none z-0\">
+        <motion.div
+            animate={{ y: [0, 20, 0], x: [0, 10, 0] }}
+            transition={{ duration: 15, repeat: Infinity, ease: \"linear\" }}
+            className=\"absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-100/30 rounded-full blur-[120px]\"
+        />
+        <motion.div
+            animate={{ y: [0, -20, 0], x: [0, -10, 0] }}
+            transition={{ duration: 18, repeat: Infinity, ease: \"linear\" }}
+            className=\"absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]\"
+        />
+        <div className=\"absolute inset-0\" style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
+            backgroundSize: '32px 32px',
+        }} />
+    </div>
+
+    <div className=\"max-w-3xl mx-auto relative z-10\">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-slate-50 border border-slate-200 rounded-[2.5rem] p-8 sm:p-12 overflow-hidden relative shadow-xl shadow-slate-200/50"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className=\"bg-white/40 backdrop-blur-2xl border border-white/20 rounded-[2.5rem] p-8 sm:p-14 overflow-hidden relative shadow-2xl shadow-emerald-500/5\"
       >
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500" />
+        <div className=\"absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500\" />
         {children}
       </motion.div>
     </div>
