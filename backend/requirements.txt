@@ -28,3 +28,4 @@ fastapi-mail
 redis
 pytest
 pytest-asyncio
+boto3

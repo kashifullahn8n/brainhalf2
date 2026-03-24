@@ -50,7 +50,7 @@ const TOOLS = [
   {
     icon: Shield,
     title: 'PII Redactor',
-    desc: 'Permanently destroy sensitive data from PDF internals — not just hidden.',
+    desc: 'Permanently erase hidden sensitive data (like metadata, hidden text, and author tags) so it can never be recovered.',
     path: '/redaction-tool',
     color: 'rose',
     gradient: 'from-rose-500 to-red-600',
@@ -256,11 +256,32 @@ const Landing: React.FC = () => {
                 </button>
               </motion.div>
 
+                <div className="flex justify-center lg:justify-start items-center gap-4 mb-8">
+                  <div className="flex -space-x-3">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden">
+                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}&backgroundColor=e2e8f0`} alt="User avatar" />
+                      </div>
+                    ))}
+                    <div className="w-10 h-10 rounded-full border-2 border-white bg-emerald-100 flex items-center justify-center text-emerald-700 text-xs font-black">
+                      5k+
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1 text-amber-500">
+                      {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={14} fill="currentColor" />)}
+                    </div>
+                    <div className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-widest">
+                      Trusted by Professionals
+                    </div>
+                  </div>
+                </div>
+
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.2 }}
-                className="mt-16 flex items-center justify-center lg:justify-start gap-8 opacity-40 grayscale"
+                className="mt-8 flex items-center justify-center lg:justify-start gap-8 opacity-40 grayscale"
               >
                 <div className="flex items-center gap-2 font-black text-[10px] uppercase tracking-widest text-slate-400">
                    <ShieldCheck size={16} /> Enterprise Secured
@@ -403,7 +424,7 @@ const Landing: React.FC = () => {
                     "mt-8 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] transition-all",
                     colors.text
                   )}>
-                    Explore Tool <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    Open {tool.title} <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
                   </div>
                 </motion.div>
               );
@@ -603,7 +624,7 @@ const Landing: React.FC = () => {
           <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-12">
             {[
               { value: 6, suffix: '', label: 'Intelligent Tools' },
-              { value: 100, suffix: '%', label: 'End-to-End Privacy' },
+              { value: 100, suffix: '%', label: 'Military-Grade Privacy' },
               { value: 12, suffix: '+', label: 'Premium Layouts' },
               { value: 98, suffix: '%+', label: 'Parser Accuracy' },
             ].map((s, i) => (
@@ -646,19 +667,24 @@ const Landing: React.FC = () => {
                 the mundane and focus on the monumental.
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-6">
-                <button
-                  onClick={() => navigate('/register')}
-                  className="flex items-center gap-3 px-12 py-6 bg-emerald-500 text-white font-black rounded-2xl shadow-3xl shadow-emerald-500/30 hover:bg-emerald-400 transition-all active:scale-[0.95]"
-                >
-                  Create Your Account <ArrowRight size={22} />
-                </button>
-                <button
-                  onClick={() => navigate('/cv-builder')}
-                  className="px-12 py-6 bg-white/10 text-white font-black rounded-2xl hover:bg-white/20 backdrop-blur-md transition-all active:scale-[0.95]"
-                >
-                  Explore Layouts
-                </button>
+              <div className="flex flex-col items-center gap-6">
+                <div className="flex flex-wrap items-center justify-center gap-6">
+                  <button
+                    onClick={() => navigate('/register')}
+                    className="flex items-center gap-3 px-12 py-6 bg-emerald-500 text-white font-black rounded-2xl shadow-3xl shadow-emerald-500/30 hover:bg-emerald-400 transition-all active:scale-[0.95]"
+                  >
+                    Create Your Account <ArrowRight size={22} />
+                  </button>
+                  <button
+                    onClick={() => navigate('/cv-builder')}
+                    className="px-12 py-6 bg-white/10 text-white font-black rounded-2xl hover:bg-white/20 backdrop-blur-md transition-all active:scale-[0.95]"
+                  >
+                    Try Guest Mode
+                  </button>
+                </div>
+                <p className="text-sm text-slate-400 font-medium max-w-md text-balance text-center">
+                  Create an account to save your CV drafts and unlock unlimited processing. Your actual document data is never stored.
+                </p>
               </div>
             </div>
           </motion.div>

@@ -15,12 +15,12 @@ export const Footer: React.FC = () => {
 
             <div className="max-w-7xl mx-auto px-6 lg:px-8">
                 {/* Main Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-12 py-16">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-12 py-16">
                     {/* Brand */}
                     <div className="col-span-2 md:col-span-1 space-y-6">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-white shadow-lg shadow-slate-200/50 flex items-center justify-center p-2 border border-slate-50">
-                                <img src="/logo.png" alt="Brain Half" className="w-full h-full object-contain" />
+                                <img src="/logo.png" alt="Brain Half Logo" className="w-full h-full object-contain" />
                             </div>
                             <span className="text-xl font-black tracking-tighter text-slate-900">
                                 Brain <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Half</span>
@@ -56,9 +56,15 @@ export const Footer: React.FC = () => {
                     <div>
                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">Company</h4>
                         <ul className="space-y-3">
+                            <li><Link to="/contact-us" className="text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Contact Support</Link></li>
+                        </ul>
+                    </div>
+
+                    {/* Resources */}
+                    <div>
+                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">Resources</h4>
+                        <ul className="space-y-3">
                             <li><Link to="/blogs" className="text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Insight Blog</Link></li>
-                            <li><Link to="/contact-us" className="text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Contact Us</Link></li>
-                            <li><a href="mailto:support@brainhalf.com" className="text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-colors">Priority Support</a></li>
                         </ul>
                     </div>
 
@@ -83,10 +89,6 @@ export const Footer: React.FC = () => {
                         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50/50 border border-emerald-100/50 text-[10px] font-black text-emerald-600 uppercase tracking-widest">
                             <Shield size={12} />
                             <span>Enterprise Secured</span>
-                        </div>
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                            <Zap size={12} className="text-emerald-500" />
-                            <span>v2.1.0-PRO</span>
                         </div>
                     </div>
                 </div>

@@ -64,11 +64,12 @@ export const Header: React.FC = () => {
         );
 
     const navItems = [
+        { to: '/cv-builder/edit', icon: <Sparkles className="w-3.5 h-3.5" />, label: 'AI Assistant' },
         { to: '/cv-builder', icon: <FileText className="w-3.5 h-3.5" />, label: 'CV Builder' },
-        { to: '/extractor', icon: <LayoutTemplate className="w-3.5 h-3.5" />, label: 'Extractor' },
+        { to: '/extractor', icon: <LayoutTemplate className="w-3.5 h-3.5" />, label: 'Data Extractor' },
         { to: '/pdf-merger', icon: <Library className="w-3.5 h-3.5" />, label: 'PDF Merger' },
         { to: '/document-to-pdf', icon: <FileText className="w-3.5 h-3.5" />, label: 'Doc to PDF' },
-        { to: '/redaction-tool', icon: <Shield className="w-3.5 h-3.5" />, label: 'Redactor' },
+        { to: '/redaction-tool', icon: <Shield className="w-3.5 h-3.5" />, label: 'PII Redactor' },
         { to: '/blogs', icon: <Sparkles className="w-3.5 h-3.5" />, label: 'Blog' },
     ];
 
@@ -92,7 +93,7 @@ export const Header: React.FC = () => {
                     >
                         <img
                             src="/logo.png"
-                            alt="Brain Half"
+                            alt="Brain Half Logo"
                             width={40}
                             height={40}
                             className="w-10 h-10 object-contain transition-transform duration-300 group-hover:scale-105"
@@ -208,7 +209,7 @@ export const Header: React.FC = () => {
                                 </AnimatePresence>
                             </div>
                         ) : (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-4">
                                 <NavLink
                                     to="/login"
                                     onMouseEnter={() => prefetchRoute('/login')}

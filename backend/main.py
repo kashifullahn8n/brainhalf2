@@ -949,12 +949,13 @@ async def redact_pdf(
 # ---------------------------------------------------------------------------
 
 @app.post("/api/convert-to-pdf")
+@app.post("/document-to-pdf")
 async def convert_to_pdf(
-    background_tasks: BackgroundTasks,
     file: UploadFile = File(...)
 ):
     """
-    Converts DOCX, DOC, PPT, or PPTX to PDF using LibreOffice Headless via subprocess.
+    Converts DOCX, DOC, PPT, or PPTX to PDF using AWS Lambda (LibreOffice Headless).
+    Offloads heavy processing to a serverless environment for performance.
     """
     valid_extensions = (".doc", ".docx", ".ppt", ".pptx")
     filename_lower = file.filename.lower()
@@ -962,84 +963,33 @@ async def convert_to_pdf(
     if not filename_lower.endswith(valid_extensions):
         raise HTTPException(status_code=400, detail="Only Word and PowerPoint files are supported.")
 
-    import uuid
-    unique_id = str(uuid.uuid4())
-    temp_dir = f"temp_convert_{unique_id}"
-    os.makedirs(temp_dir, exist_ok=True)
-    
-    # Secure filename
-    safe_filename = file.filename.replace(" ", "_").replace("/", "_")
-    input_path = os.path.join(temp_dir, safe_filename)
-    
     try:
+        from utils.lambda_client import processor
+        import base64
+        
         content = await file.read()
-        with open(input_path, "wb") as f:
-            f.write(content)
+        
+        # Call Lambda
+        res = processor.invoke_processor(action="doc_to_pdf", file_bytes=content)
+        
+        if not res or not res.get('pdf_base64'):
+            raise Exception("Lambda failed to return converted PDF file.")
 
-        # LibreOffice needs a writable HOME when running as a systemd service
-        lo_home = os.path.join(temp_dir, "lo_home")
-        os.makedirs(lo_home, exist_ok=True)
-
-        # Execute LibreOffice Headless with private UserInstallation profile
-        # Use -env:UserInstallation to ensure it doesn't conflict with existing profiles
-        proc = await asyncio.create_subprocess_exec(
-            "/usr/bin/soffice",
-            "--headless",
-            "--norestore",
-            "--nofirststartwizard",
-            "-env:UserInstallation=file://" + os.path.abspath(lo_home),
-            "--convert-to", "pdf",
-            input_path,
-            "--outdir", temp_dir,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            env={**os.environ, "HOME": lo_home, "LANG": "en_US.UTF-8"}
-        )
-
-        try:
-            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=90)
-        except asyncio.TimeoutError:
-            proc.kill()
-            raise Exception("Conversion timed out after 90 seconds.")
-
-        if proc.returncode != 0:
-            error_msg = stderr.decode(errors="replace") if stderr else "Unknown conversion error"
-            raise Exception(f"LibreOffice Error: {error_msg}")
-
-        pdf_filename = safe_filename.rsplit(".", 1)[0] + ".pdf"
-        output_path = os.path.join(temp_dir, pdf_filename)
-
-        if not os.path.exists(output_path):
-            # Check if it was renamed (sometimes happens if safe_filename isn't perfectly safe)
-            files_found = os.listdir(temp_dir)
-            pdf_files = [f for f in files_found if f.endswith(".pdf")]
-            if pdf_files:
-                output_path = os.path.join(temp_dir, pdf_files[0])
-            else:
-                raise Exception(f"Conversion completed but output PDF not found. Files in dir: {files_found}")
-
-        # Cleanup after download
-        async def cleanup_files():
-            await asyncio.sleep(60)
-            import shutil
-            if os.path.exists(temp_dir):
-                shutil.rmtree(temp_dir, ignore_errors=True)
-
-        background_tasks.add_task(cleanup_files)
-
-        return FileResponse(
-            output_path,
+        pdf_bytes = base64.b64decode(res['pdf_base64'])
+        
+        return Response(
+            content=pdf_bytes,
             media_type="application/pdf",
-            filename=file.filename.rsplit(".", 1)[0] + ".pdf",
-            headers={"Access-Control-Expose-Headers": "Content-Disposition"}
+            headers={
+                "Content-Disposition": f'attachment; filename="{file.filename.rsplit(".", 1)[0]}.pdf"',
+                "Access-Control-Expose-Headers": "Content-Disposition"
+            }
         )
 
     except Exception as e:
-        import shutil
-        if os.path.exists(temp_dir):
-            shutil.rmtree(temp_dir, ignore_errors=True)
-        logger.error(f"Conversion API Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Conversion API Error (Lambda): {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Conversion failed: {str(e)}")
+
 
 # ---------------------------------------------------------------------------
 # /contact
