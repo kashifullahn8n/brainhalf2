@@ -948,7 +948,7 @@ async def redact_pdf(
 # /convert-to-pdf (Document to PDF)
 # ---------------------------------------------------------------------------
 
-@app.post("/api/convert-to-pdf")
+@app.post("/convert-to-pdf")
 @app.post("/document-to-pdf")
 async def convert_to_pdf(
     file: UploadFile = File(...)
