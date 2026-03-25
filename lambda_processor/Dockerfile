@@ -1,20 +1,16 @@
 FROM public.ecr.aws/lambda/python:3.11
 
-# 1. Install necessary build tools and attempt to enable EPEL properly
-RUN yum install -y yum-utils shadow-utils tar gzip wget && \
-    yum install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm || true
+# In AL2023, we use dnf for package management. 
+# LibreOffice is typically in standard repos or can be added.
+# For simplicity, we ensure EPEL-like repos or use the built-in ones.
 
-# 2. Cleanup and install LibreOffice and Tesseract
-# We use --nogpgcheck in case of certificate issues during the build
-RUN yum install -y --nogpgcheck \
+RUN dnf install -y \
     libreoffice-writer \
     libreoffice-headless \
     tesseract \
     tesseract-langpack-eng \
-    && yum clean all \
-    && rm -rf /var/cache/yum
+    && dnf clean all
 
-# 3. Copy application files
 COPY requirements.txt ${LAMBDA_TASK_ROOT}
 RUN pip install -r requirements.txt --no-cache-dir
 COPY lambda_function.py ${LAMBDA_TASK_ROOT}
