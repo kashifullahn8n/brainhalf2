@@ -1,11 +1,8 @@
-FROM amazonlinux:2
+FROM public.ecr.aws/lambda/python:3.8
 
-# 1. Install Python 3.11 and LibreOffice/Tesseract
-RUN yum install -y amazon-linux-extras && \
-    amazon-linux-extras install -y python3.11 && \
-    amazon-linux-extras enable epel && \
+# 1. Install EPEL Repo for AL2
+RUN amazon-linux-extras install -y epel && \
     yum clean metadata && \
-    yum install -y epel-release && \
     yum install -y \
     libreoffice-writer \
     libreoffice-headless \
@@ -13,14 +10,9 @@ RUN yum install -y amazon-linux-extras && \
     tesseract-langpack-eng \
     && yum clean all
 
-# 2. Setup Lambda environment (RIC)
-RUN pip3.11 install awslambdaric
+# 2. Copy application files
+COPY requirements.txt ${LAMBDA_TASK_ROOT}
+RUN pip install -r requirements.txt --no-cache-dir
+COPY lambda_function.py ${LAMBDA_TASK_ROOT}
 
-WORKDIR /var/task
-COPY requirements.txt .
-RUN pip3.11 install -r requirements.txt --no-cache-dir
-COPY lambda_function.py .
-
-# Use the Lambda RIC as the entrypoint
-ENTRYPOINT [ "/usr/bin/python3.11", "-m", "awslambdaric" ]
 CMD [ "lambda_function.lambda_handler" ]
