@@ -47,8 +47,18 @@ def lambda_handler(event, context):
             env = os.environ.copy()
             env['HOME'] = '/tmp'
             
+            # Binary search: handles 'libreoffice' or 'soffice' names flexibly
+            binary = None
+            for name in ['/usr/bin/libreoffice', '/usr/bin/soffice', 'libreoffice', 'soffice']:
+                if os.path.exists(name) or subprocess.run(['which', name], capture_output=True).returncode == 0:
+                    binary = name
+                    break
+            
+            if not binary:
+                raise Exception("LibreOffice/Soffice binary not found in system.")
+
             cmd = [
-                'libreoffice',
+                binary,
                 '--headless',
                 '--convert-to', 'pdf',
                 '--outdir', output_dir,
