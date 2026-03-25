@@ -42,6 +42,7 @@ def lambda_handler(event, context):
             with open(input_path, 'wb') as f:
                 f.write(file_data)
                 
+            import shutil
             # LibreOffice requires a writable HOME directory.
             # Lambda gives us /tmp, so we set HOME=/tmp in the environment.
             env = os.environ.copy()
@@ -50,12 +51,15 @@ def lambda_handler(event, context):
             # Binary search: handles 'libreoffice' or 'soffice' names flexibly
             binary = None
             for name in ['/usr/bin/libreoffice', '/usr/bin/soffice', 'libreoffice', 'soffice']:
-                if os.path.exists(name) or subprocess.run(['which', name], capture_output=True).returncode == 0:
-                    binary = name
+                full_path = shutil.which(name)
+                if full_path:
+                    binary = full_path
                     break
             
             if not binary:
-                raise Exception("LibreOffice/Soffice binary not found in system.")
+                # Debug info if missing
+                path_env = os.environ.get("PATH", "None")
+                raise Exception(f"LibreOffice/Soffice binary not found in system. PATH={path_env}")
 
             cmd = [
                 binary,
