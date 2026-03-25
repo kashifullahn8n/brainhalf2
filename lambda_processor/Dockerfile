@@ -1,23 +1,17 @@
-FROM amazonlinux:2
+FROM public.ecr.aws/lambda/python:3.12
 
-# 1. Manually Enable EPEL and install dependencies
-RUN yum install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm && \
-    yum install -y \
+# AL2023 base (standard for Lambda Python 3.12)
+USER root
+
+RUN dnf install -y \
     libreoffice-writer \
     libreoffice-headless \
     tesseract \
     tesseract-langpack-eng \
-    python3 \
-    python3-pip \
-    && yum clean all
+    && dnf clean all
 
-# 2. Setup Lambda environment
-RUN pip3 install awslambdaric
+COPY requirements.txt ${LAMBDA_TASK_ROOT}
+RUN pip install -r requirements.txt --no-cache-dir
+COPY lambda_function.py ${LAMBDA_TASK_ROOT}
 
-WORKDIR /var/task
-COPY requirements.txt .
-RUN pip3 install -r requirements.txt --no-cache-dir
-COPY lambda_function.py .
-
-ENTRYPOINT [ "/usr/bin/python3", "-m", "awslambdaric" ]
 CMD [ "lambda_function.lambda_handler" ]
