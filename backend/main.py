@@ -956,8 +956,7 @@ async def convert_to_pdf(
     file: UploadFile = File(...)
 ):
     """
-    Converts DOCX, DOC, PPT, or PPTX to PDF using AWS Lambda (LibreOffice Headless).
-    Offloads heavy processing to a serverless environment for performance.
+    Converts DOCX, DOC, PPT, or PPTX to PDF using local LibreOffice (AWS Lambda fallback available).
     """
     valid_extensions = (".doc", ".docx", ".ppt", ".pptx")
     filename_lower = file.filename.lower()
@@ -965,19 +964,48 @@ async def convert_to_pdf(
     if not filename_lower.endswith(valid_extensions):
         raise HTTPException(status_code=400, detail="Only Word and PowerPoint files are supported.")
 
-    try:
-        from utils.lambda_client import processor
-        import base64
-        
+    import tempfile
+    import shutil
+    import glob
+    import subprocess
+    import os
+    
+    with tempfile.TemporaryDirectory() as tempdir:
+        # Save uploaded file
+        input_path = os.path.join(tempdir, file.filename)
         content = await file.read()
+        with open(input_path, 'wb') as f:
+            f.write(content)
         
-        # Call Lambda
-        res = processor.invoke_processor(action="doc_to_pdf", file_bytes=content)
+        # LibreOffice env (matches Lambda)
+        env = os.environ.copy()
+        env['HOME'] = tempdir
+        env['SAL_USE_VCLPLUGIN'] = 'gen'
         
-        if not res or not res.get('pdf_base64'):
-            raise Exception("Lambda failed to return converted PDF file.")
-
-        pdf_bytes = base64.b64decode(res['pdf_base64'])
+        # Find libreoffice binary
+        binary = shutil.which('libreoffice') or shutil.which('soffice')
+        if not binary:
+            logger.error("LibreOffice not found. Install with: sudo apt install libreoffice")
+            raise HTTPException(status_code=500, detail="LibreOffice not installed on server")
+        
+        cmd = [
+            binary,
+            '--headless',
+            '--convert-to', 'pdf',
+            '--outdir', tempdir,
+            input_path
+        ]
+        
+        result = subprocess.run(cmd, env=env, check=True, 
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+        
+        # Find output PDF
+        pdf_files = glob.glob(os.path.join(tempdir, "*.pdf"))
+        if not pdf_files:
+            raise Exception("PDF conversion failed: no output file generated")
+        
+        pdf_path = pdf_files[0]
+        pdf_bytes = open(pdf_path, 'rb').read()
         
         return Response(
             content=pdf_bytes,
@@ -988,9 +1016,6 @@ async def convert_to_pdf(
             }
         )
 
-    except Exception as e:
-        logger.error(f"Conversion API Error (Lambda): {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Conversion failed: {str(e)}")
 
 
 # ---------------------------------------------------------------------------

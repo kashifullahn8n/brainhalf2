@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import glob
+import shutil
 import pytesseract
 from PIL import Image
 
@@ -42,24 +43,32 @@ def lambda_handler(event, context):
             with open(input_path, 'wb') as f:
                 f.write(file_data)
                 
-            import shutil
             # LibreOffice requires a writable HOME directory.
             # Lambda gives us /tmp, so we set HOME=/tmp in the environment.
             env = os.environ.copy()
             env['HOME'] = '/tmp'
             
-            # Binary search: handles 'libreoffice' or 'soffice' names flexibly
+            # Binary search logic for LibreOffice
             binary = None
-            for name in ['/usr/bin/libreoffice', '/usr/bin/soffice', 'libreoffice', 'soffice']:
-                full_path = shutil.which(name)
+            possible_paths = [
+                '/tmp/instdir/program/soffice.bin',
+                '/tmp/instdir/program/soffice',
+                '/usr/bin/libreoffice',
+                '/usr/bin/soffice',
+                'libreoffice',
+                'soffice'
+            ]
+            for name in possible_paths:
+                full_path = shutil.which(name) or (name if os.path.exists(name) else None)
                 if full_path:
                     binary = full_path
                     break
             
             if not binary:
-                # Debug info if missing
-                path_env = os.environ.get("PATH", "None")
-                raise Exception(f"LibreOffice/Soffice binary not found in system. PATH={path_env}")
+                raise Exception(f"LibreOffice not found. Paths searched: {possible_paths}")
+
+            # Stable flag for headless execution
+            env['SAL_USE_VCLPLUGIN'] = 'gen'
 
             cmd = [
                 binary,
@@ -100,22 +109,13 @@ def lambda_handler(event, context):
         else:
             return {
                 'statusCode': 400,
-                'body': json.dumps({'error': 'Invalid action. Must be doc_to_pdf or ocr.'})
+                'body': json.dumps({'error': 'Invalid action.'})
             }
 
-    except subprocess.CalledProcessError as e:
-        return {
-            'statusCode': 500,
-            'body': json.dumps({
-                'error': 'Subprocess failed',
-                'details': e.stderr.decode('utf-8', errors='ignore') if e.stderr else str(e)
-            })
-        }
     except Exception as e:
         return {
             'statusCode': 500,
             'body': json.dumps({'error': str(e)})
         }
     finally:
-        # STRICT CLEANUP: Guarantee zero data retention before exit
         cleanup_tmp()
