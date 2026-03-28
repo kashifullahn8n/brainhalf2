@@ -1,6 +1,5 @@
-# Use the Shelf LibreOffice base as a source for the binaries.
-# Runtime doesn't matter for the source stage as we just copy /opt/instdir
-FROM public.ecr.aws/shelf/lambda-libreoffice-base:7.6-x86_64 AS libreoffice
+# Use a robust community image for LibreOffice on Lambda
+FROM vitorfhc/libreoffice-python3:3.8 AS libreoffice
 
 FROM public.ecr.aws/lambda/python:3.8
 
@@ -9,8 +8,11 @@ RUN amazon-linux-extras install epel -y && \
     yum install -y tesseract tesseract-langpack-eng && \
     yum clean all
 
-# Copy LibreOffice from the Shelf base image
-COPY --from=libreoffice /opt/instdir /opt/instdir
+# Copy LibreOffice from the community image
+COPY --from=libreoffice /opt/libreoffice /opt/libreoffice
+
+# Map the binary for search logic
+RUN ln -s /opt/libreoffice/program/soffice /usr/bin/soffice
 
 # Copy app
 WORKDIR ${LAMBDA_TASK_ROOT}
