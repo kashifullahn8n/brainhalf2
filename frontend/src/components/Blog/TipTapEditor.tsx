@@ -26,7 +26,8 @@ interface TipTapEditorProps {
 const MenuButton = ({ onClick, isActive, disabled, children, title }: any) => (
   <button
     type="button"
-    onClick={(e) => { e.preventDefault(); onClick(); }}
+    onMouseDown={(e) => e.preventDefault()}
+    onClick={onClick}
     disabled={disabled}
     title={title}
     className={`p-2.5 rounded-xl transition-all duration-200 border-2 ${
