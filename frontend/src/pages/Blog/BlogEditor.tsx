@@ -11,8 +11,6 @@ import { TipTapEditor } from '../../components/Blog/TipTapEditor';
 import { blogService } from '../../services/blogService';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 
 export const BlogEditor: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -30,8 +28,6 @@ export const BlogEditor: React.FC = () => {
     
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [activeTab, setActiveTab] = useState<'content' | 'settings'>('content');
-    const [editorMode, setEditorMode] = useState<'rich' | 'markdown' | 'html' | 'text' | 'preview'>('rich');
 
     useEffect(() => {
         if (id !== 'new') fetchPost();
@@ -151,175 +147,26 @@ export const BlogEditor: React.FC = () => {
                 </div>
 
                 {/* ── Main Layout ── */}
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-10 items-start">
                     
-                    {/* ── Editor Side ── */}
-                    <div className="space-y-8">
-                        <div className="bg-white rounded-[3rem] p-10 border border-slate-200/60 shadow-sm">
+                    {/* ── Editor Side (Distraction-Free) ── */}
+                    <div className="space-y-6">
+                        <div className="bg-white rounded-[3rem] p-8 md:p-12 border border-slate-200/60 shadow-sm min-h-[700px]">
                             <input 
                                 type="text" 
                                 placeholder="Article Title..."
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                className="w-full text-4xl md:text-5xl font-black text-slate-900 bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-slate-200 tracking-tighter mb-10"
+                                className="w-full text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-slate-200 tracking-tighter mb-8"
                             />
                             
-                            <div className="flex flex-wrap items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-100">
-                                <div className="flex gap-4">
-                                    <button 
-                                        onClick={() => setActiveTab('content')}
-                                        className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'content' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
-                                    >
-                                        <div className="flex items-center gap-2 italic font-serif capitalize lowercase">
-                                            <BookOpen size={14} /> Story
-                                        </div>
-                                    </button>
-                                    <button 
-                                        onClick={() => setActiveTab('settings')}
-                                        className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'settings' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
-                                    >
-                                         <div className="flex items-center gap-2 italic font-serif capitalize lowercase">
-                                            <Settings size={14} /> Metadata
-                                        </div>
-                                    </button>
-                                </div>
-
-                                <AnimatePresence>
-                                    {activeTab === 'content' && (
-                                        <motion.div 
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            exit={{ opacity: 0 }}
-                                            className="flex flex-wrap items-center gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-200"
-                                        >
-                                            {['rich', 'markdown', 'html', 'text', 'preview'].map(mode => (
-                                                <button
-                                                    key={mode}
-                                                    onClick={() => setEditorMode(mode as any)}
-                                                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-                                                        editorMode === mode 
-                                                            ? 'bg-white text-emerald-500 shadow-sm border border-slate-200/60' 
-                                                            : 'text-slate-400 hover:text-slate-600 border border-transparent'
-                                                    }`}
-                                                >
-                                                    {mode === 'rich' ? 'Visual' : mode}
-                                                </button>
-                                            ))}
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-                            </div>
-
-                            <AnimatePresence mode="wait">
-                                {activeTab === 'content' ? (
-                                    <motion.div 
-                                        key="editor"
-                                        initial={{ opacity: 0, x: -10 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: 10 }}
-                                    >
-                                        {editorMode === 'rich' ? (
-                                            <TipTapEditor content={content} onChange={setContent} />
-                                        ) : editorMode === 'preview' ? (
-                                            <div className="w-full min-h-[500px] p-8 bg-white border border-slate-200 rounded-3xl overflow-y-auto">
-                                                <div className="prose prose-slate prose-xl max-w-none prose-headings:font-black prose-headings:tracking-tighter prose-headings:text-slate-900 prose-p:text-slate-600 prose-p:leading-[1.8] prose-p:font-medium prose-a:text-emerald-600 prose-img:rounded-3xl shadow-emerald-500/10">
-                                                    {content.includes('<p>') || content.includes('<div>') || content.includes('<h') ? (
-                                                        <div dangerouslySetInnerHTML={{ __html: content }} />
-                                                    ) : (
-                                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <textarea
-                                                value={content}
-                                                onChange={(e) => setContent(e.target.value)}
-                                                placeholder={`Write your ${editorMode} content here...`}
-                                                className={`w-full min-h-[500px] p-6 bg-slate-50 border border-slate-200 rounded-3xl focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 resize-y transition-all ${editorMode === 'markdown' || editorMode === 'html' ? 'font-mono text-sm text-slate-700' : 'font-sans text-base text-slate-800'}`}
-                                                spellCheck={editorMode === 'text'}
-                                            />
-                                        )}
-                                    </motion.div>
-                                ) : (
-                                    <motion.div 
-                                        key="settings"
-                                        initial={{ opacity: 0, x: -10 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: 10 }}
-                                        className="space-y-10 py-4"
-                                    >
-                                        <div className="space-y-3">
-                                            <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                                                <Link2 size={12} className="text-emerald-500" /> 
-                                                URL Slug
-                                            </label>
-                                            <input 
-                                                type="text" 
-                                                value={slug}
-                                                onChange={(e) => setSlug(e.target.value)}
-                                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
-                                                placeholder="e.g. build-a-brand"
-                                            />
-                                            <p className="text-[10px] text-slate-400 font-medium ml-1">SEO-friendly URL path.</p>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                                                <Sparkles size={12} className="text-emerald-500" /> 
-                                                Meta Description
-                                            </label>
-                                            <textarea 
-                                                rows={4}
-                                                value={metaDesc}
-                                                onChange={(e) => setMetaDesc(e.target.value)}
-                                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 resize-none"
-                                                placeholder="Brief summary for Google (max 160 characters)..."
-                                            />
-                                        </div>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                            <div className="space-y-3">
-                                                <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                                                    <Filter size={12} className="text-emerald-500" /> 
-                                                    Category
-                                                </label>
-                                                <input 
-                                                    list="category-options"
-                                                    value={category}
-                                                    onChange={(e) => setCategory(e.target.value)}
-                                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
-                                                    placeholder="e.g. AI Tools"
-                                                />
-                                                <datalist id="category-options">
-                                                    <option value="AI Tools" />
-                                                    <option value="Writing Tips" />
-                                                    <option value="Career Guidance" />
-                                                    <option value="Optimization" />
-                                                    <option value="Tech News" />
-                                                </datalist>
-                                            </div>
-                                            <div className="space-y-3">
-                                                <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                                                    <Tag size={12} className="text-emerald-500" /> 
-                                                    Tags
-                                                </label>
-                                                <input 
-                                                    type="text" 
-                                                    value={tags}
-                                                    onChange={(e) => setTags(e.target.value)}
-                                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
-                                                    placeholder="ai, career, tech"
-                                                />
-                                            </div>
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                            <TipTapEditor content={content} onChange={setContent} />
                         </div>
                     </div>
 
-                    {/* ── Sidebar ── */}
+                    {/* ── Settings Sidebar ── */}
                     <div className="space-y-8 sticky top-24">
+                        {/* Featured Image */}
                         <section className="bg-white rounded-[2.5rem] p-8 border border-slate-200/60 shadow-sm">
                             <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest block mb-4">Featured Illustration</label>
                             
@@ -349,23 +196,68 @@ export const BlogEditor: React.FC = () => {
                             </div>
                         </section>
 
-                        <section className="bg-emerald-900 text-white rounded-[2.5rem] p-8 shadow-2xl shadow-emerald-900/40 relative overflow-hidden">
-                            <div className="relative z-10">
-                                <h4 className="text-lg font-black tracking-tight mb-2">Publishing Power</h4>
-                                <p className="text-emerald-300 text-xs font-medium leading-relaxed mb-6">Your content will be optimized for speed, SEO, and aesthetics automatically.</p>
-                                <ul className="space-y-4">
-                                    <li className="flex items-center gap-3 text-xs font-bold uppercase tracking-widest">
-                                        <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" /> WebP Conversion (Active)
-                                    </li>
-                                    <li className="flex items-center gap-3 text-xs font-bold uppercase tracking-widest">
-                                        <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" /> SEO Compression (Active)
-                                    </li>
-                                    <li className="flex items-center gap-3 text-xs font-bold uppercase tracking-widest">
-                                        <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" /> SSR Ready (Active)
-                                    </li>
-                                </ul>
+                        {/* Metadata */}
+                        <section className="bg-white rounded-[2.5rem] p-8 border border-slate-200/60 shadow-sm space-y-6">
+                            <h4 className="text-[11px] font-black text-slate-900 uppercase tracking-widest border-b border-slate-100 pb-4 mb-2">Publishing Meta</h4>
+                            
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <Link2 size={12} className="text-emerald-500" /> URL Slug
+                                </label>
+                                <input 
+                                    type="text" 
+                                    value={slug}
+                                    onChange={(e) => setSlug(e.target.value)}
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
+                                    placeholder="e.g. build-a-brand"
+                                />
                             </div>
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full translate-x-10 -translate-y-10" />
+
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <Filter size={12} className="text-emerald-500" /> Category
+                                </label>
+                                <input 
+                                    list="category-options"
+                                    value={category}
+                                    onChange={(e) => setCategory(e.target.value)}
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
+                                    placeholder="e.g. AI Tools"
+                                />
+                                <datalist id="category-options">
+                                    <option value="AI Tools" />
+                                    <option value="Writing Tips" />
+                                    <option value="Career Guidance" />
+                                    <option value="Optimization" />
+                                    <option value="Tech News" />
+                                </datalist>
+                            </div>
+
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <Tag size={12} className="text-emerald-500" /> Tags
+                                </label>
+                                <input 
+                                    type="text" 
+                                    value={tags}
+                                    onChange={(e) => setTags(e.target.value)}
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500"
+                                    placeholder="ai, career, tech"
+                                />
+                            </div>
+
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <Sparkles size={12} className="text-emerald-500" /> Short Description
+                                </label>
+                                <textarea 
+                                    rows={3}
+                                    value={metaDesc}
+                                    onChange={(e) => setMetaDesc(e.target.value)}
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 resize-none"
+                                    placeholder="Brief summary for Google..."
+                                />
+                            </div>
                         </section>
                     </div>
                 </div>
