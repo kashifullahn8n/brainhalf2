@@ -29,6 +29,7 @@ export const BlogEditor: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [activeTab, setActiveTab] = useState<'content' | 'settings'>('content');
+    const [editorMode, setEditorMode] = useState<'rich' | 'markdown' | 'html' | 'text'>('rich');
 
     useEffect(() => {
         if (id !== 'new') fetchPost();
@@ -161,23 +162,50 @@ export const BlogEditor: React.FC = () => {
                                 className="w-full text-4xl md:text-5xl font-black text-slate-900 bg-transparent border-0 focus:outline-none focus:ring-0 placeholder:text-slate-200 tracking-tighter mb-10"
                             />
                             
-                            <div className="flex gap-4 mb-10 pb-6 border-b border-slate-100">
-                                <button 
-                                    onClick={() => setActiveTab('content')}
-                                    className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'content' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
-                                >
-                                    <div className="flex items-center gap-2 italic font-serif capitalize lowercase">
-                                        <BookOpen size={14} /> Story
-                                    </div>
-                                </button>
-                                <button 
-                                    onClick={() => setActiveTab('settings')}
-                                    className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'settings' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
-                                >
-                                     <div className="flex items-center gap-2 italic font-serif capitalize lowercase">
-                                        <Settings size={14} /> Metadata
-                                    </div>
-                                </button>
+                            <div className="flex flex-wrap items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-100">
+                                <div className="flex gap-4">
+                                    <button 
+                                        onClick={() => setActiveTab('content')}
+                                        className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'content' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
+                                    >
+                                        <div className="flex items-center gap-2 italic font-serif capitalize lowercase">
+                                            <BookOpen size={14} /> Story
+                                        </div>
+                                    </button>
+                                    <button 
+                                        onClick={() => setActiveTab('settings')}
+                                        className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'settings' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
+                                    >
+                                         <div className="flex items-center gap-2 italic font-serif capitalize lowercase">
+                                            <Settings size={14} /> Metadata
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <AnimatePresence>
+                                    {activeTab === 'content' && (
+                                        <motion.div 
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            exit={{ opacity: 0 }}
+                                            className="flex flex-wrap items-center gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-200"
+                                        >
+                                            {['rich', 'markdown', 'html', 'text'].map(mode => (
+                                                <button
+                                                    key={mode}
+                                                    onClick={() => setEditorMode(mode as any)}
+                                                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                                                        editorMode === mode 
+                                                            ? 'bg-white text-emerald-500 shadow-sm border border-slate-200/60' 
+                                                            : 'text-slate-400 hover:text-slate-600 border border-transparent'
+                                                    }`}
+                                                >
+                                                    {mode === 'rich' ? 'Visual' : mode}
+                                                </button>
+                                            ))}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
 
                             <AnimatePresence mode="wait">
@@ -188,7 +216,17 @@ export const BlogEditor: React.FC = () => {
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: 10 }}
                                     >
-                                        <TipTapEditor content={content} onChange={setContent} />
+                                        {editorMode === 'rich' ? (
+                                            <TipTapEditor content={content} onChange={setContent} />
+                                        ) : (
+                                            <textarea
+                                                value={content}
+                                                onChange={(e) => setContent(e.target.value)}
+                                                placeholder={`Write your ${editorMode} content here...`}
+                                                className={`w-full min-h-[500px] p-6 bg-slate-50 border border-slate-200 rounded-3xl focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 resize-y transition-all ${editorMode === 'markdown' || editorMode === 'html' ? 'font-mono text-sm text-slate-700' : 'font-sans text-base text-slate-800'}`}
+                                                spellCheck={editorMode === 'text'}
+                                            />
+                                        )}
                                     </motion.div>
                                 ) : (
                                     <motion.div 
