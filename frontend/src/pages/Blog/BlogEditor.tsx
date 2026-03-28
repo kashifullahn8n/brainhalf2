@@ -11,6 +11,8 @@ import { TipTapEditor } from '../../components/Blog/TipTapEditor';
 import { blogService } from '../../services/blogService';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 export const BlogEditor: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -29,7 +31,7 @@ export const BlogEditor: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [activeTab, setActiveTab] = useState<'content' | 'settings'>('content');
-    const [editorMode, setEditorMode] = useState<'rich' | 'markdown' | 'html' | 'text'>('rich');
+    const [editorMode, setEditorMode] = useState<'rich' | 'markdown' | 'html' | 'text' | 'preview'>('rich');
 
     useEffect(() => {
         if (id !== 'new') fetchPost();
@@ -190,7 +192,7 @@ export const BlogEditor: React.FC = () => {
                                             exit={{ opacity: 0 }}
                                             className="flex flex-wrap items-center gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-200"
                                         >
-                                            {['rich', 'markdown', 'html', 'text'].map(mode => (
+                                            {['rich', 'markdown', 'html', 'text', 'preview'].map(mode => (
                                                 <button
                                                     key={mode}
                                                     onClick={() => setEditorMode(mode as any)}
@@ -218,6 +220,16 @@ export const BlogEditor: React.FC = () => {
                                     >
                                         {editorMode === 'rich' ? (
                                             <TipTapEditor content={content} onChange={setContent} />
+                                        ) : editorMode === 'preview' ? (
+                                            <div className="w-full min-h-[500px] p-8 bg-white border border-slate-200 rounded-3xl overflow-y-auto">
+                                                <div className="prose prose-slate prose-xl max-w-none prose-headings:font-black prose-headings:tracking-tighter prose-headings:text-slate-900 prose-p:text-slate-600 prose-p:leading-[1.8] prose-p:font-medium prose-a:text-emerald-600 prose-img:rounded-3xl shadow-emerald-500/10">
+                                                    {content.includes('<p>') || content.includes('<div>') || content.includes('<h') ? (
+                                                        <div dangerouslySetInnerHTML={{ __html: content }} />
+                                                    ) : (
+                                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+                                                    )}
+                                                </div>
+                                            </div>
                                         ) : (
                                             <textarea
                                                 value={content}
