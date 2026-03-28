@@ -51,6 +51,8 @@ def lambda_handler(event, context):
             # Binary search logic for LibreOffice
             binary = None
             possible_paths = [
+                '/opt/instdir/program/soffice.bin',
+                '/opt/instdir/program/soffice',
                 '/tmp/instdir/program/soffice.bin',
                 '/tmp/instdir/program/soffice',
                 '/usr/bin/libreoffice',

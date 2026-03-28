@@ -1,26 +1,24 @@
-# Use the Shelf LibreOffice Layer image as a source for the binary
-FROM shelf/libreoffice-lambda:6.4.0 AS libreoffice
+# Use the official ECR Public image for Shelf LibreOffice on Lambda
+FROM public.ecr.aws/shelf/lambda-libreoffice-base:7.4-python3.8-x86_64 AS libreoffice
 
 FROM public.ecr.aws/lambda/python:3.8
 
-# Install Tesseract and Brotli for unpacking LibreOffice
+# Install Tesseract
 RUN amazon-linux-extras install epel -y && \
-    yum install -y tesseract tesseract-langpack-eng brotli tar && \
+    yum install -y tesseract tesseract-langpack-eng && \
     yum clean all
 
-# Copy the LibreOffice archive from the layer image
-COPY --from=libreoffice /opt/lo.tar.br /opt/lo.tar.br
+# Copy LibreOffice files from the Shelf base image
+# In that image, LibreOffice is already unpacked in /opt
+COPY --from=libreoffice /opt/instdir /opt/instdir
 
-# Decompress LibreOffice into /tmp (Lambda environment will handle this at runtime or we can do it in the image)
-# However, to be persistent and fast, we'll prefix the binary lookup in the code to /tmp.
-# We'll also unpack it during the build so it's ready in the container.
-RUN brotli -d /opt/lo.tar.br && \
-    mkdir -p /tmp/instdir && \
-    tar -xf /opt/lo.tar -C /tmp && \
-    rm /opt/lo.tar
+# Copy app
+WORKDIR ${LAMBDA_TASK_ROOT}
+COPY requirements.txt .
+RUN pip install pytesseract pillow --no-cache-dir
+COPY lambda_function.py .
 
-COPY requirements.txt ${LAMBDA_TASK_ROOT}/
-RUN pip install -r requirements.txt --no-cache-dir
-COPY lambda_function.py ${LAMBDA_TASK_ROOT}/
+# Setting HOME is required for LibreOffice
+ENV HOME=/tmp
 
 CMD [ "lambda_function.lambda_handler" ]
