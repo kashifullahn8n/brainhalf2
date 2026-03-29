@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutTemplate, FileText, Menu, X, Library,
     Shield, User as UserIcon, LogOut, Sparkles,
-    ChevronDown, Home, Briefcase
+    ChevronDown, Home, Briefcase, Brain
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
@@ -18,6 +18,7 @@ const prefetchRoute = (to: string) => {
         '/pdf-merger': () => import('../pages/PDFMerger'),
         '/document-to-pdf': () => import('../pages/DocToPDF'),
         '/redaction-tool': () => import('../pages/RedactionTool'),
+        '/ai-document-intelligence': () => import('../pages/AIDocIntelligence'),
         '/blogs': () => import('../pages/Blog/BlogList'),
         '/login': () => import('../pages/Login'),
         '/register': () => import('../pages/Signup')
@@ -66,10 +67,11 @@ export const Header: React.FC = () => {
     const navItems = [
         { to: '/cv-builder/edit', icon: <Sparkles className="w-3.5 h-3.5" />, label: 'AI Assistant' },
         { to: '/cv-builder', icon: <FileText className="w-3.5 h-3.5" />, label: 'CV Builder' },
-        { to: '/extractor', icon: <LayoutTemplate className="w-3.5 h-3.5" />, label: 'Data Extractor' },
+        { to: '/extractor', icon: <LayoutTemplate className="w-3.5 h-3.5" />, label: 'Extractor' },
         { to: '/pdf-merger', icon: <Library className="w-3.5 h-3.5" />, label: 'PDF Merger' },
         { to: '/document-to-pdf', icon: <FileText className="w-3.5 h-3.5" />, label: 'Doc to PDF' },
-        { to: '/redaction-tool', icon: <Shield className="w-3.5 h-3.5" />, label: 'PII Redactor' },
+        { to: '/redaction-tool', icon: <Shield className="w-3.5 h-3.5" />, label: 'Redactor' },
+        { to: '/ai-document-intelligence', icon: <Brain className="w-3.5 h-3.5" />, label: 'AI Docs' },
         { to: '/blogs', icon: <Sparkles className="w-3.5 h-3.5" />, label: 'Blog' },
     ];
 

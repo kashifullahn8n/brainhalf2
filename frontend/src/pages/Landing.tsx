@@ -7,7 +7,7 @@ import {
   Bot, FileText, LayoutTemplate, Library,
   Shield, ArrowRight, Zap, Lock, Star, Check, Sparkles,
   Users, CreditCard, ChevronRight, MessageSquare, Briefcase,
-  ShieldCheck, CheckCircle2, Award, Terminal, ZapOff, Fingerprint, Search
+  ShieldCheck, CheckCircle2, Award, Terminal, ZapOff, Fingerprint, Search, Brain
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -63,6 +63,14 @@ const TOOLS = [
     color: 'cyan',
     gradient: 'from-cyan-500 to-blue-600',
   },
+  {
+    icon: Brain,
+    title: 'AI Doc Intelligence',
+    desc: 'Upload any document — get instant AI summaries, insights, Q&A, and translation.',
+    path: '/ai-document-intelligence',
+    color: 'lime',
+    gradient: 'from-lime-500 to-emerald-600',
+  },
 ];
 
 const COLOR_MAP: Record<string, { bg: string; text: string; border: string; hoverBorder: string; iconBg: string }> = {
@@ -72,6 +80,7 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string; hove
   orange: { bg: 'bg-orange-50/50', text: 'text-orange-600', border: 'border-orange-100', hoverBorder: 'hover:border-orange-200', iconBg: 'bg-orange-500/10' },
   rose: { bg: 'bg-rose-50/50', text: 'text-rose-600', border: 'border-rose-100', hoverBorder: 'hover:border-rose-200', iconBg: 'bg-rose-500/10' },
   cyan: { bg: 'bg-cyan-50/50', text: 'text-cyan-600', border: 'border-cyan-100', hoverBorder: 'hover:border-cyan-200', iconBg: 'bg-cyan-500/10' },
+  lime: { bg: 'bg-lime-50/50', text: 'text-lime-600', border: 'border-lime-100', hoverBorder: 'hover:border-lime-200', iconBg: 'bg-lime-500/10' },
 };
 
 /* ─── animated counter ─── */
@@ -623,7 +632,7 @@ const Landing: React.FC = () => {
         <section className="px-6 py-24 border-y border-slate-100 bg-white/40 backdrop-blur-xl">
           <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-12">
             {[
-              { value: 6, suffix: '', label: 'Intelligent Tools' },
+              { value: 7, suffix: '', label: 'Intelligent Tools' },
               { value: 100, suffix: '%', label: 'Military-Grade Privacy' },
               { value: 12, suffix: '+', label: 'Premium Layouts' },
               { value: 98, suffix: '%+', label: 'Parser Accuracy' },

@@ -153,6 +153,7 @@ async def health_check():
 # ── Routing ──
 from password_reset_routes import router as auth_router
 from blog_routes import router as blog_router, admin_router as blog_admin_router
+from ai_document_routes import router as ai_doc_router
 
 # ── Sitemap Generation ──
 @app.get("/sitemap.xml")
@@ -161,7 +162,8 @@ async def get_sitemap(db: Session = Depends(database.get_db)):
     base_url = os.getenv("SITEMAP_BASE_URL", "https://brainhalf.com").rstrip("/")
     static_pages = [
         "", "/cv-builder", "/extractor", "/pdf-merger",
-        "/document-to-pdf", "/redaction-tool", "/blogs", "/contact"
+        "/document-to-pdf", "/redaction-tool", "/ai-document-intelligence",
+        "/blogs", "/contact"
     ]
 
     # Fetch published blogs
@@ -185,6 +187,7 @@ async def get_sitemap(db: Session = Depends(database.get_db)):
 app.include_router(auth_router)
 app.include_router(blog_router)
 app.include_router(blog_admin_router)
+app.include_router(ai_doc_router)
 
 # Ensure uploads directory exists
 UPLOAD_DIR = "uploads/profiles"

@@ -29,6 +29,7 @@ const BlogList = lazy(() => import('./pages/Blog/BlogList').then(m => ({ default
 const BlogDetail = lazy(() => import('./pages/Blog/BlogDetail').then(m => ({ default: m.BlogDetail })));
 const BlogAdmin = lazy(() => import('./pages/Blog/BlogAdmin').then(m => ({ default: m.BlogAdmin })));
 const BlogEditor = lazy(() => import('./pages/Blog/BlogEditor').then(m => ({ default: m.BlogEditor })));
+const AIDocIntelligence = lazy(() => import('./pages/AIDocIntelligence'));
 
 const LoadingSpinner = () => (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
@@ -119,6 +120,7 @@ function App() {
                 <Route path="pdf-merger" element={<PDFMerger />} />
                 <Route path="document-to-pdf" element={<DocToPDF />} />
                 <Route path="redaction-tool" element={<RedactionTool />} />
+                <Route path="ai-document-intelligence" element={<AIDocIntelligence />} />
                 
                 <Route path="terms" element={<TermsOfService />} />
                 <Route path="privacy" element={<PrivacyPolicy />} />
