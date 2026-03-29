@@ -994,13 +994,20 @@ async def convert_to_pdf(
         cmd = [
             binary,
             '--headless',
+            f'-env:UserInstallation=file://{tempdir}',
             '--convert-to', 'pdf',
             '--outdir', tempdir,
             input_path
         ]
         
-        result = subprocess.run(cmd, env=env, check=True, 
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+        try:
+            result = subprocess.run(cmd, env=env, check=True, 
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+            logger.info(f"LibreOffice stdout: {result.stdout.decode('utf-8', errors='ignore')}")
+        except subprocess.CalledProcessError as e:
+            error_msg = e.stderr.decode('utf-8', errors='ignore')
+            logger.error(f"LibreOffice error: {error_msg}")
+            raise HTTPException(status_code=500, detail=f"Document conversion failed: {error_msg}")
         
         # Find output PDF
         pdf_files = glob.glob(os.path.join(tempdir, "*.pdf"))
