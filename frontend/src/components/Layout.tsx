@@ -23,7 +23,9 @@ export const Layout: React.FC = () => {
             </div>
 
             <div className="relative z-10 flex flex-col flex-1">
-                <Header />
+                <div className="min-h-16">
+                    <Header />
+                </div>
                 <main className={cn(
                     "w-full flex flex-col flex-1",
                     isAuthPage

@@ -2,7 +2,7 @@ import React, { ReactNode, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { motion } from 'framer-motion';
+import { LazyMotion, domAnimation, m } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 
 // Lazy loaded components
@@ -33,16 +33,16 @@ const AIDocIntelligence = lazy(() => import('./pages/AIDocIntelligence'));
 
 const LoadingSpinner = () => (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
-      <motion.div
+      <m.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2 }}
         className="w-20 h-20 bg-slate-50 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
         <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
-      </motion.div>
+      </m.div>
       <div className="flex flex-col items-center gap-2">
         <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <motion.div 
+          <m.div 
             initial={{ x: '-100%' }}
             animate={{ x: '100%' }}
             transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
@@ -63,16 +63,16 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
   if (loading) return (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
-      <motion.div
+      <m.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2 }}
         className="w-20 h-20 bg-slate-50 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
         <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
-      </motion.div>
+      </m.div>
       <div className="flex flex-col items-center gap-2">
         <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <motion.div 
+          <m.div 
             initial={{ x: '-100%' }}
             animate={{ x: '100%' }}
             transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
@@ -98,6 +98,7 @@ const AdminRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 function App() {
   return (
     <HelmetProvider>
+      <LazyMotion features={domAnimation}>
       <BrowserRouter>
         <AuthProvider>
           <Suspense fallback={<LoadingSpinner />}>
@@ -143,6 +144,7 @@ function App() {
           </Suspense>
         </AuthProvider>
       </BrowserRouter>
+      </LazyMotion>
     </HelmetProvider>
   );
 }

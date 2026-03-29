@@ -350,14 +350,24 @@ const Landing: React.FC = () => {
                   className="absolute bottom-[15%] right-[5%] w-[45%] h-[35%] bg-white/60 backdrop-blur-3xl rounded-3xl border border-white shadow-2xl p-6 z-30"
                 >
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white">
                       <Zap size={16} />
                     </div>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Optimizing...</span>
+                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Career Score</span>
                   </div>
-                  <div className="space-y-2">
-                    <div className="h-1.5 w-full bg-slate-100 rounded-full" />
-                    <div className="h-1.5 w-[60%] bg-emerald-500 rounded-full" />
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-slate-400">ATS Match</span>
+                      <span className="text-[10px] font-black text-emerald-600">94%</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: '94%' }}
+                        transition={{ duration: 2, delay: 2, ease: 'easeOut' }}
+                        className="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full"
+                      />
+                    </div>
                   </div>
                 </motion.div>
               </div>
@@ -489,7 +499,7 @@ const Landing: React.FC = () => {
                       <div className="w-3 h-3 rounded-full bg-emerald-500/50" />
                     </div>
                     <div className="px-3 py-1 rounded-lg bg-white/5 text-[9px] font-black text-slate-500 uppercase tracking-widest font-mono">
-                      ai-agent:v2.1
+                      Career Strategist
                     </div>
                   </div>
 
@@ -513,7 +523,7 @@ const Landing: React.FC = () => {
                         className="bg-white/10 border border-white/5 text-slate-300 p-6 rounded-3xl rounded-tl-none text-sm font-medium max-w-[90%]"
                       >
                         <div className="flex items-center gap-2 text-emerald-400 font-black text-[10px] uppercase tracking-widest mb-4">
-                          <Sparkles size={12} /> Optimization Strategy
+                          <Sparkles size={12} /> AI Suggestion
                         </div>
                         <p className="mb-4 text-slate-400">Instead of "Managed sales team", let's use:</p>
                         <div className="p-4 bg-black/30 rounded-2xl border border-white/5 font-bold italic text-white leading-relaxed">

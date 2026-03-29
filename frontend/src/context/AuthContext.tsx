@@ -29,9 +29,16 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<User | null>(() => {
+        // Optimistic: use cached user for instant render
+        try {
+            const cached = localStorage.getItem('user_cache');
+            return cached ? JSON.parse(cached) : null;
+        } catch { return null; }
+    });
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [loading, setLoading] = useState<boolean>(true);
+    // If no token, skip loading entirely — guest users see the page instantly
+    const [loading, setLoading] = useState<boolean>(!!localStorage.getItem('token'));
 
     // Configure axios defaults
     useEffect(() => {
@@ -42,6 +49,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } else {
             delete axios.defaults.headers.common['Authorization'];
             localStorage.removeItem('token');
+            localStorage.removeItem('user_cache');
             setUser(null);
             setLoading(false);
         }
@@ -51,6 +59,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         try {
             const response = await axios.get(`users/me`);
             setUser(response.data);
+            // Cache for optimistic loading next visit
+            localStorage.setItem('user_cache', JSON.stringify(response.data));
         } catch (error) {
             console.error("Failed to fetch user profile", error);
             logout();

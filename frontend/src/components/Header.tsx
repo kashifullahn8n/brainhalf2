@@ -135,6 +135,8 @@ export const Header: React.FC = () => {
                                                 <img
                                                     src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`}
                                                     alt="User"
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="w-full h-full object-cover"
                                                 />
                                             ) : (
