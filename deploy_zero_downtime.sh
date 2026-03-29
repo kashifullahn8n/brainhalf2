@@ -36,8 +36,8 @@ git pull origin main || {
 # 3. Build Frontend isolated
 echo -e "${YELLOW}3. Building the React frontend (isolated so production traffic continues)...${NC}"
 cd "$TEMP_DIR/frontend"
-npm install
-npm run build
+npm install --legacy-peer-deps || { echo -e "${RED}Error: npm install failed.${NC}"; exit 1; }
+npm run build || { echo -e "${RED}Error: npm build failed.${NC}"; exit 1; }
 
 echo -e "${YELLOW}4. Moving new frontend build into production...${NC}"
 # The magic of zero-downtime: 
