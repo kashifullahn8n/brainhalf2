@@ -88,7 +88,8 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string; hove
 const Counter: React.FC<{ to: number; suffix?: string; duration?: number }> = ({
   to, suffix = '', duration = 1800,
 }) => {
-  const [val, setVal] = useState(0);
+  const isPrerender = typeof window !== 'undefined' && window.navigator?.userAgent.includes('HeadlessChrome');
+  const [val, setVal] = useState(isPrerender ? to : 0);
   const ref = useRef<HTMLSpanElement>(null);
   const started = useRef(false);
 

@@ -21,12 +21,12 @@ const SEO: React.FC<SEOProps> = ({
     structuredData
 }) => {
     const siteName = 'Brainhalf';
-    const fullTitle = title ? `${title} | ${siteName}` : `${siteName} - AI-Powered Career Productivity Suite`;
-    const defaultDescription = 'Brainhalf is your all-in-one platform for professional success. AI CV builder, PDF redaction, document extraction, and career insights.';
+    const fullTitle = title ? `${title} | ${siteName}` : `Brainhalf | ATS-Optimized CV Builder & AI Career Suite (Free)`;
+    const defaultDescription = 'Elite, free AI-powered career productivity suite. Build ATS-optimized CVs, extract data with AI OCR, and manage your professional documents securely.';
     const metaDescription = description || defaultDescription;
     const siteUrl = 'https://brainhalf.com';
     const fullCanonical = canonical ? `${siteUrl}${canonical}` : siteUrl;
-    const defaultOgImage = `${siteUrl}/logo.png`;
+    const defaultOgImage = `${siteUrl}/og-image.png`;
     const finalOgImage = ogImage || defaultOgImage;
 
     return (

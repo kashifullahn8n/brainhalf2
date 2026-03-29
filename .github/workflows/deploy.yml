@@ -37,7 +37,9 @@ jobs:
         run: npm run lint || true
 
       - name: Build
-        run: npm run build
+        run: |
+          npm run build
+          node prerender.js
 
       - name: Upload build artifact
         if: github.ref == 'refs/heads/main'
