@@ -983,7 +983,8 @@ async def convert_to_pdf(
         # LibreOffice env (matches Lambda)
         env = os.environ.copy()
         env['HOME'] = tempdir
-        env['SAL_USE_VCLPLUGIN'] = 'gen'
+        # Explicitly use software rendering plugin for pure headless
+        env['SAL_USE_VCLPLUGIN'] = 'svp'
         
         # Find libreoffice binary
         binary = shutil.which('libreoffice') or shutil.which('soffice')
