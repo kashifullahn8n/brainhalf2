@@ -7,7 +7,7 @@ import {
   Bot, FileText, LayoutTemplate, Library,
   Shield, ArrowRight, Zap, Lock, Star, Check, Sparkles,
   Users, CreditCard, ChevronRight, MessageSquare, Briefcase,
-  ShieldCheck, CheckCircle2, Award, Terminal, ZapOff, Fingerprint, Search, Brain
+  ShieldCheck, CheckCircle2, Award, Terminal, ZapOff, Fingerprint, Search, Brain, User
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { analytics } from '../lib/analytics';
@@ -286,9 +286,9 @@ const Landing: React.FC = () => {
 
                 <div className="flex justify-center lg:justify-start items-center gap-4 mb-8">
                   <div className="flex -space-x-3">
-                    {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden">
-                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}&backgroundColor=e2e8f0`} alt="User avatar" />
+                    {['from-indigo-400 to-blue-500', 'from-rose-400 to-red-500', 'from-amber-400 to-orange-500', 'from-emerald-400 to-teal-500'].map((grad, i) => (
+                      <div key={i} className={`w-10 h-10 rounded-full border-2 border-white bg-gradient-to-br ${grad} flex items-center justify-center text-white shadow-inner`}>
+                        <User size={18} strokeWidth={2.5} />
                       </div>
                     ))}
                     <div className="w-10 h-10 rounded-full border-2 border-white bg-emerald-100 flex items-center justify-center text-emerald-700 text-xs font-black">
@@ -320,85 +320,50 @@ const Landing: React.FC = () => {
               </motion.div>
             </div>
 
-            {/* Kinetic Hero Visual */}
+            {/* Value Proposition: Before/After Visual */}
             <motion.div
-              style={{ y: y2, rotate, opacity }}
-              className="relative hidden lg:block"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+              className="relative hidden lg:flex flex-col gap-6"
             >
-              <div className="relative w-full aspect-square">
-                {/* 3D Glass Layer 1 */}
-                <motion.div
-                  animate={{
-                    y: [0, -20, 0],
-                    rotateY: [-5, 5, -5]
-                  }}
-                  transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute top-[10%] left-[10%] w-[80%] h-[80%] bento-card p-10 flex flex-col justify-between"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                      <FileText size={28} />
-                    </div>
-                    <div className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <AnimatePresence mode="wait">
-                        <motion.span
-                          key={HERO_LABELS[heroLabelIdx]}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          {HERO_LABELS[heroLabelIdx]}
-                        </motion.span>
-                      </AnimatePresence>
-                    </div>
+              <div className="absolute inset-0 bg-emerald-500/10 blur-[100px] rounded-full" />
+              
+              {/* BEFORE CARD */}
+              <div className="relative p-8 bg-white/40 backdrop-blur-xl rounded-3xl border border-slate-200 shadow-xl opacity-75 hover:opacity-100 transition-all cursor-default">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="px-3 py-1 bg-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-full">
+                    Before Brainhalf
+                  </span>
+                  <div className="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-widest">
+                    <ZapOff size={14} /> 32% ATS Match
                   </div>
-                  <div className="space-y-6">
-                    <div className="h-4 w-full bg-slate-100/50 rounded-full" />
-                    <div className="h-4 w-[85%] bg-slate-100/50 rounded-full" />
-                    <div className="h-4 w-[90%] bg-slate-100/50 rounded-full" />
-                    <div className="flex gap-3">
-                      <div className="h-8 w-24 bg-emerald-500/20 rounded-lg" />
-                      <div className="h-8 w-32 bg-blue-500/20 rounded-lg" />
-                    </div>
-                  </div>
-                </motion.div>
+                </div>
+                <p className="text-slate-500 text-lg line-through decoration-rose-300 decoration-2">
+                  "Managed sales team and handled various client accounts for the quarter."
+                </p>
+                <div className="mt-5 w-1/3 h-1.5 bg-rose-200 rounded-full" />
+              </div>
 
-                {/* AI Pulse Node */}
-                <motion.div
-                  animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.8, 0.5] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-400/20 rounded-full blur-[80px]"
-                />
-
-                {/* Floating Micro-Card */}
-                <motion.div
-                  animate={{ y: [0, 40, 0], x: [0, 20, 0] }}
-                  transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="absolute bottom-[15%] right-[5%] w-[45%] h-[35%] bg-white/60 backdrop-blur-3xl rounded-3xl border border-white shadow-2xl p-6 z-30"
-                >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white">
-                      <Zap size={16} />
-                    </div>
-                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Career Score</span>
+              {/* AFTER CARD */}
+              <div className="relative p-8 bg-slate-900 rounded-3xl border border-emerald-500/30 shadow-2xl shadow-emerald-500/20 transform hover:-translate-y-2 transition-transform duration-500 cursor-default">
+                <div className="absolute -top-3 -right-3 text-emerald-400 bg-slate-900 border border-emerald-500/30 w-10 h-10 rounded-full flex items-center justify-center shadow-xl">
+                  <Sparkles size={18} />
+                </div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-emerald-500/20">
+                    AI-Enhanced
+                  </span>
+                  <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-widest">
+                    <CheckCircle2 size={14} /> 94% ATS Match
                   </div>
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-slate-400">ATS Match</span>
-                      <span className="text-[10px] font-black text-emerald-600">94%</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: '94%' }}
-                        transition={{ duration: 2, delay: 2, ease: 'easeOut' }}
-                        className="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full"
-                      />
-                    </div>
-                  </div>
-                </motion.div>
+                </div>
+                <p className="text-white text-lg font-medium leading-relaxed">
+                  "Orchestrated a cross-functional <span className="text-emerald-400">sales squad of 12</span>, driving a <span className="text-emerald-400">34% surge in annual recurring revenue</span> and smashing targets by $2.1M."
+                </p>
+                <div className="mt-8 flex gap-2 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <motion.div initial={{ width: 0 }} animate={{ width: '94%' }} transition={{ duration: 1.5, delay: 1, ease: "easeOut" }} className="h-full bg-emerald-500" />
+                </div>
               </div>
             </motion.div>
           </div>
