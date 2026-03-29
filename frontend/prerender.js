@@ -71,9 +71,13 @@ async function prerender() {
   const server = await startStaticServer();
   const baseUrl = `http://localhost:${PORT}`;
 
+  const execPath = existsSync('/usr/bin/google-chrome')
+    ? '/usr/bin/google-chrome'
+    : '/usr/bin/chromium-browser';
+
   const browser = await puppeteer.launch({
     headless: true,
-    executablePath: '/usr/bin/google-chrome',
+    executablePath: execPath,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'],
   });
 
