@@ -24,7 +24,7 @@ export const ModeToggle: React.FC<ModeToggleProps> = ({ activeMode, onModeChange
               : "text-slate-500 hover:text-emerald-700 hover:bg-white/50"
           )}
         >
-          <Bot size={14} /> <span>AI Agent</span>
+          <Bot size={14} /> <span>AI Assistant</span>
         </button>
         <button 
           onClick={() => onModeChange('manual')}

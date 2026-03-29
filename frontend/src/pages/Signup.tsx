@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Loader2, Mail, Lock, User, Phone, MapPin, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import SEO from '../components/SEO';
 import { motion } from 'framer-motion';
+import { analytics } from '../lib/analytics';
 
 export const Signup: React.FC = () => {
     const [formData, setFormData] = useState({
@@ -46,6 +47,7 @@ export const Signup: React.FC = () => {
             }
             const { confirm_password, ...dataToSend } = formData;
             await signup(dataToSend);
+            analytics.signupComplete('email');
             navigate(from, { replace: true });
         } catch (err: any) {
             setError(err.response?.data?.detail || err.message || 'Failed to create account. Please try again.');

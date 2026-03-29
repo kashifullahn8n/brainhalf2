@@ -10,6 +10,7 @@ import {
   ShieldCheck, CheckCircle2, Award, Terminal, ZapOff, Fingerprint, Search, Brain
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { analytics } from '../lib/analytics';
 
 /* ─── tool data ─── */
 const TOOLS = [
@@ -92,21 +93,30 @@ const Counter: React.FC<{ to: number; suffix?: string; duration?: number }> = ({
   const started = useRef(false);
 
   useEffect(() => {
+    const runAnimation = () => {
+      started.current = true;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        setVal(Math.round(ease * to));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
     const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !started.current) {
-        started.current = true;
-        const start = performance.now();
-        const tick = (now: number) => {
-          const p = Math.min((now - start) / duration, 1);
-          const ease = 1 - Math.pow(1 - p, 3);
-          setVal(Math.round(ease * to));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }
+      if (e.isIntersecting && !started.current) runAnimation();
     });
     if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
+
+    // Fallback: guarantee counters show correct values even if
+    // IntersectionObserver never fires (mobile, prerendering, etc.)
+    const fallback = setTimeout(() => {
+      if (!started.current) runAnimation();
+    }, 3000);
+
+    return () => { obs.disconnect(); clearTimeout(fallback); };
   }, [to, duration]);
 
   return <span ref={ref}>{val}{suffix}</span>;
@@ -142,9 +152,18 @@ const KineticHeading: React.FC<{ text: string; className?: string }> = ({ text, 
   );
 };
 
+/* ─── hero rotating labels ─── */
+const HERO_LABELS = ['AI-Powered', 'ATS-Ready', 'Privacy-First'];
+
 /* ─── main ─── */
 const Landing: React.FC = () => {
   const navigate = useNavigate();
+  const [heroLabelIdx, setHeroLabelIdx] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setHeroLabelIdx(i => (i + 1) % HERO_LABELS.length), 3000);
+    return () => clearInterval(id);
+  }, []);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -316,13 +335,23 @@ const Landing: React.FC = () => {
                   transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
                   className="absolute top-[10%] left-[10%] w-[80%] h-[80%] bento-card p-10 flex flex-col justify-between"
                 >
-                  <div className="scan-line" />
                   <div className="flex items-center justify-between">
                     <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-600">
                       <FileText size={28} />
                     </div>
-                    <div className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest">
-                      Live Preview
+                    <div className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={HERO_LABELS[heroLabelIdx]}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          {HERO_LABELS[heroLabelIdx]}
+                        </motion.span>
+                      </AnimatePresence>
                     </div>
                   </div>
                   <div className="space-y-6">
@@ -499,7 +528,7 @@ const Landing: React.FC = () => {
                       <div className="w-3 h-3 rounded-full bg-emerald-500/50" />
                     </div>
                     <div className="px-3 py-1 rounded-lg bg-white/5 text-[9px] font-black text-slate-500 uppercase tracking-widest font-mono">
-                      Career Strategist
+                      Brainhalf Assistant
                     </div>
                   </div>
 
@@ -568,6 +597,7 @@ const Landing: React.FC = () => {
               {
                 tier: 'Guest',
                 price: '$0',
+                period: 'Always Free',
                 desc: 'Quick tools for immediate needs.',
                 features: ['Process 2 files per tool', 'Access all 8 templates', 'No account required', 'Secure browser processing'],
                 cta: 'Start Now',
@@ -576,6 +606,7 @@ const Landing: React.FC = () => {
               {
                 tier: 'Professional',
                 price: '$0',
+                period: 'Early Access',
                 desc: 'Full access for career builders.',
                 features: ['Unlimited tool usage', 'Save & edit CV drafts', 'Full AI Assistant access', 'CV Library storage', 'Priority processing'],
                 cta: 'Sign Up Free',
@@ -584,6 +615,7 @@ const Landing: React.FC = () => {
               {
                 tier: 'Enterprise',
                 price: 'Custom',
+                period: '',
                 desc: 'Scalable document workflows.',
                 features: ['Bulk data extraction', 'Custom schema building', 'Team collaboration', 'API Access', 'Dedicated support'],
                 cta: 'Contact Sales',
@@ -608,7 +640,7 @@ const Landing: React.FC = () => {
                   <h3 className="text-2xl font-black text-slate-900 mb-3">{plan.tier}</h3>
                   <div className="flex items-baseline gap-2 mb-6">
                     <span className="text-5xl font-black text-slate-900">{plan.price}</span>
-                    <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">/ Lifetime</span>
+                    {plan.period && <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">/ {plan.period}</span>}
                   </div>
                   <p className="text-sm text-slate-500 font-medium leading-relaxed">{plan.desc}</p>
                 </div>
@@ -629,7 +661,10 @@ const Landing: React.FC = () => {
                     "w-full py-5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-[0.97]",
                     plan.popular ? "bg-emerald-500 text-white shadow-2xl shadow-emerald-500/20 hover:bg-emerald-400" : "bg-slate-900 text-white hover:bg-black"
                   )}
-                  onClick={() => plan.tier === 'Guest' ? navigate('/cv-builder') : navigate('/register')}
+                  onClick={() => {
+                    analytics.pricingCtaClick(plan.tier, plan.cta);
+                    plan.tier === 'Guest' ? navigate('/cv-builder') : navigate('/register');
+                  }}
                 >
                   {plan.cta}
                 </button>
@@ -643,7 +678,7 @@ const Landing: React.FC = () => {
           <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-12">
             {[
               { value: 7, suffix: '', label: 'Intelligent Tools' },
-              { value: 100, suffix: '%', label: 'Military-Grade Privacy' },
+              { value: 100, suffix: '%', label: 'Privacy-First Processing' },
               { value: 12, suffix: '+', label: 'Premium Layouts' },
               { value: 98, suffix: '%+', label: 'Parser Accuracy' },
             ].map((s, i) => (
@@ -686,23 +721,29 @@ const Landing: React.FC = () => {
                 the mundane and focus on the monumental.
               </p>
 
-              <div className="flex flex-col items-center gap-6">
+              <div className="flex flex-col items-center gap-8">
                 <div className="flex flex-wrap items-center justify-center gap-6">
-                  <button
-                    onClick={() => navigate('/register')}
-                    className="flex items-center gap-3 px-12 py-6 bg-emerald-500 text-white font-black rounded-2xl shadow-3xl shadow-emerald-500/30 hover:bg-emerald-400 transition-all active:scale-[0.95]"
-                  >
-                    Create Your Account <ArrowRight size={22} />
-                  </button>
-                  <button
-                    onClick={() => navigate('/cv-builder')}
-                    className="px-12 py-6 bg-white/10 text-white font-black rounded-2xl hover:bg-white/20 backdrop-blur-md transition-all active:scale-[0.95]"
-                  >
-                    Try Guest Mode
-                  </button>
+                  <div className="flex flex-col items-center gap-2">
+                    <button
+                      onClick={() => navigate('/register')}
+                      className="flex items-center gap-3 px-12 py-6 bg-emerald-500 text-white font-black rounded-2xl shadow-3xl shadow-emerald-500/30 hover:bg-emerald-400 transition-all active:scale-[0.95]"
+                    >
+                      Create Your Account <ArrowRight size={22} />
+                    </button>
+                    <span className="text-[11px] font-semibold text-slate-500">Save drafts & unlock unlimited tools</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-2">
+                    <button
+                      onClick={() => navigate('/cv-builder')}
+                      className="px-12 py-6 bg-white/10 text-white font-black rounded-2xl hover:bg-white/20 backdrop-blur-md transition-all active:scale-[0.95]"
+                    >
+                      Try Guest Mode
+                    </button>
+                    <span className="text-[11px] font-semibold text-slate-500">No signup — process 2 files free</span>
+                  </div>
                 </div>
                 <p className="text-sm text-slate-400 font-medium max-w-md text-balance text-center">
-                  Create an account to save your CV drafts and unlock unlimited processing. Your actual document data is never stored.
+                  Your actual document data is never stored on our servers.
                 </p>
               </div>
             </div>
