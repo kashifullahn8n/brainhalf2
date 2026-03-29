@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
@@ -153,28 +153,9 @@ const KineticHeading: React.FC<{ text: string; className?: string }> = ({ text, 
   );
 };
 
-/* ─── hero rotating labels ─── */
-const HERO_LABELS = ['AI-Powered', 'ATS-Ready', 'Privacy-First'];
-
 /* ─── main ─── */
 const Landing: React.FC = () => {
   const navigate = useNavigate();
-  const [heroLabelIdx, setHeroLabelIdx] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => setHeroLabelIdx(i => (i + 1) % HERO_LABELS.length), 3000);
-    return () => clearInterval(id);
-  }, []);
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"]
-  });
-
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, 200]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, -150]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [0, 10]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
   const faqs = [
     {
@@ -205,34 +186,47 @@ const Landing: React.FC = () => {
 
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map(f => ({
-      "@type": "Question",
-      "name": f.q,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": f.a
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Brainhalf",
+        "url": "https://brainhalf.com",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(f => ({
+          "@type": "Question",
+          "name": f.q,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": f.a
+          }
+        }))
       }
-    }))
+    ]
   };
 
   return (
-    <div className="min-h-screen text-slate-900 bg-slate-50 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+    <main className="min-h-screen text-slate-900 bg-slate-50 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
       <SEO
         title="AI Career Productivity Suite"
-        description="Brain Half is an AI-powered platform for career success. Build ATS-ready resumes, redact sensitive PDF data, and extract document insights instantly. Premium tools, free."
+        description="Brainhalf is an AI-powered platform for career success. Build ATS-ready resumes, redact sensitive PDF data, and extract document insights instantly. Premium tools, free."
         structuredData={structuredData}
       />
 
       {/* Modern Background */}
-      <div className="fixed inset-0 pointer-events-none z-0 mesh-gradient" />
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]" style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3Base-filter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-      }} />
+      <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white via-slate-50 to-slate-100" />
 
       <div className="relative z-10">
         {/* ═══ HERO ═══ */}
-        <section ref={heroRef} className="relative min-h-[90vh] flex items-center justify-center px-6 overflow-hidden pt-20">
+        <header className="relative min-h-[90vh] flex items-center justify-center px-6 overflow-hidden pt-20">
           <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-12 items-center">
             <div className="relative z-20 text-center lg:text-left">
               <motion.div
@@ -368,10 +362,10 @@ const Landing: React.FC = () => {
               </div>
             </motion.div>
           </div>
-        </section>
+        </header>
 
         {/* ═══ BENTO TOOLS GRID ═══ */}
-        <section className="px-6 py-32 max-w-7xl mx-auto">
+        <section id="features" className="px-6 py-32 max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
             <div>
               <motion.div {...fadeUp(0)} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest mb-6">
@@ -400,17 +394,12 @@ const Landing: React.FC = () => {
                   {...fadeUp(i * 0.1)}
                   onClick={() => navigate(tool.path)}
                   className={cn(
-                    "bento-card group p-10 cursor-pointer flex flex-col justify-between",
+                    "bento-card group p-10 cursor-pointer flex flex-col justify-between transition-colors bg-white/40 hover:bg-white/60 backdrop-blur-xl border border-slate-200/50 shadow-xl shadow-slate-200/20",
                     isLarge ? "md:col-span-2 md:row-span-2 lg:col-span-3 lg:row-span-2" : "",
                     isMedium ? "md:col-span-2 lg:col-span-3" : "md:col-span-2 lg:col-span-2"
                   )}
-                  onMouseMove={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-                  }}
                 >
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-white/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="relative z-10">
                     <div className={cn(
@@ -447,8 +436,8 @@ const Landing: React.FC = () => {
         </section>
 
         {/* ═══ KINETIC PREVIEW ═══ */}
-        <section className="px-6 py-32 bg-slate-900 relative overflow-hidden">
-          <div className="absolute inset-0 mesh-gradient opacity-20" />
+        <section id="assistant" className="px-6 py-32 bg-slate-900 relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-slate-800 to-slate-900 opacity-50" />
           <div className="max-w-7xl mx-auto relative z-10">
             <div className="grid lg:grid-cols-2 gap-20 items-center">
               <div>
@@ -545,7 +534,7 @@ const Landing: React.FC = () => {
         </section>
 
         {/* ═══ PREMIUM PLANS ═══ */}
-        <section className="px-6 py-32 max-w-7xl mx-auto">
+        <section id="pricing" className="px-6 py-32 max-w-7xl mx-auto">
           <div className="text-center mb-20">
             <motion.div {...fadeUp(0)} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest mb-6 border border-emerald-100">
                No Hidden Fees
@@ -672,9 +661,9 @@ const Landing: React.FC = () => {
         <section className="px-6 py-32 max-w-7xl mx-auto">
           <motion.div
             {...fadeUp(0)}
-            className="relative rounded-[4rem] overflow-hidden text-center px-8 py-24 sm:py-32 bg-slate-900 shadow-3xl group"
+            className="relative rounded-[4rem] overflow-hidden text-center px-8 py-24 sm:py-32 bg-slate-900 shadow-3xl shadow-emerald-900/20 group"
           >
-            <div className="absolute inset-0 mesh-gradient opacity-20 transition-opacity duration-700 group-hover:opacity-40" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/40 via-slate-900 to-slate-900 transition-opacity duration-700 group-hover:opacity-80" />
             <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-50" />
 
             <div className="relative z-10 max-w-3xl mx-auto">
@@ -716,7 +705,7 @@ const Landing: React.FC = () => {
           </motion.div>
         </section>
       </div>
-    </div>
+    </main>
   );
 };
 
