@@ -30,6 +30,7 @@ const BlogDetail = lazy(() => import('./pages/Blog/BlogDetail').then(m => ({ def
 const BlogAdmin = lazy(() => import('./pages/Blog/BlogAdmin').then(m => ({ default: m.BlogAdmin })));
 const BlogEditor = lazy(() => import('./pages/Blog/BlogEditor').then(m => ({ default: m.BlogEditor })));
 const AIDocIntelligence = lazy(() => import('./pages/AIDocIntelligence'));
+const About = lazy(() => import('./pages/About'));
 
 const LoadingSpinner = () => (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
@@ -130,6 +131,7 @@ function App() {
                 <Route path="privacy" element={<PrivacyPolicy />} />
                 <Route path="disclaimer" element={<Disclaimer />} />
                 <Route path="contact-us" element={<Contact />} />
+                <Route path="about" element={<About />} />
                 <Route path="profile" element={<Profile />} />
 
                 {/* Public Blog */}

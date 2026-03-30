@@ -25,6 +25,7 @@ const ROUTES = [
   '/ai-document-intelligence',
   '/blogs',
   '/contact-us',
+  '/about',
   '/login',
   '/register',
   '/terms',

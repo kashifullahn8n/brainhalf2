@@ -18,10 +18,10 @@ import { analytics } from '../lib/analytics';
 /* ─────────────────────────────────────────────────────── */
 
 const NAV_LINKS = [
-  { label: 'Tools',   href: '#tools'    },
-  { label: 'Pricing', href: '#pricing'  },
-  { label: 'Blog',    href: '/blogs'    },
-  { label: 'About',   href: '/contact-us' },
+  { label: 'Tools',   href: '#tools'   },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Blog',    href: '/blogs'   },
+  { label: 'About',   href: '/about'   },
 ];
 
 const TOOLS = [
