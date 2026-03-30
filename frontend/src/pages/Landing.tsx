@@ -35,23 +35,23 @@ const TOOLS = [
   {
     icon: LayoutTemplate,
     title: 'Data Extractor',
-    desc: 'Parse any PDF or image into structured, editable data with AI-powered OCR.',
-    path: '/extractor',
+    desc: 'Extract structured data from any PDF or image in seconds — powered by AI OCR.',
+    path: '/extract-data-from-pdf-ai',
     color: 'violet',
     gradient: 'from-violet-500 to-purple-600',
   },
   {
     icon: Library,
     title: 'PDF Merger',
-    desc: 'Combine multiple PDFs into one clean, organized document effortlessly.',
-    path: '/pdf-merger',
+    desc: 'Merge PDFs in 2 seconds — 100% private, no uploads stored.',
+    path: '/merge-pdf-online-free',
     color: 'orange',
     gradient: 'from-orange-500 to-amber-600',
   },
   {
     icon: Shield,
     title: 'PII Redactor',
-    desc: 'Permanently erase hidden sensitive data (like metadata, hidden text, and author tags) so it can never be recovered.',
+    desc: 'Permanently erase hidden sensitive data so it can never be recovered.',
     path: '/redaction-tool',
     color: 'rose',
     gradient: 'from-rose-500 to-red-600',
@@ -59,8 +59,8 @@ const TOOLS = [
   {
     icon: Search,
     title: 'Doc to PDF',
-    desc: 'Convert Word, PowerPoint and other documents to professional PDFs.',
-    path: '/document-to-pdf',
+    desc: 'Convert DOCX or PPT to PDF instantly without losing your formatting.',
+    path: '/convert-docx-to-pdf-fast',
     color: 'cyan',
     gradient: 'from-cyan-500 to-blue-600',
   },
@@ -313,9 +313,29 @@ const Landing: React.FC = () => {
                    <Fingerprint size={16} /> Privacy Certified
                 </div>
               </motion.div>
+                {/* ═══ TRUST SIGNALS (CRITICAL PROOF) ═══ */}
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1 }}
+                  className="mt-12 pt-8 border-t border-slate-200/50 flex flex-wrap items-center justify-center lg:justify-start gap-6"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                    <ShieldCheck size={18} className="text-emerald-500" />
+                    <span>Files auto-deleted after 1 hour</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                    <Users size={18} className="text-blue-500" />
+                    <span>Used by 10,000+ professionals</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                    <Lock size={18} className="text-violet-500" />
+                    <span>256-bit AES Encryption</span>
+                  </div>
+                </motion.div>
             </div>
 
-            {/* Value Proposition: Before/After Visual */}
+            {/* Before/After CV Component */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -325,39 +345,41 @@ const Landing: React.FC = () => {
               <div className="absolute inset-0 bg-emerald-500/10 blur-[100px] rounded-full" />
               
               {/* BEFORE CARD */}
-              <div className="relative p-8 bg-white/40 backdrop-blur-xl rounded-3xl border border-slate-200 shadow-xl opacity-75 hover:opacity-100 transition-all cursor-default">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 bg-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-full">
-                    Before Brainhalf
-                  </span>
+              <div className="relative p-8 bg-white/40 backdrop-blur-xl rounded-[2rem] border border-slate-200 shadow-xl opacity-75 hover:opacity-100 transition-all cursor-default group transform hover:-rotate-2 hover:-translate-y-2 duration-500">
+                <div className="flex items-center justify-between mb-6">
+                  <span className="text-xs font-black text-rose-500 uppercase tracking-widest bg-rose-50 px-3 py-1 rounded-full border border-rose-100">Original draft</span>
                   <div className="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-widest">
-                    <ZapOff size={14} /> 32% ATS Match
+                    <ZapOff size={14} /> 32% ATS Score
                   </div>
                 </div>
-                <p className="text-slate-500 text-lg line-through decoration-rose-300 decoration-2">
+                <p className="text-slate-500 text-lg line-through decoration-rose-300 decoration-2 italic font-medium">
                   "Managed sales team and handled various client accounts for the quarter."
                 </p>
-                <div className="mt-5 w-1/3 h-1.5 bg-rose-200 rounded-full" />
+                <div className="mt-6 flex items-center gap-2">
+                  <div className="h-1.5 w-1/3 bg-rose-200 rounded-full" />
+                  <div className="h-1.5 w-2/3 bg-slate-100 rounded-full" />
+                </div>
               </div>
 
               {/* AFTER CARD */}
-              <div className="relative p-8 bg-slate-900 rounded-3xl border border-emerald-500/30 shadow-2xl shadow-emerald-500/20 transform hover:-translate-y-2 transition-transform duration-500 cursor-default">
+              <div className="relative p-8 bg-slate-900 rounded-[2rem] border border-emerald-500/30 shadow-2xl shadow-emerald-500/20 transform hover:-translate-y-2 transition-transform duration-500 cursor-default">
                 <div className="absolute -top-3 -right-3 text-emerald-400 bg-slate-900 border border-emerald-500/30 w-10 h-10 rounded-full flex items-center justify-center shadow-xl">
                   <Sparkles size={18} />
                 </div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-emerald-500/20">
+                <div className="flex items-center justify-between mb-6">
+                  <span className="flex items-center gap-1.5 text-xs font-black text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
                     AI-Enhanced
                   </span>
                   <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-widest">
                     <CheckCircle2 size={14} /> 94% ATS Match
                   </div>
                 </div>
-                <p className="text-white text-lg font-medium leading-relaxed">
-                  "Orchestrated a cross-functional <span className="text-emerald-400">sales squad of 12</span>, driving a <span className="text-emerald-400">34% surge in annual recurring revenue</span> and smashing targets by $2.1M."
+                <p className="text-white leading-relaxed font-medium">
+                  "Led a cross-functional sales squad of 12, driving a <span className="text-emerald-400 font-bold bg-emerald-500/10 px-1 rounded">34% YoY revenue growth</span> and exceeding Q4 targets by $2.1M."
                 </p>
-                <div className="mt-8 flex gap-2 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                  <motion.div initial={{ width: 0 }} animate={{ width: '94%' }} transition={{ duration: 1.5, delay: 1, ease: "easeOut" }} className="h-full bg-emerald-500" />
+                <div className="mt-6 flex items-center gap-2">
+                  <div className="h-1.5 w-[94%] bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" />
+                  <div className="h-1.5 w-[6%] bg-slate-800 rounded-full" />
                 </div>
               </div>
             </motion.div>
@@ -554,7 +576,7 @@ const Landing: React.FC = () => {
                 price: '$0',
                 period: 'Always Free',
                 desc: 'Quick tools for immediate needs.',
-                features: ['Process 2 files per tool', 'Access all 8 templates', 'No account required', 'Secure browser processing'],
+                features: ['Process 2 files per tool', 'Access all 8 templates', 'No account required', 'Files auto-deleted after 1h'],
                 cta: 'Start Now',
                 popular: false
               },
@@ -568,12 +590,12 @@ const Landing: React.FC = () => {
                 popular: true
               },
               {
-                tier: 'Enterprise',
-                price: 'Custom',
-                period: '',
-                desc: 'Scalable document workflows.',
-                features: ['Bulk data extraction', 'Custom schema building', 'Team collaboration', 'API Access', 'Dedicated support'],
-                cta: 'Contact Sales',
+                tier: 'Growth Loop',
+                price: 'Free',
+                period: 'Referral Invite',
+                desc: 'Unlock premium AI lifetime access.',
+                features: ['Invite 3 friends to Brainhalf', 'Unlock Unlimited AI Credits', 'Remove Brainhalf watermarks', 'Lifetime Elite access', 'Priority feature requests'],
+                cta: 'Copy Invite Link',
                 popular: false
               }
             ].map((plan, i) => (

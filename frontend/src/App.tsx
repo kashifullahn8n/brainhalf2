@@ -114,12 +114,15 @@ function App() {
                 
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="extractor" element={<Extractor />} />
+                <Route path="extract-data-from-pdf-ai" element={<Extractor />} />
                 <Route path="cv-builder" element={<CVBuilderRoot />}>
                   <Route index element={<CVGallery />} />
                   <Route path="edit" element={<CVEditor />} />
                 </Route>
                 <Route path="pdf-merger" element={<PDFMerger />} />
+                <Route path="merge-pdf-online-free" element={<PDFMerger />} />
                 <Route path="document-to-pdf" element={<DocToPDF />} />
+                <Route path="convert-docx-to-pdf-fast" element={<DocToPDF />} />
                 <Route path="redaction-tool" element={<RedactionTool />} />
                 <Route path="ai-document-intelligence" element={<AIDocIntelligence />} />
                 
