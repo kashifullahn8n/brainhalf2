@@ -1,0 +1,26 @@
+{
+  "header": {
+    "home": "Home",
+    "products": "Products",
+    "about": "About",
+    "blog": "Blog",
+    "login": "Sign In",
+    "getStarted": "Get Started Free"
+  },
+  "footer": {
+    "mission": "The AI-powered career and document productivity suite.",
+    "tools": "Tools",
+    "company": "Company",
+    "legal": "Legal",
+    "rights": "All rights reserved.",
+    "processed": "Processed in ephemeral memory"
+  },
+  "hero": {
+    "badge": "No login required to try",
+    "headline": "Master Your Career Path with",
+    "headlineHighlight": "AI-Powered Intelligence",
+    "subhead": "Build elite, ATS-optimized CVs. Secure your identity through precise PII redaction. Seamlessly extract data and manage documents locally.",
+    "primaryCTA": "Get Started Free",
+    "secondaryCTA": "Explore Tools"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "header": {
+    "home": "Inicio",
+    "products": "Productos",
+    "about": "Nosotros",
+    "blog": "Blog",
+    "login": "Iniciar Sesión",
+    "getStarted": "Comenzar Gratis"
+  },
+  "footer": {
+    "mission": "La suite de productividad de documentos y carreras impulsada por IA.",
+    "tools": "Herramientas",
+    "company": "Empresa",
+    "legal": "Legal",
+    "rights": "Todos los derechos reservados.",
+    "processed": "Procesado en memoria efímera"
+  },
+  "hero": {
+    "badge": "No requiere inicio de sesión para probar",
+    "headline": "Domina tu Carrera con",
+    "headlineHighlight": "Inteligencia Artificial",
+    "subhead": "Construye CVs élite y optimizados para ATS. Asegura tu identidad con redacción PII precisa. Extrae datos y gestiona documentos fácilmente.",
+    "primaryCTA": "Comenzar Gratis",
+    "secondaryCTA": "Explorar Herramientas"
+  }
+}

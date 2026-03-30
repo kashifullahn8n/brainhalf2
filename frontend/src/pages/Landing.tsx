@@ -4,12 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import {
-  Bot, FileText, LayoutTemplate, Library,
-  Shield, ArrowRight, Lock, Star, Check, Sparkles,
-  Users, ChevronRight, Briefcase,
-  ShieldCheck, CheckCircle2, ZapOff, Search, Brain,
-  User, Zap, FileOutput, Globe
+  ArrowRight, Shield, Zap, FileText, CheckCircle2, ChevronRight, User, Star, Quote, ArrowUpRight, Search, LayoutTemplate, PenTool, Bot, Library, Lock, Check, Sparkles, Users, Briefcase, ShieldCheck, ZapOff, Brain, FileOutput, Globe
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { cn } from '../lib/utils';
 import { analytics } from '../lib/analytics';
 
@@ -94,14 +91,25 @@ const TrustBar: React.FC = () => (
 /* ─────────────────────────────────────────────────────── */
 const Landing: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const faqs = [
-    { q: 'Is Brainhalf really free?',          a: 'Yes. Brainhalf offers a generous free tier for all tools. Guest users can process up to 2 files per tool without any account. Creating a free account unlocks unlimited usage and the ability to save CV drafts.' },
-    { q: 'Is my data secure?',                  a: 'Absolutely. All documents are processed in ephemeral server memory. We never store your files — they are permanently deleted within the same request lifecycle. We also use 256-bit AES encryption in transit.' },
-    { q: 'How does the AI CV builder work?',    a: 'Our AI Career Strategist analyzes your experience and rewrites your bullet points to be ATS-optimized, metrics-driven, and impactful. It uses the latest large language models to articulate your achievements with precision.' },
-    { q: 'What is the benefit of signing up?',  a: 'Registered users unlock unlimited tool usage, CV draft storage, full AI Career Strategist sessions, priority processing, and access to their entire document history.' },
-    { q: 'Can I use Brainhalf on mobile?',      a: 'Yes. Brainhalf is fully responsive and touch-optimized. You can build your CV or merge PDFs directly from your phone or tablet.' },
-    { q: 'How accurate is the Data Extractor?', a: 'Our AI-powered OCR consistently achieves 98%+ accuracy on standard business documents, invoices, and resumes. You can also define a custom JSON schema to ensure data is structured exactly how you need it.' },
+    { q: 'Is Brainhalf really free to use?', a: 'Yes. Brainhalf operates on a generous freemium model. All core tools—including the CV Builder, PDF Merger, Data Extractor, and PII Redactor—are free to use. Premium AI usage is subject to fair-use rate limits.' },
+    { q: 'Is my uploaded data secure and private?', a: 'Absolute privacy is our core architectural principle. We utilize Zero Data Persistence for all guest uploads. Documents are processed entirely in ephemeral server memory and permanently purged within 1 hour or immediately after processing.' },
+    { q: 'Are my files used to train your AI models?', a: 'No. Brainhalf enforces a strict "Zero Data Training" policy. Your resumes, job descriptions, and personal documents are never used, analyzed, or stored for the purpose of training machine learning or LLM models.' },
+    { q: 'How does the AI CV Builder actually work?', a: 'Our AI Career Strategist engine reads your existing experience, cross-references it with your target job description, and rewrites your bullet points to be highly metric-driven and optimized for Applicant Tracking Systems (ATS). It focuses on impact, not fluff.' },
+    { q: 'Is the ATS scoring system accurate?', a: 'Our ATS scoring algorithm is modeled on standard parser mechanics used by leading HR platforms (like Workday and Taleo). While no tool can guarantee a 100% score across every proprietary system, our AI ensures your CV hits the critical keyword, formatting, and density thresholds required to pass screeners.' },
+    { q: 'Do you add watermarks to free PDF output?', a: 'No. Unlike many legacy competitors, Brainhalf will never stamp watermarks on your professional documents. Your output remains clean, unbranded, and perfectly formatted.' },
+    { q: 'What is the maximum file size limit?', a: 'Guest users can upload files up to 10MB per tool. Registered (free) account holders enjoy bulk processing and limits up to 25MB per document. For enterprise APIs, please contact support.' },
+    { q: 'What is the difference between Guest and Registered accounts?', a: 'Guest accounts allow rapid, anonymous usage with strict 1-hour data deletion and lower rate limits. Registered (free) accounts unlock unlimited CV storage, higher file size limits, saved document histories, and priority AI processing.' },
+    { q: 'Where is my data hosted internationally?', a: 'Our underlying infrastructure is powered by Amazon Web Services (AWS) running in the ap-southeast-1 (Singapore) region. This ensures rapid global delivery while complying with EU GDPR, California CCPA, and strict Asian privacy frameworks.' },
+    { q: 'Will you introduce paid pricing plans in the future?', a: 'Yes. While our core productivity suite will remain free forever, we will introduce a "Professional" tier for power users requiring bulk enterprise processing, API access, advanced LLM models, and dedicated team collaboration spaces.' },
+    { q: 'What is your refund policy for future paid tiers?', a: 'For any future paid plans, Brainhalf will offer a strict 7-day, no-questions-asked refund policy for your first subscription cycle. We believe in earning your trust, not locking you in.' },
+    { q: 'How does the "PII Redactor" tool work?', a: 'The redactor uses advanced Named Entity Recognition (NER) to scan PDFs for Personally Identifiable Information (SSNs, phone numbers, addresses, emails). Rather than just drawing a black box over the text, it fundamentally permanently deletes the underlying vector data from the PDF structure.' },
+    { q: 'If I delete my account, what happens to my saved CVs?', a: 'Account deletion triggers an immediate cascade purge. All associated CVs, extraction templates, and metadata are permanently wiped from our active databases, leaving zero footprint.' },
+    { q: 'Does Brainhalf support international languages?', a: 'Our AI engine is fluent in over 40 languages, including Spanish, French, German, Urdu, and Arabic. However, our primary interface and advanced ATS-scoring algorithms are currently optimized for English.' },
+    { q: 'Can I extract tabular data from scanned images?', a: 'Yes. Our Data Extractor tool features built-in OCR (Optical Character Recognition) capable of parsing dense tabular data, receipts, and invoices into cleanly structured CSV or JSON formats.' },
+    { q: 'How do I contact customer support?', a: 'You can reach our technical support team directly by emailing support@brainhalf.com. Registered users receive priority queueing.' }
   ];
 
   const structuredData = {
@@ -169,7 +177,7 @@ const Landing: React.FC = () => {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-6"
                 >
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Now in Beta — Completely Free
+                  {t('hero.badge')}
                 </motion.div>
 
                 <motion.h1
@@ -178,8 +186,8 @@ const Landing: React.FC = () => {
                   transition={{ duration: 0.7, delay: 0.1 }}
                   className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tighter leading-[1.05] text-slate-900 mb-6"
                 >
-                  Master Your Career<br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">with AI Intelligence</span>
+                  {t('hero.headline')}<br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">{t('hero.headlineHighlight')}</span>
                 </motion.h1>
 
                 <motion.p
@@ -188,8 +196,7 @@ const Landing: React.FC = () => {
                   transition={{ duration: 0.7, delay: 0.2 }}
                   className="text-lg sm:text-xl text-slate-500 font-medium leading-relaxed max-w-xl mx-auto lg:mx-0 mb-10"
                 >
-                  Build ATS-ready CVs, extract document data, merge PDFs,
-                  and permanently erase sensitive information — all in one private, secure suite.
+                  {t('hero.subhead')}
                 </motion.p>
 
                 {/* CTAs — Fat Finger Rule: min-h-[52px] */}
@@ -205,7 +212,7 @@ const Landing: React.FC = () => {
                     aria-label="Start building your CV for free"
                   >
                     <span className="relative z-10 flex items-center gap-2.5">
-                      Start Building Free
+                      {t('hero.primaryCTA')}
                       <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                     </span>
                     <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -216,7 +223,7 @@ const Landing: React.FC = () => {
                     className="min-h-[52px] px-8 py-3 border-2 border-slate-200 text-slate-700 font-black text-sm rounded-2xl hover:bg-slate-50 hover:border-slate-300 active:scale-95 transition-all"
                     aria-label="Try guest mode — no account needed"
                   >
-                    Try Guest Mode
+                    {t('hero.secondaryCTA')}
                   </button>
                 </motion.div>
 

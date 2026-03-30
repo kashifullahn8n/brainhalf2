@@ -1,0 +1,26 @@
+{
+  "header": {
+    "home": "Accueil",
+    "products": "Produits",
+    "about": "À Propos",
+    "blog": "Blog",
+    "login": "Connexion",
+    "getStarted": "Commencer Gratuitement"
+  },
+  "footer": {
+    "mission": "La suite de productivité de carrière et de documents propulsée par l'IA.",
+    "tools": "Outils",
+    "company": "Entreprise",
+    "legal": "Légal",
+    "rights": "Tous droits réservés.",
+    "processed": "Traité en mémoire éphémère"
+  },
+  "hero": {
+    "badge": "Aucun compte requis pour essayer",
+    "headline": "Maîtrisez Votre Carrière avec",
+    "headlineHighlight": "l'Intelligence Artificielle",
+    "subhead": "Créez des CV d'élite optimisés pour les systèmes ATS (logiciel de tri). Sécurisez votre identité. Extrayez des données en toute simplicité.",
+    "primaryCTA": "Commencer Gratuitement",
+    "secondaryCTA": "Explorer les Outils"
+  }
+}

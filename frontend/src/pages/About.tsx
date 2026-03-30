@@ -53,11 +53,10 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string }> = 
 
 const TEAM = [
   {
-    initials: 'KU',
-    name: 'Kashif Ullah',
-    role: 'Founder & Lead Engineer',
-    location: 'Peshawar, Pakistan',
-    bio: 'Full-stack engineer and AI enthusiast who built Brainhalf to solve a real problem he faced: expensive, privacy-invasive tools that made document work harder than it needed to be.',
+    initials: 'BH',
+    name: 'Brainhalf Engineering',
+    role: 'Core Engineering Team',
+    bio: 'A collective of engineers and AI researchers dedicated to building high-performance, privacy-focused productivity tools for the modern workforce.',
     gradient: 'from-emerald-400 to-teal-500',
   },
 ];
@@ -69,8 +68,8 @@ const About: React.FC = () => {
   return (
     <>
       <SEO
-        title="About Us — Kashif Ullah & the Brainhalf Story"
-        description="Learn about Brainhalf's mission to build privacy-first, AI-powered career and document tools for professionals worldwide. Founded in Pakistan, built for the world."
+        title="About Us — The Brainhalf Story"
+        description="Learn about Brainhalf's mission to build privacy-first, AI-powered career and document tools for professionals worldwide."
         canonical="/about"
       />
 
@@ -88,7 +87,7 @@ const About: React.FC = () => {
               transition={{ duration: 0.5 }}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-6"
             >
-              <MapPin size={12} /> Made in Pakistan · Built for the World
+              <Globe size={12} /> Built for the Modern Professional
             </motion.div>
 
             <motion.h1
@@ -126,26 +125,23 @@ const About: React.FC = () => {
               <div className="relative bg-slate-900 rounded-3xl p-10 shadow-2xl shadow-emerald-900/20">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-black text-xl shadow-lg">
-                    KU
+                    BH
                   </div>
                   <div>
-                    <div className="text-white font-black text-lg">Kashif Ullah</div>
-                    <div className="text-slate-400 text-sm font-medium">Founder & Lead Engineer</div>
-                    <div className="flex items-center gap-1 text-slate-500 text-xs font-medium mt-1">
-                      <MapPin size={11} /> Peshawar, Pakistan
-                    </div>
+                    <div className="text-white font-black text-lg">Brainhalf</div>
+                    <div className="text-slate-400 text-sm font-medium">Core Platform</div>
                   </div>
                 </div>
 
                 <blockquote className="text-slate-300 text-base leading-relaxed font-medium italic border-l-2 border-emerald-500 pl-5">
-                  "I was a student paying for five different SaaS subscriptions just to manage my job applications,
-                  convert documents, and protect my personal data. Every tool was over-priced, privacy-invasive,
-                  and unnecessarily complex. I built Brainhalf because I believed one intelligent, private, and
-                  free suite could replace all of them."
+                  "Professionals are paying for multiple different SaaS subscriptions just to manage job applications,
+                  convert documents, and protect personal data. Every tool feels over-priced, privacy-invasive,
+                  and unnecessarily complex. Brainhalf was built because we believe one intelligent, private, and
+                  free suite can replace all of them."
                 </blockquote>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  {['Full-Stack Engineer', 'AI Enthusiast', 'Open Web Believer'].map(tag => (
+                  {['AI Innovation', 'Privacy-First', 'Open Platform'].map(tag => (
                     <span key={tag} className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-400 text-xs font-bold uppercase tracking-wider">
                       {tag}
                     </span>
@@ -161,26 +157,25 @@ const About: React.FC = () => {
               </motion.div>
 
               <motion.h2 {...fadeUp(0.08)} className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tighter mb-6">
-                From a student's frustration to a global platform.
+                From an industry frustration to a global platform.
               </motion.h2>
 
               <div className="space-y-5 text-slate-600 font-medium leading-relaxed">
                 <motion.p {...fadeUp(0.12)}>
-                  Brainhalf was founded in 2025 by Kashif Ullah, a full-stack engineer and AI researcher based
-                  in Peshawar, Pakistan. The idea was born out of a personal frustration: the tools professionals
-                  relied on for career-building and document management were fragmented, expensive, and collected
-                  far more data than they needed.
+                  Brainhalf was founded with a singular focus: the tools professionals
+                  rely on for career-building and document management are fragmented, expensive, and collect
+                  far more data than they need.
                 </motion.p>
                 <motion.p {...fadeUp(0.16)}>
-                  Kashif set out to build a single, cohesive platform with a non-negotiable constraint:
+                  We set out to build a cohesive platform with a non-negotiable constraint:
                   <strong className="text-slate-900"> complete privacy</strong>. No document storage. No data
                   brokering. No surveillance capitalism. Every file you upload is processed in memory and
                   discarded the moment the operation is complete.
                 </motion.p>
                 <motion.p {...fadeUp(0.20)}>
                   Today, Brainhalf is used by job seekers, HR professionals, lawyers, academics, and small
-                  businesses in over 40 countries. What started as a side project to solve one person's
-                  problem has become a trusted platform for professionals worldwide.
+                  businesses globally. What started as an experiment to solve everyday workflow friction
+                  has become a trusted platform for professionals worldwide.
                 </motion.p>
               </div>
             </div>
@@ -257,57 +252,6 @@ const About: React.FC = () => {
           </div>
         </section>
 
-        {/* ══════════════ WHY PAKISTAN ══════════════ */}
-        <section className="px-4 sm:px-6 py-20 max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <motion.div {...fadeUp(0)} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black uppercase tracking-widest mb-6">
-                <Globe size={11} /> Built in Pakistan
-              </motion.div>
-              <motion.h2 {...fadeUp(0.08)} className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tighter mb-6">
-                Why it matters where we build from.
-              </motion.h2>
-              <div className="space-y-5 text-slate-600 font-medium leading-relaxed">
-                <motion.p {...fadeUp(0.12)}>
-                  Pakistan has millions of talented, driven professionals competing in a global economy — but
-                  many SaaS products are priced for Western markets. Brainhalf was built with a deep understanding
-                  of this disparity: premium tools must be free at the core to truly level the playing field.
-                </motion.p>
-                <motion.p {...fadeUp(0.16)}>
-                  Being headquartered outside the Silicon Valley bubble also shapes our product philosophy.
-                  We do not optimize for engagement metrics or data collection. We optimize for
-                  <strong className="text-slate-900"> real utility and genuine trust.</strong>
-                </motion.p>
-                <motion.p {...fadeUp(0.2)}>
-                  Our infrastructure — hosted on AWS — is globally distributed to ensure fast response times
-                  for every user, from Karachi to Copenhagen, from Nairobi to New York.
-                </motion.p>
-              </div>
-            </div>
-
-            {/* Stats block */}
-            <motion.div {...fadeUp(0.1)} className="grid grid-cols-2 gap-5">
-              {[
-                { stat: '40+',  label: 'Countries Served',           color: 'emerald' },
-                { stat: '7+',   label: 'AI-Powered Tools',           color: 'blue'    },
-                { stat: '100%', label: 'Privacy-First Architecture',  color: 'violet'  },
-                { stat: 'Free', label: 'Forever at the Core',         color: 'amber'   },
-              ].map((s, i) => {
-                const c = COLOR_MAP[s.color] || COLOR_MAP.emerald;
-                return (
-                  <motion.div
-                    key={s.label}
-                    {...fadeUp(i * 0.06)}
-                    className={`p-8 rounded-3xl border ${c.border} bg-white`}
-                  >
-                    <div className={`text-4xl font-black mb-2 ${c.text}`}>{s.stat}</div>
-                    <div className="text-xs font-black uppercase tracking-widest text-slate-400">{s.label}</div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </div>
-        </section>
 
         {/* ══════════════ TEAM ══════════════ */}
         <section className="px-4 sm:px-6 py-20 bg-slate-50">
@@ -336,10 +280,7 @@ const About: React.FC = () => {
                     {member.initials}
                   </div>
                   <h3 className="text-xl font-black text-slate-900 mb-1">{member.name}</h3>
-                  <p className="text-sm font-bold text-emerald-600 mb-1">{member.role}</p>
-                  <div className="flex items-center justify-center gap-1 text-slate-400 text-xs font-medium mb-5">
-                    <MapPin size={11} /> {member.location}
-                  </div>
+                  <p className="text-sm font-bold text-emerald-600 mb-5">{member.role}</p>
                   <p className="text-sm text-slate-500 font-medium leading-relaxed">{member.bio}</p>
                 </motion.div>
               ))}

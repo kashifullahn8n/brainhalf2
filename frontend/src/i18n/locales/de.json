@@ -1,0 +1,26 @@
+{
+  "header": {
+    "home": "Startseite",
+    "products": "Produkte",
+    "about": "Über uns",
+    "blog": "Blog",
+    "login": "Anmelden",
+    "getStarted": "Kostenlos Starten"
+  },
+  "footer": {
+    "mission": "Die KI-gestützte Produktivitätssuite für Karriere und Dokumente.",
+    "tools": "Werkzeuge",
+    "company": "Unternehmen",
+    "legal": "Rechtliches",
+    "rights": "Alle Rechte vorbehalten.",
+    "processed": "In ephemerem Speicher verarbeitet"
+  },
+  "hero": {
+    "badge": "Kein Login zum Testen erforderlich",
+    "headline": "Karriere meistern mit",
+    "headlineHighlight": "KI-gestützter Intelligenz",
+    "subhead": "Erstellen Sie erstklassige, ATS-optimierte Lebensläufe. Sichern Sie Ihre Identität durch präzise PII-Schwärzung (Daten). Extrahieren Sie Daten mühelos.",
+    "primaryCTA": "Kostenlos Starten",
+    "secondaryCTA": "Werkzeuge Entdecken"
+  }
+}

@@ -96,9 +96,12 @@ const AdminRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   return <>{children}</>;
 };
 
+import { LanguageProvider } from './i18n/LanguageContext';
+
 function App() {
   return (
     <HelmetProvider>
+      <LanguageProvider>
       <LazyMotion features={domAnimation}>
       <BrowserRouter>
         <AuthProvider>
@@ -150,6 +153,7 @@ function App() {
         </AuthProvider>
       </BrowserRouter>
       </LazyMotion>
+      </LanguageProvider>
     </HelmetProvider>
   );
 }
