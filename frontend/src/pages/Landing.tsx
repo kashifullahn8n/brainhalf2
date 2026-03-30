@@ -5,9 +5,10 @@ import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import {
   Bot, FileText, LayoutTemplate, Library,
-  Shield, ArrowRight, Lock,
-  ShieldCheck, Brain,
-  Zap, FileOutput,
+  Shield, ArrowRight, Lock, Star, Check, Sparkles,
+  Users, ChevronRight, Briefcase,
+  ShieldCheck, CheckCircle2, ZapOff, Search, Brain,
+  User, Zap, FileOutput, Globe
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { analytics } from '../lib/analytics';
@@ -72,7 +73,21 @@ const fadeUp = (delay = 0) => ({
 /*  SUB-COMPONENTS                                         */
 /* ─────────────────────────────────────────────────────── */
 
-
+/** Horizontal trust bar */
+const TrustBar: React.FC = () => (
+  <div className="border-y border-slate-100 bg-slate-50/80 py-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        {TRUST_BADGES.map(({ icon: Icon, label }) => (
+          <div key={label} className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <Icon size={14} className="text-emerald-500 shrink-0" />
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
 
 /* ─────────────────────────────────────────────────────── */
 /*  MAIN PAGE                                              */
@@ -120,7 +135,6 @@ const Landing: React.FC = () => {
   };
 
   const handlePrimaryCtaClick = () => {
-    analytics.ctaClick('hero', 'start-building');
     navigate('/cv-builder/edit');
   };
 
@@ -198,7 +212,7 @@ const Landing: React.FC = () => {
                   </button>
 
                   <button
-                    onClick={() => { analytics.ctaClick('hero', 'guest-mode'); navigate('/pdf-merger'); }}
+                    onClick={() => { navigate('/pdf-merger'); }}
                     className="min-h-[52px] px-8 py-3 border-2 border-slate-200 text-slate-700 font-black text-sm rounded-2xl hover:bg-slate-50 hover:border-slate-300 active:scale-95 transition-all"
                     aria-label="Try guest mode — no account needed"
                   >
