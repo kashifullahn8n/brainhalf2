@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Twitter, Linkedin } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const Footer: React.FC = () => {
@@ -60,6 +60,19 @@ export const Footer: React.FC = () => {
             <p className="text-sm leading-relaxed text-slate-500 max-w-xs font-medium">
               {t('footer.mission')}
             </p>
+            
+            {/* Social Links */}
+            <div className="flex items-center gap-4 pt-2">
+              <a href="https://x.com/kashifullah919" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-emerald-400 hover:border-emerald-500/30 transition-all hover:-translate-y-1">
+                <Twitter size={18} />
+              </a>
+              <a href="https://www.linkedin.com/company/brainhalf/?viewAsMember=true" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Company" className="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-emerald-400 hover:border-emerald-500/30 transition-all hover:-translate-y-1">
+                <Linkedin size={18} />
+              </a>
+              <a href="https://www.linkedin.com/in/kashifullah1/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Personal" className="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-emerald-400 hover:border-emerald-500/30 transition-all hover:-translate-y-1">
+                <Linkedin size={18} />
+              </a>
+            </div>
           </div>
 
           {/* Link columns */}

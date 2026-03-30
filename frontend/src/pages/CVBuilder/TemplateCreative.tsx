@@ -15,17 +15,17 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-full min-h-full bg-slate-50 font-sans text-gray-800 flex flex-col">
+    <div className="w-full min-h-full bg-slate-50 font-['Inter'] text-gray-800 flex flex-col">
 
       {/* HEADER */}
-      <div className="bg-gradient-to-r from-teal-500 to-emerald-500 text-white px-10 py-7 flex justify-between">
+      <div className="bg-gradient-to-r from-indigo-600 to-emerald-500 text-white px-10 py-8 flex justify-between items-center">
 
         <div>
-          <h1 className="text-[34px] font-bold">
+          <h1 className="text-[36px] font-bold font-['Space_Grotesk'] tracking-tight">
             {personalInfo.firstName} {personalInfo.lastName}
           </h1>
 
-          <p className="text-[15px] uppercase tracking-widest opacity-90">
+          <p className="text-[15px] uppercase tracking-widest opacity-90 font-['Space_Grotesk'] mt-1">
             {personalInfo.jobTitle}
           </p>
         </div>
@@ -49,7 +49,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
           {personalInfo.summary && (
             <section>
 
-              <h2 className="text-[19px] font-bold border-b pb-1">
+              <h2 className="text-[20px] font-bold font-['Space_Grotesk'] border-b-2 border-slate-200 pb-2 mb-3">
                 Profile
               </h2>
 
@@ -63,14 +63,14 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
           {experience.length > 0 && (
             <section>
 
-              <h2 className="text-[19px] font-bold border-b pb-1">
+              <h2 className="text-[20px] font-bold font-['Space_Grotesk'] border-b-2 border-slate-200 pb-2 mb-4">
                 Experience
               </h2>
 
               <div className="space-y-5 mt-2">
 
                 {experience.slice(0,4).map((exp,i)=>(
-                  <div key={i} className="bg-gray-50 p-6 rounded-lg border">
+                  <div key={i} className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
 
                     <div className="flex justify-between text-[15px] font-semibold">
 
@@ -82,7 +82,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
 
                     </div>
 
-                    <div className="text-teal-600 text-sm font-semibold">
+                    <div className="text-indigo-600 text-[14px] font-bold mt-1">
                       {exp.company}
                     </div>
 
@@ -100,12 +100,12 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
 
           {projects.length > 0 && (
             <section>
-              <h2 className="text-[19px] font-bold border-b pb-1">
+              <h2 className="text-[20px] font-bold font-['Space_Grotesk'] border-b-2 border-slate-200 pb-2 mb-4">
                 Projects
               </h2>
               <div className="space-y-4 mt-2">
                 {projects.map((proj, i) => (
-                  <div key={i} className="bg-emerald-50/30 p-5 rounded-lg border border-emerald-100/50">
+                  <div key={i} className="bg-indigo-50/50 p-6 rounded-xl border border-indigo-100/50">
                     <div className="flex justify-between text-[15px] font-semibold">
                       <span>{proj.name}</span>
                       <span className="text-gray-500 text-sm italic font-normal">
@@ -113,7 +113,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
                       </span>
                     </div>
                     {proj.link && (
-                      <a href={proj.link} target="_blank" rel="noopener noreferrer" className="text-emerald-600 text-[11px] font-bold uppercase tracking-wider block mt-1">
+                      <a href={proj.link} target="_blank" rel="noopener noreferrer" className="text-indigo-600 text-[11px] font-bold uppercase tracking-wider block mt-1 hover:underline">
                         View Project
                       </a>
                     )}
@@ -129,7 +129,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
           {education.length > 0 && (
             <section>
 
-              <h2 className="text-[19px] font-bold border-b pb-1">
+              <h2 className="text-[20px] font-bold font-['Space_Grotesk'] border-b-2 border-slate-200 pb-2 mb-4">
                 Education
               </h2>
 
@@ -145,7 +145,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
                       </span>
                     </div>
 
-                    <div className="text-teal-600 text-sm font-semibold">
+                    <div className="text-indigo-600 text-[14px] font-bold mt-1">
                       {edu.school}
                     </div>
 
@@ -165,7 +165,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
           {skills.length > 0 && (
             <section>
 
-              <h2 className="text-[17px] font-bold mb-2 uppercase">
+              <h2 className="text-[18px] font-bold font-['Space_Grotesk'] mb-3 uppercase tracking-wide">
                 Skills
               </h2>
 
@@ -185,7 +185,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
           {languages.length > 0 && (
             <section>
 
-              <h2 className="text-[17px] font-bold mb-2 uppercase">
+              <h2 className="text-[18px] font-bold font-['Space_Grotesk'] mb-3 uppercase tracking-wide">
                 Languages
               </h2>
 
@@ -201,7 +201,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
           {certifications.length > 0 && (
             <section>
 
-              <h2 className="text-[17px] font-bold mb-2 uppercase">
+              <h2 className="text-[18px] font-bold font-['Space_Grotesk'] mb-3 uppercase tracking-wide">
                 Certifications
               </h2>
 
@@ -228,7 +228,7 @@ const TemplateCreative: React.FC<TemplateProps> = ({ data }) => {
                 {customFields.map((field, i) => (
                   <div key={i} className="flex flex-col gap-1">
                     {field.title && (
-                      <div className="font-bold text-teal-400">
+                      <div className="font-bold text-emerald-400 text-[15px]">
                         {field.title}
                       </div>
                     )}

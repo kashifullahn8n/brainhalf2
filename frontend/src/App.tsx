@@ -129,6 +129,7 @@ function App() {
                 <Route path="convert-docx-to-pdf-fast" element={<DocToPDF />} />
                 <Route path="redaction-tool" element={<RedactionTool />} />
                 <Route path="ai-document-intelligence" element={<AIDocIntelligence />} />
+                <Route path="ai-doc-intelligence" element={<AIDocIntelligence />} />
                 
                 <Route path="terms" element={<TermsOfService />} />
                 <Route path="privacy" element={<PrivacyPolicy />} />

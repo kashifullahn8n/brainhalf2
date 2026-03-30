@@ -14,13 +14,13 @@ const TemplateSidebar: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-full min-h-full bg-white font-sans text-slate-800 flex">
+    <div className="w-full min-h-full bg-white font-['Inter'] text-slate-800 flex">
       {/* Sidebar Column */}
       <div className="w-[38%] bg-slate-900 text-white flex flex-col gap-10 p-10 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-[60px] -mr-24 -mt-24" />
 
         <header className="z-10 flex flex-col gap-4">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tighter">
+          <h1 className="text-4xl font-black font-['Outfit'] leading-tight tracking-tighter">
             {personalInfo.firstName} <br />
             <span className="text-emerald-500">{personalInfo.lastName}</span>
           </h1>

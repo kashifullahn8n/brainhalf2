@@ -63,6 +63,9 @@
     content="Elite, free AI-powered career productivity suite. Build ATS-optimized CVs, extract data with AI OCR, and manage your professional documents securely." />
   <meta name="twitter:image" content="https://brainhalf.com/og-image.png" />
 
+  <!-- Critical Asset Preloads -->
+  <link rel="preload" href="/logo.webp" as="image" type="image/webp" fetchpriority="high" />
+
   <!-- Favicon & Icons -->
   <link rel="icon" type="image/webp" href="/logo.webp" />
   <link rel="apple-touch-icon" href="/logo.webp" />
@@ -114,9 +117,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   
-  <!-- Only load Inter for main UI (other fonts lazy-loaded by CV Editor) -->
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" /></noscript>
+  <!-- Load premium fonts for CV templates alongside Inter and Outfit -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" /></noscript>
 </head>
 
 <body>

@@ -181,14 +181,29 @@ const Landing: React.FC = () => {
                 </motion.div>
 
                 <motion.h1
-                  initial={{ opacity: 0, y: 20 }}
+                  id="hero-headline"
+                  initial={{ opacity: 0.1, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, delay: 0.1 }}
                   className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tighter leading-[1.05] text-slate-900 mb-6"
+                  style={{ willChange: 'opacity, transform' }}
                 >
                   {t('hero.headline')}<br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">{t('hero.headlineHighlight')}</span>
                 </motion.h1>
+
+                {/* Inline script to force immediate paint before React hydrates */}
+                <script dangerouslySetInnerHTML={{
+                  __html: `
+                    requestAnimationFrame(function() {
+                      var headline = document.getElementById('hero-headline');
+                      if(headline) {
+                        headline.style.opacity = '1';
+                        headline.style.transform = 'translateY(0)';
+                      }
+                    });
+                  `
+                }} />
 
                 <motion.p
                   initial={{ opacity: 0, y: 20 }}

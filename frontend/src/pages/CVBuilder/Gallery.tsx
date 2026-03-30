@@ -36,9 +36,9 @@ const CVGallery: React.FC = () => {
     { id: 'creative', name: 'Creative Hub', image: '/thumbnails/creative.png', tag: 'Stand Out', desc: 'Distinctive layout for creative roles.' },
     { id: 'elegant', name: 'Elegant Silk', image: '/thumbnails/elegant.png', tag: 'Minimalist', desc: 'Understated luxury and clean lines.' },
     { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.png', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' },
-    { id: 'minimalist-ivory', name: 'Minimalist Ivory', image: '/thumbnails/modern.png', tag: 'Clean & Simple', desc: 'A timeless, sans-serif design for clarity.' },
-    { id: 'high-impact-tech', name: 'Tech Impact', image: '/thumbnails/professional.png', tag: 'Visual Tech', desc: 'High-contrast design for engineering roles.' },
-    { id: 'sidebar-premium', name: 'Sidebar Premium', image: '/thumbnails/two-column.png', tag: 'Data Rich', desc: 'Two-column layout with performance metrics.' }
+    { id: 'minimalist-ivory', name: 'Minimalist Ivory', image: '/thumbnails/minimalist-ivory.png', tag: 'Clean & Simple', desc: 'A timeless, sans-serif design for clarity.' },
+    { id: 'high-impact-tech', name: 'Tech Impact', image: '/thumbnails/high-impact-tech.png', tag: 'Visual Tech', desc: 'High-contrast design for engineering roles.' },
+    { id: 'sidebar-premium', name: 'Sidebar Premium', image: '/thumbnails/sidebar-premium.png', tag: 'Data Rich', desc: 'Two-column layout with performance metrics.' }
   ];
 
   const faqs = [

@@ -24,8 +24,8 @@ const E = {
   muted: '#7A736A',        /* warm grey             */
   rule: '#D8D0C4',        /* warm light divider    */
   tag: '#EDE8E0',        /* skill tag bg          */
-  serif: "'Georgia', 'Palatino Linotype', serif",
-  sans: "'Trebuchet MS', 'Gill Sans', sans-serif",
+  serif: "'Playfair Display', serif",
+  sans: "'Inter', sans-serif",
 } as const;
 
 /* ── Reusable section heading ── */

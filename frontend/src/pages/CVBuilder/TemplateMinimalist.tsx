@@ -14,9 +14,9 @@ const TemplateMinimalist: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-full min-h-full bg-white font-sans text-slate-800 px-16 py-14 flex flex-col gap-10">
+    <div className="w-full min-h-full bg-white font-['Inter'] text-slate-800 px-16 py-14 flex flex-col gap-10">
       <header className="flex flex-col gap-4 border-b-2 border-slate-100 pb-8">
-        <h1 className="text-5xl font-extrabold tracking-tighter text-slate-900">
+        <h1 className="text-5xl font-black font-['Outfit'] tracking-tighter text-slate-900">
           {personalInfo.firstName} <span className="text-emerald-600">{personalInfo.lastName}</span>
         </h1>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-400">
@@ -24,7 +24,7 @@ const TemplateMinimalist: React.FC<TemplateProps> = ({ data }) => {
           {personalInfo.phone && <span className="flex items-center gap-2">{personalInfo.phone}</span>}
           {personalInfo.address && <span className="flex items-center gap-2">{personalInfo.address}</span>}
         </div>
-        <p className="text-xl font-bold text-slate-700 uppercase tracking-widest">
+        <p className="text-xl font-bold font-['Outfit'] text-slate-700 uppercase tracking-widest">
           {personalInfo.jobTitle}
         </p>
       </header>

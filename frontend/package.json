@@ -61,10 +61,13 @@
     "graceful-fs": "^4.2.11",
     "postcss": "^8.5.6",
     "puppeteer-core": "^24.40.0",
+    "sharp": "^0.34.5",
+    "svgo": "^4.0.1",
     "tailwindcss": "^4.1.18",
     "terser": "^5.46.1",
     "typescript": "^5.9.3",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "vite-plugin-image-optimizer": "^2.0.3"
   },
   "overrides": {
     "react-helmet-async": {

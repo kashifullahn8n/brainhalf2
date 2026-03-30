@@ -14,13 +14,13 @@ const TemplateHighImpact: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-full min-h-full bg-white font-sans text-slate-800 flex flex-col relative overflow-hidden">
+    <div className="w-full min-h-full bg-white font-['Inter'] text-slate-800 flex flex-col relative overflow-hidden">
       {/* Visual Accent */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-slate-900 -mr-32 -mt-32 rotate-45 z-0" />
       <div className="absolute top-0 left-0 w-full h-2 bg-emerald-500 z-10" />
 
       <header className="px-16 pt-20 pb-12 bg-slate-50 relative z-10 border-b border-slate-200">
-        <h1 className="text-6xl font-black text-slate-900 tracking-tighter mb-4">
+        <h1 className="text-6xl font-black font-['Outfit'] text-slate-900 tracking-tighter mb-4">
           {personalInfo.firstName} <span className="text-emerald-600 uppercase tracking-widest text-4xl ml-2">{personalInfo.lastName}</span>
         </h1>
         <div className="flex flex-col gap-1">

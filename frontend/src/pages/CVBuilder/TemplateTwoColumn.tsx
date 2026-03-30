@@ -15,7 +15,7 @@ const TemplateTwoColumn: React.FC<TemplateProps> = ({ data }) => {
   } = data || {} as TemplateProps['data'];
 
   return (
-    <div className="w-full min-h-full bg-slate-50 font-['Zilla_Slab'] text-[10pt] leading-[17px] flex shadow-lg mx-auto overflow-hidden">
+    <div className="w-full min-h-full bg-slate-50 font-['Merriweather'] text-[10pt] leading-[17px] flex shadow-lg mx-auto overflow-hidden">
       {/* LEFT SIDEBAR (44%) */}
       <div className="w-[44%] bg-[#193141] text-white flex flex-col p-[15mm] overflow-hidden">
         {/* Profile Image */}
