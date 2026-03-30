@@ -27,7 +27,7 @@ export const Layout: React.FC = () => {
                     <Header />
                 </div>
                 <main className={cn(
-                    "w-full flex flex-col flex-1",
+                    "w-full flex flex-col flex-1 min-h-[calc(100vh-4rem)]",
                     isAuthPage
                         ? ""
                         : isFullViewport || isLanding

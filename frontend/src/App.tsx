@@ -39,7 +39,7 @@ const LoadingSpinner = () => (
         transition={{ repeat: Infinity, duration: 2 }}
         className="w-20 h-20 bg-slate-50 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
-        <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
+        <img src="/logo.webp" alt="Loading..." width={80} height={80} fetchPriority="high" loading="eager" decoding="async" className="w-full h-full object-contain" />
       </m.div>
       <div className="flex flex-col items-center gap-2">
         <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -69,7 +69,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         transition={{ repeat: Infinity, duration: 2 }}
         className="w-20 h-20 bg-slate-50 rounded-3xl p-3 flex items-center justify-center shadow-2xl shadow-emerald-500/20"
       >
-        <img src="/logo.png" alt="Loading..." className="w-full h-full object-contain" />
+        <img src="/logo.webp" alt="Loading..." width={80} height={80} fetchPriority="high" loading="eager" decoding="async" className="w-full h-full object-contain" />
       </m.div>
       <div className="flex flex-col items-center gap-2">
         <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">

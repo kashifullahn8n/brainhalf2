@@ -37,6 +37,8 @@ export const CVTemplateCard: React.FC<CVTemplateCardProps> = ({
         <img 
           src={image} 
           alt={`${name} Template`} 
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-top transition-all duration-1000 group-hover:scale-105" 
         />
         
