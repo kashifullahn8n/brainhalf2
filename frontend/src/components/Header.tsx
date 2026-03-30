@@ -89,7 +89,7 @@ export const Header: React.FC = () => {
                 
                 {/* Logo */}
                 <NavLink to="/" className="flex items-center gap-2 font-black text-xl text-slate-900 tracking-tight group">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm transition-transform group-hover:scale-105 shadow-sm shadow-emerald-500/20">B</div>
+                    <img src="/logo.png" alt="Brainhalf Logo" className="w-8 h-8 object-contain transition-transform group-hover:scale-105" />
                     Brainhalf
                 </NavLink>
 

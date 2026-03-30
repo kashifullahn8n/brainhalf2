@@ -53,8 +53,8 @@ export const Footer: React.FC = () => {
           
           {/* Brand column */}
           <div className="col-span-2 space-y-6">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2 font-black text-xl text-white">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-sm font-black shadow-lg shadow-emerald-500/20">B</div>
+            <button onClick={() => navigate('/')} className="flex items-center gap-2 font-black text-xl text-white group">
+              <img src="/logo.png" alt="Brainhalf Logo" className="w-8 h-8 object-contain transition-transform group-hover:scale-105" />
               Brainhalf
             </button>
             <p className="text-sm leading-relaxed text-slate-500 max-w-xs font-medium">
