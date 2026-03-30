@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate, Link } from 'react-router-dom';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import {
   Bot, FileText, LayoutTemplate, Library,
-  Shield, ArrowRight, Lock, Star, Check, Sparkles,
-  Users, ChevronRight, Briefcase,
-  ShieldCheck, CheckCircle2, ZapOff, Search, Brain,
-  User, Menu, X, FileOutput, Zap, Globe
+  Shield, ArrowRight, Lock,
+  ShieldCheck, Brain,
+  Zap, FileOutput,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { analytics } from '../lib/analytics';
@@ -73,200 +72,7 @@ const fadeUp = (delay = 0) => ({
 /*  SUB-COMPONENTS                                         */
 /* ─────────────────────────────────────────────────────── */
 
-/** Sticky top navigation */
-const Navbar: React.FC<{ onCtaClick: () => void }> = ({ onCtaClick }) => {
-  const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
 
-  const handleNavClick = (href: string) => {
-    setOpen(false);
-    if (href.startsWith('#')) {
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      navigate(href);
-    }
-  };
-
-  return (
-    <header className="fixed top-0 inset-x-0 z-50 border-b border-slate-200/60 bg-white/80 backdrop-blur-xl">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <button onClick={() => navigate('/')} className="flex items-center gap-2 font-black text-xl text-slate-900 tracking-tight">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm">B</div>
-          Brainhalf
-        </button>
-
-        {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-1" role="menubar">
-          {NAV_LINKS.map(l => (
-            <li key={l.label} role="none">
-              <button
-                role="menuitem"
-                onClick={() => handleNavClick(l.href)}
-                className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all"
-              >
-                {l.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {/* Desktop CTAs */}
-        <div className="hidden md:flex items-center gap-3">
-          <button onClick={() => navigate('/login')} className="px-4 py-2 text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">
-            Login
-          </button>
-          <button
-            onClick={onCtaClick}
-            className="min-h-[40px] px-5 py-2 bg-slate-900 text-white text-sm font-black rounded-xl hover:bg-emerald-600 transition-all active:scale-95"
-            aria-label="Get started for free"
-          >
-            Get Started Free
-          </button>
-        </div>
-
-        {/* Mobile hamburger */}
-        <button
-          className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors"
-          onClick={() => setOpen(v => !v)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </nav>
-
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden border-t border-slate-100 bg-white"
-          >
-            <div className="px-4 py-4 space-y-1">
-              {NAV_LINKS.map(l => (
-                <button
-                  key={l.label}
-                  onClick={() => handleNavClick(l.href)}
-                  className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-xl transition-all"
-                >
-                  {l.label}
-                </button>
-              ))}
-              <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
-                <button onClick={() => { setOpen(false); navigate('/login'); }} className="w-full py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-xl">Login</button>
-                <button onClick={() => { setOpen(false); onCtaClick(); }} className="w-full min-h-[48px] py-3 bg-slate-900 text-white text-sm font-black rounded-xl hover:bg-emerald-600 transition-all">
-                  Get Started Free
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-};
-
-/** Horizontal trust bar */
-const TrustBar: React.FC = () => (
-  <div className="border-y border-slate-100 bg-slate-50/80 py-4">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6">
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-        {TRUST_BADGES.map(({ icon: Icon, label }) => (
-          <div key={label} className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <Icon size={14} className="text-emerald-500 shrink-0" />
-            <span>{label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-);
-
-/** Site footer */
-const Footer: React.FC = () => {
-  const navigate = useNavigate();
-  const year = 2026;
-
-  const cols = [
-    {
-      heading: 'Tools',
-      links: [
-        { label: 'CV Builder',          href: '/cv-builder'               },
-        { label: 'AI Career Strategist', href: '/cv-builder/edit'          },
-        { label: 'PDF Merger',          href: '/merge-pdf-online-free'    },
-        { label: 'Doc to PDF',          href: '/convert-docx-to-pdf-fast' },
-        { label: 'PII Redactor',        href: '/redaction-tool'           },
-        { label: 'Data Extractor',      href: '/extract-data-from-pdf-ai' },
-        { label: 'AI Doc Intelligence', href: '/ai-document-intelligence' },
-      ],
-    },
-    {
-      heading: 'Company',
-      links: [
-        { label: 'Blog',       href: '/blogs'      },
-        { label: 'Contact',    href: '/contact-us' },
-        { label: 'Login',      href: '/login'      },
-        { label: 'Register',   href: '/register'   },
-      ],
-    },
-    {
-      heading: 'Legal',
-      links: [
-        { label: 'Terms of Service', href: '/terms'      },
-        { label: 'Privacy Policy',   href: '/privacy'    },
-        { label: 'Disclaimer',       href: '/disclaimer' },
-      ],
-    },
-  ];
-
-  return (
-    <footer className="bg-slate-900 text-slate-400" role="contentinfo">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14">
-          {/* Brand column */}
-          <div className="col-span-2 md:col-span-1">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2 font-black text-xl text-white mb-4">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-sm font-black">B</div>
-              Brainhalf
-            </button>
-            <p className="text-sm leading-relaxed text-slate-500 max-w-xs">
-              The AI-powered career and document productivity suite — built for professionals who move fast.
-            </p>
-          </div>
-
-          {/* Link columns */}
-          {cols.map(col => (
-            <div key={col.heading}>
-              <h3 className="text-xs font-black uppercase tracking-widest text-slate-300 mb-4">{col.heading}</h3>
-              <ul className="space-y-3">
-                {col.links.map(l => (
-                  <li key={l.label}>
-                    <button
-                      onClick={() => navigate(l.href)}
-                      className="text-sm text-slate-500 hover:text-white transition-colors"
-                    >
-                      {l.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
-          <span>© {year} Brainhalf. All rights reserved.</span>
-          <span className="flex items-center gap-1">
-            <ShieldCheck size={12} className="text-emerald-500" />
-            Your documents are processed in ephemeral memory and never stored.
-          </span>
-        </div>
-      </div>
-    </footer>
-  );
-};
 
 /* ─────────────────────────────────────────────────────── */
 /*  MAIN PAGE                                              */
@@ -326,9 +132,7 @@ const Landing: React.FC = () => {
         structuredData={structuredData}
       />
 
-      <Navbar onCtaClick={handlePrimaryCtaClick} />
-
-      <main className="min-h-screen bg-white text-slate-900 overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900 pt-16">
+      <main className="min-h-screen bg-white text-slate-900 overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
 
         {/* ══════════════════════════════════════════════ */}
         {/* HERO                                          */}
@@ -806,8 +610,6 @@ const Landing: React.FC = () => {
         </section>
 
       </main>
-
-      <Footer />
     </>
   );
 };
