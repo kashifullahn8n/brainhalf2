@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -84,44 +84,13 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string; hove
   lime: { bg: 'bg-lime-50/50', text: 'text-lime-600', border: 'border-lime-100', hoverBorder: 'hover:border-lime-200', iconBg: 'bg-lime-500/10' },
 };
 
-/* ─── animated counter ─── */
-const Counter: React.FC<{ to: number; suffix?: string; duration?: number }> = ({
-  to, suffix = '', duration = 1800,
-}) => {
-  const isPrerender = typeof window !== 'undefined' && window.navigator?.userAgent.includes('HeadlessChrome');
-  const [val, setVal] = useState(isPrerender ? to : 0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const runAnimation = () => {
-      started.current = true;
-      const start = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min((now - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - p, 3);
-        setVal(Math.round(ease * to));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !started.current) runAnimation();
-    });
-    if (ref.current) obs.observe(ref.current);
-
-    // Fallback: guarantee counters show correct values even if
-    // IntersectionObserver never fires (mobile, prerendering, etc.)
-    const fallback = setTimeout(() => {
-      if (!started.current) runAnimation();
-    }, 3000);
-
-    return () => { obs.disconnect(); clearTimeout(fallback); };
-  }, [to, duration]);
-
-  return <span ref={ref}>{val}{suffix}</span>;
-};
+/* ─── STATIC stat (SSR-SAFE: final values baked into SSG HTML, CSS fade-in only) ─── */
+const STATS: { display: string; label: string }[] = [
+  { display: '7+',   label: 'Intelligent Tools' },
+  { display: '100%', label: 'Privacy-First Processing' },
+  { display: '12+',  label: 'Premium Layouts' },
+  { display: '98%+', label: 'Parser Accuracy' },
+];
 
 /* ─── animation helpers ─── */
 const fadeUp = (delay = 0) => ({
@@ -188,26 +157,27 @@ const Landing: React.FC = () => {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebApplication",
+        "@type": "SoftwareApplication",
         "name": "Brainhalf",
         "url": "https://brainhalf.com",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "operatingSystem": "Web Browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "AI ATS CV Builder with 12+ Premium Layouts",
+          "PDF Merger — merge files in 2 seconds, 100% private",
+          "DOCX to PDF Converter — instant, no formatting loss",
+          "PII Redactor — permanently erase sensitive data",
+          "AI Data Extractor — 98%+ accuracy OCR from any document",
+          "AI Document Intelligence — Q&A, summaries, translation"
+        ]
       },
       {
         "@type": "FAQPage",
         "mainEntity": faqs.map(f => ({
           "@type": "Question",
           "name": f.q,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": f.a
-          }
+          "acceptedAnswer": { "@type": "Answer", "text": f.a }
         }))
       }
     ]
@@ -259,23 +229,25 @@ const Landing: React.FC = () => {
                 transition={{ delay: 0.7 }}
                 className="flex flex-wrap items-center justify-center lg:justify-start gap-5"
               >
+                {/* PRIMARY CTA — Fat Finger Rule: min-h-[56px] for mobile touch */}
                 <button
-                  onClick={() => navigate('/cv-builder/edit')}
-                  className="group relative px-10 py-5 bg-slate-900 text-white font-black rounded-2xl shadow-2xl shadow-slate-200 hover:bg-black transition-all active:scale-[0.95] overflow-hidden"
+                  onClick={() => { analytics.ctaClick('hero', 'start-building'); navigate('/cv-builder/edit'); }}
+                  className="group relative min-h-[56px] px-10 py-4 bg-slate-900 text-white font-black rounded-2xl shadow-2xl shadow-slate-200 hover:bg-black transition-all active:scale-[0.95] overflow-hidden text-base"
+                  aria-label="Start building your CV for free"
                 >
                   <div className="relative z-10 flex items-center gap-3">
                     Start Building Free
                     <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
                   </div>
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                  />
+                  <motion.div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </button>
+                {/* SECONDARY CTA — no account required */}
                 <button
-                  onClick={() => navigate('/cv-builder')}
-                  className="px-10 py-5 bg-white/40 backdrop-blur-xl border border-slate-200 text-slate-900 font-black rounded-2xl hover:bg-white hover:border-slate-300 transition-all active:scale-[0.95]"
+                  onClick={() => { analytics.ctaClick('hero', 'guest-mode'); navigate('/pdf-merger'); }}
+                  className="min-h-[56px] px-10 py-4 bg-white/40 backdrop-blur-xl border border-slate-200 text-slate-900 font-black rounded-2xl hover:bg-white hover:border-slate-300 transition-all active:scale-[0.95] text-base"
+                  aria-label="Try guest mode — no sign up required"
                 >
-                  Explore Templates
+                  Try Guest Mode
                 </button>
               </motion.div>
 
@@ -569,36 +541,29 @@ const Landing: React.FC = () => {
             </motion.p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 max-w-2xl mx-auto gap-8">
             {[
               {
                 tier: 'Guest',
+                badge: null,
                 price: '$0',
-                period: 'Always Free',
-                desc: 'Quick tools for immediate needs.',
-                features: ['Process 2 files per tool', 'Access all 8 templates', 'No account required', 'Files auto-deleted after 1h'],
-                cta: 'Start Now',
+                period: 'No Account Needed',
+                desc: 'Jump in immediately. No email. No commitment.',
+                features: ['Process 2 files per tool', 'All 7 tools accessible', 'No account required', 'Files auto-deleted after 1h'],
+                cta: 'Start Now — No Sign Up',
                 popular: false
               },
               {
                 tier: 'Professional',
+                badge: '🎉 Beta Early Access',
                 price: '$0',
-                period: 'Early Access',
-                desc: 'Full access for career builders.',
-                features: ['Unlimited tool usage', 'Save & edit CV drafts', 'Full AI Assistant access', 'CV Library storage', 'Priority processing'],
-                cta: 'Sign Up Free',
+                period: 'Free — Limited Time',
+                desc: 'Full unlimited access while we are in Beta. Lock in your free account before pricing launches.',
+                features: ['Unlimited tool usage', 'Save & manage CV drafts', 'Full AI Career Strategist access', 'CV Library storage', 'Priority speed processing'],
+                cta: 'Sign Up Free — Claim Your Spot',
                 popular: true
-              },
-              {
-                tier: 'Growth Loop',
-                price: 'Free',
-                period: 'Referral Invite',
-                desc: 'Unlock premium AI lifetime access.',
-                features: ['Invite 3 friends to Brainhalf', 'Unlock Unlimited AI Credits', 'Remove Brainhalf watermarks', 'Lifetime Elite access', 'Priority feature requests'],
-                cta: 'Copy Invite Link',
-                popular: false
               }
-            ].map((plan, i) => (
+            ].map((plan: { tier: string; badge: string | null; price: string; period: string; desc: string; features: string[]; cta: string; popular: boolean }, i) => (
               <motion.div
                 key={plan.tier}
                 {...fadeUp(i * 0.1)}
@@ -650,18 +615,13 @@ const Landing: React.FC = () => {
           </div>
         </section>
 
-        {/* ═══ STATS ═══ */}
+        {/* ═══ STATS — SSR-SAFE: static values baked into HTML, CSS fade-in only ═══ */}
         <section className="px-6 py-24 border-y border-slate-100 bg-white/40 backdrop-blur-xl">
           <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-12">
-            {[
-              { value: 7, suffix: '', label: 'Intelligent Tools' },
-              { value: 100, suffix: '%', label: 'Privacy-First Processing' },
-              { value: 12, suffix: '+', label: 'Premium Layouts' },
-              { value: 98, suffix: '%+', label: 'Parser Accuracy' },
-            ].map((s, i) => (
+            {STATS.map((s, i) => (
               <motion.div key={i} {...fadeUp(i * 0.1)} className="text-center group">
                 <div className="text-5xl font-black text-slate-900 mb-3 group-hover:scale-110 transition-transform duration-500">
-                  <Counter to={s.value} suffix={s.suffix} />
+                  {s.display}
                 </div>
                 <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
                   {s.label}
