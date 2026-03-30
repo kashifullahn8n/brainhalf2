@@ -18,7 +18,9 @@ const NAV_LINKS = [
 
 const TOOLS = [
     { label: 'AI CV Builder', href: '/cv-builder', icon: FileText },
+    { label: 'AI Doc Intelligence', href: '/ai-doc-intelligence', icon: Brain },
     { label: 'Data Extractor', href: '/extractor', icon: LayoutTemplate },
+    { label: 'Doc to PDF', href: '/document-to-pdf', icon: FileText },
     { label: 'Redaction Tool', href: '/redaction-tool', icon: Shield },
     { label: 'PDF Merger', href: '/pdf-merger', icon: Library },
 ];
