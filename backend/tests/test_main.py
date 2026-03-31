@@ -13,7 +13,11 @@ def test_read_main():
 def test_get_ocr_engines():
     response = client.get("/ocr/engines")
     if response.status_code == 200:
-        assert isinstance(response.json(), list)
+        body = response.json()
+        # API returns a JSON object with an "engines" list.
+        assert isinstance(body, dict)
+        assert "engines" in body
+        assert isinstance(body["engines"], list)
     else:
         # If not implemented yet or protected
         assert response.status_code in [401, 404]

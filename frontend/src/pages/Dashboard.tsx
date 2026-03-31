@@ -4,7 +4,7 @@ import {
     FileText, Bot, ChevronRight, Clock,
     Trash2, LayoutTemplate, Shield,
     Library, Plus, Loader2, Download, Wand2,
-    ArrowUpRight
+    ArrowUpRight, FileOutput, Brain
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useCVStore from '../store/useCVStore';
@@ -20,11 +20,13 @@ interface SavedCV {
 }
 
 const QUICK_TOOLS = [
-    { label: 'AI Assistant',  icon: Bot,            to: '/cv-builder/edit',  color: 'indigo',  desc: 'Refine with AI' },
-    { label: 'CV Builder',    icon: FileText,        to: '/cv-builder',       color: 'emerald', desc: 'Build from scratch' },
-    { label: 'CV Extractor',  icon: LayoutTemplate,  to: '/extractor',        color: 'amber',   desc: 'Extract & parse' },
-    { label: 'PDF Merger',    icon: Library,         to: '/pdf-merger',       color: 'blue',    desc: 'Combine PDFs' },
-    { label: 'PII Redactor',  icon: Shield,          to: '/redaction-tool',   color: 'rose',    desc: 'Protect data' },
+    // AI assistant is part of the AI CV Builder flow.
+    { label: 'AI CV Builder',    icon: Bot,            to: '/cv-builder',         color: 'emerald', desc: 'Templates + AI rewrites' },
+    { label: 'Data Extractor',   icon: LayoutTemplate, to: '/extractor',          color: 'amber',   desc: 'Extract structured data' },
+    { label: 'PDF Merger',       icon: Library,        to: '/pdf-merger',         color: 'blue',    desc: 'Combine PDFs' },
+    { label: 'Doc to PDF',       icon: FileOutput,     to: '/document-to-pdf',    color: 'cyan',    desc: 'Convert documents' },
+    { label: 'PII Redactor',     icon: Shield,         to: '/redaction-tool',     color: 'rose',    desc: 'Protect data' },
+    { label: 'Doc Intelligence', icon: Brain,          to: '/ai-doc-intelligence', color: 'violet', desc: 'Chat with documents' },
 ];
 
 const COLOR_TOOL: Record<string, { icon: string; bg: string; ring: string }> = {
@@ -33,6 +35,8 @@ const COLOR_TOOL: Record<string, { icon: string; bg: string; ring: string }> = {
     amber:   { icon: 'text-amber-600',   bg: 'bg-amber-50',   ring: 'ring-amber-100'   },
     blue:    { icon: 'text-blue-600',    bg: 'bg-blue-50',    ring: 'ring-blue-100'    },
     rose:    { icon: 'text-rose-600',    bg: 'bg-rose-50',    ring: 'ring-rose-100'    },
+    cyan:    { icon: 'text-cyan-600',    bg: 'bg-cyan-50',    ring: 'ring-cyan-100'    },
+    violet:  { icon: 'text-violet-600',  bg: 'bg-violet-50',  ring: 'ring-violet-100'  },
 };
 
 const formatDate = (iso?: string) => {
@@ -154,7 +158,7 @@ const Dashboard: React.FC = () => {
                             <h2 className="text-xs font-black text-slate-400 uppercase tracking-[0.25em]">Quick Tools</h2>
                             <div className="flex-1 h-px bg-slate-200" />
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                             {QUICK_TOOLS.map((tool) => {
                                 const c = COLOR_TOOL[tool.color];
                                 const Icon = tool.icon;
