@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
 import { API_URL } from '../config';
+import { preloadRoute } from '../routes/preload';
 
 import { useLanguage, LANGUAGES, Locale } from '../i18n/LanguageContext';
 
@@ -73,6 +74,10 @@ export const Header: React.FC = () => {
         startTransition(() => {
             navigate(href);
         });
+    };
+
+    const handlePrefetch = (href: string) => {
+        preloadRoute(href);
     };
 
     useEffect(() => {
@@ -176,6 +181,8 @@ export const Header: React.FC = () => {
                                     key={link.href}
                                     href={link.href}
                                     onClick={(e) => handleNavigate(e, link.href)}
+                                    onMouseEnter={() => handlePrefetch(link.href)}
+                                    onFocus={() => handlePrefetch(link.href)}
                                     className={cn(
                                         "px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all duration-300 relative group",
                                         isActive 
@@ -227,6 +234,8 @@ export const Header: React.FC = () => {
                                                             setToolsMenuOpen(false);
                                                             handleNavigate(e, tool.href);
                                                         }}
+                                                        onMouseEnter={() => handlePrefetch(tool.href)}
+                                                        onFocus={() => handlePrefetch(tool.href)}
                                                         className="group flex gap-4 p-4 rounded-3xl hover:bg-slate-50 transition-all duration-300 border border-transparent hover:border-slate-100"
                                                     >
                                                         <div className="w-11 h-11 shrink-0 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 group-hover:scale-110 transition-all">
@@ -344,16 +353,16 @@ export const Header: React.FC = () => {
                                                 </div>
 
                                                 <div className="grid grid-cols-1 gap-1">
-                                                    <button onClick={() => navigate('/dashboard')} className="w-full flex items-center gap-3 px-4 py-3 text-xs font-black text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-2xl transition-all">
+                                                    <button onMouseEnter={() => handlePrefetch('/dashboard')} onFocus={() => handlePrefetch('/dashboard')} onClick={() => navigate('/dashboard')} className="w-full flex items-center gap-3 px-4 py-3 text-xs font-black text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-2xl transition-all">
                                                         <LayoutDashboard size={14} className="opacity-40" /> {t('header.dashboard')}
                                                     </button>
                                                     
-                                                    <button onClick={() => navigate('/profile')} className="w-full flex items-center gap-3 px-4 py-3 text-xs font-black text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-2xl transition-all">
+                                                    <button onMouseEnter={() => handlePrefetch('/profile')} onFocus={() => handlePrefetch('/profile')} onClick={() => navigate('/profile')} className="w-full flex items-center gap-3 px-4 py-3 text-xs font-black text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-2xl transition-all">
                                                         <UserIcon size={14} className="opacity-40" /> {t('header.profile')}
                                                     </button>
 
                                                     {user?.is_admin && (
-                                                        <button onClick={() => navigate('/admin/blog-editor')} className="w-full flex items-center gap-3 px-4 py-3 text-[11px] font-black text-emerald-600 hover:bg-emerald-50 rounded-2xl transition-all">
+                                                        <button onMouseEnter={() => handlePrefetch('/admin/blog-editor')} onFocus={() => handlePrefetch('/admin/blog-editor')} onClick={() => navigate('/admin/blog-editor')} className="w-full flex items-center gap-3 px-4 py-3 text-[11px] font-black text-emerald-600 hover:bg-emerald-50 rounded-2xl transition-all">
                                                             <Sparkles size={14} /> Admin Hub
                                                         </button>
                                                     )}
@@ -439,7 +448,9 @@ export const Header: React.FC = () => {
                                     <a 
                                         key={l.href} 
                                         href={l.href} 
-                                        onClick={(e) => handleNavigate(e, l.href)} 
+                                        onClick={(e) => handleNavigate(e, l.href)}
+                                        onMouseEnter={() => handlePrefetch(l.href)}
+                                        onFocus={() => handlePrefetch(l.href)}
                                         className={cn(
                                             "flex items-center gap-4 px-4 py-4 text-sm font-black rounded-2xl transition-all", 
                                             location.pathname === l.href ? "text-emerald-700 bg-emerald-50" : "text-slate-800 hover:bg-slate-50"
@@ -458,6 +469,8 @@ export const Header: React.FC = () => {
                                     {TOOLS.map(t => (
                                         <button 
                                             key={t.label} 
+                                            onMouseEnter={() => handlePrefetch(t.href)}
+                                            onFocus={() => handlePrefetch(t.href)}
                                             onClick={(e) => handleNavigate(e as any, t.href)} 
                                             className="flex flex-col gap-3 p-5 text-left rounded-3xl bg-slate-50 border border-slate-100 active:scale-95 transition-all"
                                         >
@@ -476,8 +489,8 @@ export const Header: React.FC = () => {
                                     <button onClick={handleLogout} className="w-full py-4 text-xs font-black text-red-600 bg-red-50 rounded-2xl">Sign Out</button>
                                 ) : (
                                     <>
-                                        <button onClick={() => navigate('/login')} className="w-full py-4 text-xs font-black text-slate-800 bg-slate-50 border border-slate-100 rounded-2xl">Sign In</button>
-                                        <button onClick={() => navigate('/register')} className="w-full py-4 text-xs font-black text-white bg-slate-900 rounded-2xl shadow-xl">Get Started Free</button>
+                                        <button onMouseEnter={() => handlePrefetch('/login')} onFocus={() => handlePrefetch('/login')} onClick={() => navigate('/login')} className="w-full py-4 text-xs font-black text-slate-800 bg-slate-50 border border-slate-100 rounded-2xl">Sign In</button>
+                                        <button onMouseEnter={() => handlePrefetch('/register')} onFocus={() => handlePrefetch('/register')} onClick={() => navigate('/register')} className="w-full py-4 text-xs font-black text-white bg-slate-900 rounded-2xl shadow-xl">Get Started Free</button>
                                     </>
                                 )}
                             </div>

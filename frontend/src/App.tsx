@@ -1,9 +1,10 @@
-import React, { ReactNode, Suspense, lazy } from 'react';
+import React, { ReactNode, Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LazyMotion, domAnimation, m } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
+import { preloadCommonRoutes } from './routes/preload';
 
 // Lazy loaded components
 const Landing = lazy(() => import('./pages/Landing'));
@@ -102,6 +103,11 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 
 function App() {
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+  // Warm up the most common route chunks to reduce the "first click is slow" feeling.
+  useEffect(() => {
+    preloadCommonRoutes();
+  }, []);
 
   return (
     <GoogleOAuthProvider clientId={googleClientId}>

@@ -283,8 +283,10 @@ class UserCreate(BaseModel):
 class UserResponse(BaseModel):
     id: int
     email: str
-    first_name: str | None = None
-    last_name: str | None = None
+    # NOTE: Use Optional[...] for Python 3.9 compatibility.
+    # (PEP 604 "X | None" requires Python 3.10+)
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
     created_at: datetime.datetime
 
     class Config:

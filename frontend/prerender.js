@@ -8,7 +8,6 @@
 import puppeteer from 'puppeteer-core';
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
-import { execSync } from 'child_process';
 import { createServer as createHttpServer } from 'http';
 import { readFileSync } from 'fs';
 
