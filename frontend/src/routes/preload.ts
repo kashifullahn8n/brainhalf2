@@ -55,6 +55,7 @@ export function preloadCommonRoutes(): void {
     preloadRoute('/extractor');
     preloadRoute('/pdf-merger');
     preloadRoute('/blogs');
+    preloadRoute('/ai-doc-intelligence');
     preloadRoute('/dashboard');
   };
 
@@ -62,4 +63,3 @@ export function preloadCommonRoutes(): void {
   if (ric) ric(run);
   else window.setTimeout(run, 800);
 }
-

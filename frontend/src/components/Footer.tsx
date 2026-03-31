@@ -12,12 +12,12 @@ export const Footer: React.FC = () => {
     {
       heading: t('footer.tools'),
       links: [
-        { label: 'CV Builder',          href: '/cv-builder'               },
-        { label: 'AI Career Strategist', href: '/cv-builder/edit'          },
+        { label: 'AI CV Builder',       href: '/cv-builder'               },
         { label: 'PDF Merger',          href: '/pdf-merger'               },
         { label: 'Doc to PDF',          href: '/document-to-pdf'          },
         { label: 'PII Redactor',        href: '/redaction-tool'           },
         { label: 'Data Extractor',      href: '/extractor'                },
+        { label: 'AI Doc Intelligence', href: '/ai-doc-intelligence'      },
       ],
     },
     {

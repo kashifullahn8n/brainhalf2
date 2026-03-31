@@ -14,8 +14,8 @@ import { cn } from '../lib/utils';
 
 /* ─── TOOLS ─── */
 const TOOLS = [
-  { icon: Bot,            title: 'AI Career Strategist', desc: 'Chat with AI to transform your CV — live ATS scoring, bullet rewrites, and career coaching.',    path: '/cv-builder/edit',          color: 'emerald', size: 'large'  },
-  { icon: FileText,       title: 'CV Builder',           desc: '12+ ATS-optimized templates. Export pixel-perfect PDFs in one click.',                            path: '/cv-builder',               color: 'blue',    size: 'medium' },
+  // AI Career Strategist + CV Builder = one tool.
+  { icon: Bot,            title: 'AI CV Builder',         desc: 'Build an ATS-optimized CV with templates plus AI rewrites, ATS scoring, and coaching.',            path: '/cv-builder',               color: 'emerald', size: 'large'  },
   { icon: LayoutTemplate, title: 'Data Extractor',       desc: 'Extract structured data from any PDF or image with 98%+ accuracy, powered by AI OCR.',             path: '/extract-data-from-pdf-ai', color: 'violet'               },
   { icon: Library,        title: 'PDF Merger',           desc: 'Merge unlimited PDFs in 2 seconds — 100% private, files never stored.',                            path: '/merge-pdf-online-free',    color: 'orange'               },
   { icon: Shield,         title: 'PII Redactor',         desc: 'Permanently erase sensitive data. Pixel-level removal that cannot be reversed.',                    path: '/redaction-tool',           color: 'rose'                 },
@@ -34,7 +34,7 @@ const COLOR_MAP: Record<string, { text: string; iconBg: string; border: string }
 };
 
 const STATS = [
-  { display: '7+',   label: 'AI-Powered Tools'         },
+  { display: '6+',   label: 'AI-Powered Tools'         },
   { display: '12+',  label: 'CV Templates'             },
   { display: '98%+', label: 'Data Extraction Accuracy' },
   { display: '100%', label: 'Privacy-First Processing' },
@@ -74,7 +74,7 @@ const TESTIMONIALS = [
     role: 'Data Analyst · London, UK',
     initials: 'JO',
     gradient: 'from-blue-400 to-indigo-500',
-    text: 'As a non-native English speaker, the AI Career Strategist was a game-changer. It rewrote my experience in professional British English that landed me a role at a top consulting firm.',
+    text: 'As a non-native English speaker, the AI CV Builder was a game-changer. It rewrote my experience in professional British English that landed me a role at a top consulting firm.',
     rating: 5,
   },
   {
@@ -154,7 +154,7 @@ const Landing: React.FC = () => {
     <>
       <SEO
         title="AI Career & Document Suite — Free | Brainhalf"
-        description="Brainhalf: Build ATS-optimized CVs, merge PDFs, redact sensitive data, and extract document insights. 7 professional AI tools, 100% free, 100% private."
+        description="Brainhalf: Build ATS-optimized CVs, merge PDFs, redact sensitive data, and extract document insights. 6 professional AI tools, 100% free, 100% private."
         structuredData={structuredData}
       />
 
@@ -222,7 +222,7 @@ const Landing: React.FC = () => {
                   className="flex flex-wrap justify-center lg:justify-start gap-4 mb-10"
                 >
                   <button
-                    onClick={() => navigate('/cv-builder/edit')}
+                    onClick={() => navigate('/cv-builder')}
                     className="group relative min-h-[52px] px-8 py-3 bg-slate-900 text-white font-black text-sm rounded-2xl shadow-xl hover:bg-black active:scale-95 transition-all overflow-hidden"
                     aria-label="Start building your CV for free"
                   >
@@ -594,7 +594,7 @@ const Landing: React.FC = () => {
                     {[
                       'Unlimited AI CV Builder usage',
                       'Save & manage 50+ CV drafts',
-                      'Full AI Career Strategist access',
+                      'AI assistant coaching & rewrites',
                       'Priority speed processing',
                       'Early access to all future tools',
                     ].map(f => (

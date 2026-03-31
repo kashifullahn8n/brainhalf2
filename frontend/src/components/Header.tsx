@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTransition } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    Menu, X, Sparkles, User as UserIcon, LogOut, ChevronDown, ChevronRight, LayoutDashboard, Brain, FileText, LayoutTemplate, Shield, Library
+    Menu, X, Sparkles, User as UserIcon, LogOut, ChevronDown, ChevronRight, LayoutDashboard, Brain, FileText, LayoutTemplate, Shield, Library, FileOutput
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
@@ -20,8 +20,9 @@ const NAV_LINKS = [
 
 const TOOLS = [
     { 
+        // AI Career Strategist + AI CV Builder are one product.
         label: 'AI CV Builder', 
-        description: 'Elite ATS-optimized templates with AI assistance.',
+        description: 'ATS-optimized templates plus AI rewrite and coaching.',
         href: '/cv-builder', 
         icon: FileText,
         badge: 'Popular'
@@ -40,15 +41,22 @@ const TOOLS = [
         icon: LayoutTemplate 
     },
     { 
-        label: 'PDF Suite', 
-        description: 'Professional-grade merge, convert, and redaction.',
+        label: 'PDF Merger', 
+        description: 'Merge unlimited PDFs in seconds.',
         href: '/pdf-merger', 
         icon: Library,
-        subTools: [
-            { label: 'Merge PDF', href: '/pdf-merger' },
-            { label: 'Doc to PDF', href: '/document-to-pdf' },
-            { label: 'Redaction', href: '/redaction-tool' }
-        ]
+    },
+    { 
+        label: 'Doc to PDF', 
+        description: 'Convert DOCX to PDF without formatting loss.',
+        href: '/document-to-pdf', 
+        icon: FileOutput,
+    },
+    { 
+        label: 'PII Redactor', 
+        description: 'Remove sensitive info with pixel-level redaction.',
+        href: '/redaction-tool', 
+        icon: Shield,
     },
 ];
 
