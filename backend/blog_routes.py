@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func, or_
 from typing import List, Optional
 from datetime import datetime
 import json
@@ -16,7 +17,7 @@ router = APIRouter(prefix="/blogs", tags=["Blog System"])
 admin_router = APIRouter(prefix="/admin-blog", tags=["Blog Admin"])
 
 # --- Helper: Check Admin Status ---
-def check_admin(user: models.User = Depends(get_current_user)):
+async def check_admin(user: models.User = Depends(get_current_user)):
     if not user.is_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -27,8 +28,8 @@ def check_admin(user: models.User = Depends(get_current_user)):
 # --- PUBLIC BLOG ENDPOINTS ---
 
 @router.get("/", response_model=List[schemas.BlogOut])
-def list_blogs(
-    db: Session = Depends(get_db), 
+async def list_blogs(
+    db: AsyncSession = Depends(get_db), 
     skip: int = 0, 
     limit: int = 10,
     q: Optional[str] = None,
@@ -36,65 +37,81 @@ def list_blogs(
     tag: Optional[str] = None
 ):
     """Retrieves all published blogs with filters and pagination."""
-    query = db.query(models.BlogPost).filter(models.BlogPost.status == "published")
-    if q:
-        query = query.filter(models.BlogPost.title.ilike(f"%{q}%"))
-    if category:
-        query = query.filter(models.BlogPost.category == category)
-    if tag:
-        query = query.filter(models.BlogPost.tags.ilike(f"%{tag}%"))
+    stmt = select(models.BlogPost).where(models.BlogPost.status == "published")
     
-    return query.order_by(models.BlogPost.published_at.desc()).offset(skip).limit(limit).all()
+    if q:
+        stmt = stmt.where(models.BlogPost.title.ilike(f"%{q}%"))
+    if category:
+        stmt = stmt.where(models.BlogPost.category == category)
+    if tag:
+        stmt = stmt.where(models.BlogPost.tags.ilike(f"%{tag}%"))
+    
+    stmt = stmt.order_by(models.BlogPost.published_at.desc()).offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 @router.get("/{slug}", response_model=schemas.BlogOut)
-def get_blog_by_slug(slug: str, db: Session = Depends(get_db)):
+async def get_blog_by_slug(slug: str, db: AsyncSession = Depends(get_db)):
     """Retrieves a single published blog by its slug."""
-    post = db.query(models.BlogPost).filter(
+    stmt = select(models.BlogPost).where(
         models.BlogPost.slug == slug, 
         models.BlogPost.status == "published"
-    ).first()
+    )
+    result = await db.execute(stmt)
+    post = result.scalar_one_or_none()
+    
     if not post:
         raise HTTPException(status_code=404, detail="Blog post not found.")
     return post
 
 @router.get("/related/{id}", response_model=List[schemas.BlogOut])
-def related_blogs(id: int, db: Session = Depends(get_db)):
+async def related_blogs(id: int, db: AsyncSession = Depends(get_db)):
     """Suggests related articles based on the same category."""
-    post = db.query(models.BlogPost).filter(models.BlogPost.id == id).first()
+    stmt = select(models.BlogPost).where(models.BlogPost.id == id)
+    result = await db.execute(stmt)
+    post = result.scalar_one_or_none()
+    
     if not post:
         return []
     
-    related = db.query(models.BlogPost).filter(
+    stmt = select(models.BlogPost).where(
         models.BlogPost.status == "published",
         models.BlogPost.category == post.category,
         models.BlogPost.id != post.id
-    ).limit(3).all()
-    
-    return related
+    ).limit(3)
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 # --- ADMIN BLOG ENDPOINTS ---
 
 @admin_router.get("/all", response_model=List[schemas.BlogOut])
-def admin_list_blogs(
-    db: Session = Depends(get_db), 
+async def admin_list_blogs(
+    db: AsyncSession = Depends(get_db), 
     admin: models.User = Depends(check_admin)
 ):
     """Admin only: list all blogs (including drafts)."""
-    return db.query(models.BlogPost).order_by(models.BlogPost.created_at.desc()).all()
+    stmt = select(models.BlogPost).order_by(models.BlogPost.created_at.desc())
+    result = await db.execute(stmt)
+    return result.scalars().all()
 
 @admin_router.post("/", response_model=schemas.BlogOut)
-def create_blog(
+async def create_blog(
     blog_data: schemas.BlogCreate, 
-    db: Session = Depends(get_db), 
+    db: AsyncSession = Depends(get_db), 
     admin: models.User = Depends(check_admin)
 ):
-    """Admion only: create a new blog post."""
+    """Admin only: create a new blog post."""
     # Generate unique slug
     base_slug = blog_data.slug or slugify(blog_data.title)
     final_slug = base_slug
-    # Simple deduplication (improved later if needed)
+    
+    # Check for existing slug
     counter = 1
-    while db.query(models.BlogPost).filter(models.BlogPost.slug == final_slug).first():
+    while True:
+        stmt = select(models.BlogPost).where(models.BlogPost.slug == final_slug)
+        result = await db.execute(stmt)
+        if not result.scalar_one_or_none():
+            break
         final_slug = f"{base_slug}-{counter}"
         counter += 1
     
@@ -107,19 +124,22 @@ def create_blog(
         post.published_at = datetime.utcnow()
     
     db.add(post)
-    db.commit()
-    db.refresh(post)
+    await db.commit()
+    await db.refresh(post)
     return post
 
 @admin_router.put("/{id}", response_model=schemas.BlogOut)
-def update_blog(
+async def update_blog(
     id: int, 
     blog_update: schemas.BlogUpdate, 
-    db: Session = Depends(get_db), 
+    db: AsyncSession = Depends(get_db), 
     admin: models.User = Depends(check_admin)
 ):
     """Admin only: update an existing blog post."""
-    post = db.query(models.BlogPost).filter(models.BlogPost.id == id).first()
+    stmt = select(models.BlogPost).where(models.BlogPost.id == id)
+    result = await db.execute(stmt)
+    post = result.scalar_one_or_none()
+    
     if not post:
         raise HTTPException(status_code=404, detail="Blog post not found.")
     
@@ -127,42 +147,48 @@ def update_blog(
     
     # If slug is changing, verify uniqueness
     if "slug" in update_data and update_data["slug"] != post.slug:
-         # Deduplicate
          base_slug = update_data["slug"]
          final_slug = base_slug
          counter = 1
-         while db.query(models.BlogPost).filter(models.BlogPost.slug == final_slug).first():
+         while True:
+             stmt = select(models.BlogPost).where(models.BlogPost.slug == final_slug)
+             res = await db.execute(stmt)
+             if not res.scalar_one_or_none():
+                 break
              final_slug = f"{base_slug}-{counter}"
              counter += 1
          update_data["slug"] = final_slug
     
-    # Handle status change (set published_at if publishing)
+    # Handle status change
     if "status" in update_data and update_data["status"] == "published" and post.status != "published":
         post.published_at = datetime.utcnow()
 
     for key, value in update_data.items():
         setattr(post, key, value)
     
-    db.commit()
-    db.refresh(post)
+    await db.commit()
+    await db.refresh(post)
     return post
 
 @admin_router.delete("/{id}")
-def delete_blog(
+async def delete_blog(
     id: int, 
-    db: Session = Depends(get_db), 
+    db: AsyncSession = Depends(get_db), 
     admin: models.User = Depends(check_admin)
 ):
     """Admin only: delete a blog post and its featured image."""
-    post = db.query(models.BlogPost).filter(models.BlogPost.id == id).first()
+    stmt = select(models.BlogPost).where(models.BlogPost.id == id)
+    result = await db.execute(stmt)
+    post = result.scalar_one_or_none()
+    
     if not post:
         raise HTTPException(status_code=404, detail="Blog post not found.")
     
     if post.featured_image:
-        delete_image(post.featured_image)
+        await delete_image(post.featured_image)
         
-    db.delete(post)
-    db.commit()
+    await db.delete(post)
+    await db.commit()
     return {"message": "Blog post deleted successfully."}
 
 @admin_router.post("/upload-media")
@@ -191,22 +217,26 @@ class UserAdminOut(BaseModel):
         from_attributes = True
 
 @admin_router.get("/users", response_model=List[UserAdminOut])
-def get_admin_users(
-    db: Session = Depends(get_db),
+async def get_admin_users(
+    db: AsyncSession = Depends(get_db),
     admin: models.User = Depends(check_admin),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     search: Optional[str] = None
 ):
     """Admin only: list all registered users with search and pagination."""
-    query = db.query(models.User)
+    stmt = select(models.User)
     
     if search:
         search_filter = f"%{search}%"
-        query = query.filter(
-            (models.User.email.ilike(search_filter)) |
-            (models.User.first_name.ilike(search_filter)) |
-            (models.User.last_name.ilike(search_filter))
+        stmt = stmt.where(
+            or_(
+                models.User.email.ilike(search_filter),
+                models.User.first_name.ilike(search_filter),
+                models.User.last_name.ilike(search_filter)
+            )
         )
     
-    return query.order_by(models.User.created_at.desc()).offset(skip).limit(limit).all()
+    stmt = stmt.order_by(models.User.created_at.desc()).offset(skip).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()

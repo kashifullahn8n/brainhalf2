@@ -17,6 +17,7 @@ interface AuthContextType {
     user: User | null;
     token: string | null;
     login: (email: string, password: string) => Promise<boolean>;
+    googleLogin: (token: string) => Promise<boolean>;
     signup: (userData: any) => Promise<boolean>;
     updateProfile: (data: any) => Promise<void>;
     updatePassword: (data: any) => Promise<void>;
@@ -84,6 +85,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
     };
 
+    const googleLogin = async (token: string): Promise<boolean> => {
+        try {
+            const response = await axios.post(`api/auth/google`, { token });
+            setToken(response.data.access_token);
+            setUser(response.data.user);
+            localStorage.setItem('user_cache', JSON.stringify(response.data.user));
+            return true;
+        } catch (error) {
+            console.error("Google login failed", error);
+            throw error;
+        }
+    };
+
     const signup = async (userData: any): Promise<boolean> => {
         try {
             const response = await axios.post(`signup`, userData);
@@ -131,7 +145,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     return (
         <AuthContext.Provider value={{ 
-            user, token, login, signup, logout, 
+            user, token, login, googleLogin, signup, logout, 
             updateProfile, updatePassword, updatePhoto,
             loading, isAuthenticated: !!token 
         }}>

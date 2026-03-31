@@ -15,7 +15,8 @@ python-multipart
 pytesseract
 Pillow
 pypdf
-sqlalchemy
+sqlalchemy[asyncio]
+asyncpg
 psycopg2-binary
 passlib
 bcrypt==3.2.2
@@ -25,7 +26,8 @@ python-json-logger
 slowapi
 pymupdf
 fastapi-mail
-redis
+redis[hiredis]
+orjson
 pytest
-pytest-asyncio
+google-auth
 boto3

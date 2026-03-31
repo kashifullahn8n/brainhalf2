@@ -9,8 +9,10 @@ export interface FAQItem {
 
 interface FAQProps {
     items: FAQItem[];
-    title?: string;
+    title?: React.ReactNode;
     subtitle?: string;
+    grid?: boolean;
+    footerLink?: React.ReactNode;
 }
 
 const AccordionItem: React.FC<{ faq: FAQItem; index: number; isOpen: boolean; toggle: () => void }> = ({
@@ -21,10 +23,11 @@ const AccordionItem: React.FC<{ faq: FAQItem; index: number; isOpen: boolean; to
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
+        className="h-full"
     >
         <div
             className={`
-                group rounded-2xl border transition-all duration-300
+                group rounded-2xl border transition-all duration-300 h-full
                 ${isOpen
                     ? 'bg-white border-emerald-200/60 shadow-lg shadow-emerald-50/50'
                     : 'bg-white/60 backdrop-blur-sm border-slate-100 hover:border-slate-200 hover:shadow-md'
@@ -33,7 +36,7 @@ const AccordionItem: React.FC<{ faq: FAQItem; index: number; isOpen: boolean; to
         >
             <button
                 onClick={toggle}
-                className="w-full flex items-center gap-4 p-5 sm:p-6 text-left cursor-pointer"
+                className="w-full flex items-center gap-4 p-5 sm:p-6 text-left cursor-pointer h-full"
                 aria-expanded={isOpen}
             >
                 {/* Number badge */}
@@ -86,13 +89,13 @@ const AccordionItem: React.FC<{ faq: FAQItem; index: number; isOpen: boolean; to
     </motion.div>
 );
 
-const FAQ: React.FC<FAQProps> = ({ items, title, subtitle }) => {
+const FAQ: React.FC<FAQProps> = ({ items, title, subtitle, grid, footerLink }) => {
     const [openIndex, setOpenIndex] = useState<number | null>(0);
 
     const toggle = (i: number) => setOpenIndex(prev => (prev === i ? null : i));
 
     return (
-        <section className="relative z-10 px-4 sm:px-6 lg:px-8 py-16 sm:py-24 max-w-2xl mx-auto">
+        <section className={`relative z-10 px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${grid ? 'max-w-7xl' : 'max-w-3xl'} mx-auto`}>
             {/* Header */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -119,7 +122,9 @@ const FAQ: React.FC<FAQProps> = ({ items, title, subtitle }) => {
             </motion.div>
 
             {/* Accordion */}
-            <div className="space-y-3">
+            <div className={`
+                ${grid ? 'grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6' : 'space-y-3'}
+            `}>
                 {items.map((faq, i) => (
                     <AccordionItem
                         key={i}
@@ -132,15 +137,22 @@ const FAQ: React.FC<FAQProps> = ({ items, title, subtitle }) => {
             </div>
 
             {/* Bottom helper */}
-            <motion.p
+            <motion.div
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.4 }}
-                className="text-center text-xs text-slate-400 font-medium mt-8"
+                className="text-center mt-12 space-y-4"
             >
-                Still have questions? <a href="mailto:support@brainhalf.com" className="text-emerald-500 hover:text-emerald-600 font-semibold transition-colors">Get in touch</a>
-            </motion.p>
+                {footerLink && (
+                    <div className="pt-4 border-t border-slate-100">
+                        {footerLink}
+                    </div>
+                )}
+                <p className="text-xs text-slate-400 font-medium">
+                    Still have questions? <a href="mailto:support@brainhalf.com" className="text-emerald-500 hover:text-emerald-600 font-semibold transition-colors">Get in touch</a>
+                </p>
+            </motion.div>
         </section>
     );
 };

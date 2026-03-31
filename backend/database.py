@@ -1,26 +1,44 @@
 import os
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy.orm import declarative_base
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# Use the environment variable or fallback for local dev (if env not set)
-# Ideally, .env should be populated with: DB_URL="postgresql://kashif:StrongPass2026xYqz@localhost:5432/user_db"
-SQLALCHEMY_DATABASE_URL = os.getenv("DB_URL", "postgresql://kashif:StrongPass2026xYqz@localhost:5432/user_db")
-if SQLALCHEMY_DATABASE_URL and SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
-    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
+# Async DB URL: postgresql+asyncpg://...
+DB_URL = os.getenv("DB_URL", "postgresql://kashif:StrongPass2026xYqz@localhost:5432/user_db")
+if DB_URL.startswith("postgresql://"):
+    SQLALCHEMY_DATABASE_URL = DB_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
+elif DB_URL.startswith("postgres://"):
+    SQLALCHEMY_DATABASE_URL = DB_URL.replace("postgres://", "postgresql+asyncpg://", 1)
+else:
+    SQLALCHEMY_DATABASE_URL = DB_URL
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+# Async engine with optimized pool settings for high concurrency
+engine = create_async_engine(
+    SQLALCHEMY_DATABASE_URL,
+    echo=False,
+    pool_size=20,
+    max_overflow=10,
+    pool_timeout=30,
+    pool_recycle=1800,
+)
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# Async session factory
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autocommit=False,
+    autoflush=False,
+)
 
 Base = declarative_base()
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+# Async dependency for FastAPI
+async def get_db():
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+        finally:
+            await session.close()

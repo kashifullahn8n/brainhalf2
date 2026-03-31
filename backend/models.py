@@ -19,7 +19,7 @@ class User(Base):
     is_admin = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    cvs = relationship("CV", back_populates="owner")
+    cvs = relationship("CV", back_populates="owner", lazy="selectin")
 
 
 class CV(Base):

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Loader2, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import SEO from '../components/SEO';
 import { motion } from 'framer-motion';
+import { GoogleLogin } from '@react-oauth/google';
 
 export const Login: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -11,7 +12,7 @@ export const Login: React.FC = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const { login } = useAuth();
+    const { login, googleLogin } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const from = (location.state as any)?.from || '/cv-builder';
@@ -25,6 +26,19 @@ export const Login: React.FC = () => {
             navigate(from, { replace: true });
         } catch (err: any) {
             setError(err.response?.data?.detail || 'Invalid email or password. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleGoogleSuccess = async (credentialResponse: any) => {
+        setError('');
+        setIsLoading(true);
+        try {
+            await googleLogin(credentialResponse.credential);
+            navigate(from, { replace: true });
+        } catch (err: any) {
+            setError('Google login failed. Please try again.');
         } finally {
             setIsLoading(false);
         }
@@ -148,6 +162,28 @@ export const Login: React.FC = () => {
                             )}
                         </button>
                     </form>
+
+                    <div className="relative my-8">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-slate-200"></div>
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-white/40 px-2 text-slate-500 font-bold tracking-wider">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-center flex-col items-center gap-4">
+                        <div className="w-full flex justify-center [&>div]:w-full [&>div>iframe]:!w-full">
+                            <GoogleLogin
+                                onSuccess={handleGoogleSuccess}
+                                onError={() => setError('Google login failed.')}
+                                useOneTap
+                                theme="outline"
+                                shape="pill"
+                                width="100%"
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <p className="text-center text-sm text-slate-500 mt-6">

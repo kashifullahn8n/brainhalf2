@@ -7,15 +7,17 @@ import json
 import asyncio
 import asyncio.subprocess
 import logging
+import time
 
 logger = logging.getLogger(__name__)
 
 # Standard imports only at top level for faster load
 from fastapi import FastAPI, UploadFile, File, HTTPException, Form, status, Depends, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, ORJSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import iterate_in_threadpool
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
@@ -28,22 +30,14 @@ from slowapi.errors import RateLimitExceeded
 import database
 import models
 import auth
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, delete, text
 from agent import get_agent_response
 from ocr_service import get_available_engines, extract_text_from_image, extract_text_from_pdf
 from redactor_service import PDFRedactor
 from langchain_core.prompts import ChatPromptTemplate
-import redis
-import json
-
-# ── Redis Initialization ──
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-try:
-    redis_client = redis.from_url(REDIS_URL, decode_responses=True)
-    logger.info("Connected to Redis")
-except Exception as e:
-    redis_client = None
-    logger.error(f"Redis connection failed: {e}")
+from utils.cache import CacheManager
+import orjson
 
 
 # ---------------------------------------------------------------------------
@@ -56,7 +50,8 @@ async def lifespan(app: FastAPI):
     # ── Database Initialization ──
     from database import engine
     from models import Base
-    await asyncio.to_thread(Base.metadata.create_all, bind=engine)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     
     # ── LLM & Agent Initialization ──
     from agent import init_checkpointer
@@ -70,6 +65,7 @@ async def lifespan(app: FastAPI):
     
     from agent import close_checkpointer
     await close_checkpointer()
+    await CacheManager.close()
 
 # ---------------------------------------------------------------------------
 # App
@@ -80,6 +76,7 @@ app = FastAPI(
     description="AI-powered career productivity suite",
     version="2.0.0",
     lifespan=lifespan,
+    default_response_class=ORJSONResponse,
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -103,9 +100,58 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Request Logging Middleware ──
-import time
+# ── Global Response Cache Middleware ──
+@app.middleware("http")
+async def cache_get_requests(request: Request, call_next):
+    """
+    SWR (Stale-While-Revalidate) Cache Middleware.
+    Caches successful GET responses for public paths.
+    """
+    # Only cache GET requests
+    if request.method != "GET":
+        return await call_next(request)
 
+    # Define cacheable paths (exclude auth-sensitive or health checks)
+    path = request.url.path
+    cacheable_prefixes = ["/blogs", "/api-doc/analyze"] # Extendable
+    
+    # Check if path is cacheable
+    is_cacheable = any(path.startswith(prefix) for prefix in cacheable_prefixes)
+    if not is_cacheable:
+         return await call_next(request)
+
+    # Generate unique cache key
+    cache_key = f"resp_cache:{path}:{request.url.query}"
+    
+    # Attempt to retrieve from cache
+    cached_response = await CacheManager.get(cache_key)
+    if cached_response:
+        # Add SWR Header for client-side/CDN optimization
+        response = ORJSONResponse(content=cached_response)
+        response.headers["X-Cache-Status"] = "HIT"
+        response.headers["Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=300"
+        return response
+
+    # If not cached, proceed to execute request
+    response = await call_next(request)
+    
+    # Only cache successful responses (200 OK)
+    if response.status_code == 200:
+        # Clone response to read body without blocking
+        response_body = [section async for section in response.body_iterator]
+        response.body_iterator = iterate_in_threadpool(iter(response_body))
+        
+        try:
+            body_json = orjson.loads(response_body[0].decode())
+            # Cache for 1 minute (stale-while-revalidate handles the rest)
+            await CacheManager.set(cache_key, body_json, expire=60)
+        except Exception:
+            pass # Non-json or empty response
+
+    response.headers["X-Cache-Status"] = "MISS"
+    return response
+
+# ── Request Logging Middleware ──
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start_time = time.time()
@@ -127,8 +173,9 @@ async def health_check():
 
     # Check Redis
     try:
+        redis_client = await CacheManager.get_client()
         if redis_client:
-            redis_client.ping()
+            await redis_client.ping()
             health["redis"] = "connected"
         else:
             health["redis"] = "not configured"
@@ -138,17 +185,17 @@ async def health_check():
 
     # Check Database
     try:
-        db = next(database.get_db())
-        db.execute(models.text("SELECT 1"))
+        from database import AsyncSessionLocal
+        async with AsyncSessionLocal() as session:
+            await session.execute(text("SELECT 1"))
         health["database"] = "connected"
-        db.close()
-    except Exception:
+    except Exception as e:
+        logger.error(f"Health DB error: {e}")
         health["database"] = "disconnected"
         health["status"] = "unhealthy"
 
     status_code = 200 if health["status"] != "unhealthy" else 503
-    from fastapi.responses import JSONResponse
-    return JSONResponse(content=health, status_code=status_code)
+    return ORJSONResponse(content=health, status_code=status_code)
 
 # ── Routing ──
 from password_reset_routes import router as auth_router
@@ -157,7 +204,7 @@ from ai_document_routes import router as ai_doc_router
 
 # ── Sitemap Generation ──
 @app.get("/sitemap.xml")
-async def get_sitemap(db: Session = Depends(database.get_db)):
+async def get_sitemap(db: AsyncSession = Depends(database.get_db)):
     # Fetch base URL from environment (default to brainhalf.com if not set)
     base_url = os.getenv("SITEMAP_BASE_URL", "https://brainhalf.com").rstrip("/")
     static_pages = [
@@ -167,7 +214,9 @@ async def get_sitemap(db: Session = Depends(database.get_db)):
     ]
 
     # Fetch published blogs
-    blogs = db.query(models.BlogPost).filter(models.BlogPost.status == "published").all()
+    stmt = select(models.BlogPost).where(models.BlogPost.status == "published")
+    result = await db.execute(stmt)
+    blogs = result.scalars().all()
 
     xml_content = '<?xml version="1.0" encoding="UTF-8"?>\n'
     xml_content += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -270,6 +319,9 @@ class ContactRequest(BaseModel):
     subject: str
     message: str
 
+class GoogleAuthRequest(BaseModel):
+    token: str
+
 
 # ---------------------------------------------------------------------------
 # /chat
@@ -280,7 +332,7 @@ class ContactRequest(BaseModel):
 async def chat_with_agent(
     request: Request,
     chat_request: ChatRequest,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: Optional[models.User] = Depends(auth.get_current_user_optional)
 ):
     try:
@@ -303,13 +355,16 @@ async def chat_with_agent(
 
         # If logged in, ensure thread exists and log user message
         if current_user:
-            thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
+            stmt = select(models.ChatThread).where(models.ChatThread.id == thread_id)
+            result = await db.execute(stmt)
+            thread = result.scalar_one_or_none()
+            
             if not thread:
                 # Create default thread name from first message
                 title = last_user_msg.content[:40] + ("..." if len(last_user_msg.content) > 40 else "")
                 thread = models.ChatThread(id=thread_id, user_id=current_user.id, title=title)
                 db.add(thread)
-                db.commit()
+                await db.commit()
 
             # Verify ownership
             if thread.user_id != current_user.id:
@@ -322,7 +377,7 @@ async def chat_with_agent(
                 content=last_user_msg.content,
             )
             db.add(user_msg_record)
-            db.commit()
+            await db.commit()
 
         # Get AI response
         result = await get_agent_response(
@@ -340,13 +395,11 @@ async def chat_with_agent(
                 cv_snapshot=result.get("cv_update")
             )
             db.add(assistant_msg_record)
-            db.commit()
+            await db.commit()
             
             # Invalidate cache on chat change if it affects CV
-            if result.get("cv_update") and redis_client:
-                try:
-                    redis_client.delete(f"cv_list:{current_user.id}")
-                except: pass
+            if result.get("cv_update"):
+                await CacheManager.delete(f"cv_list:{current_user.id}")
 
         return {
             "role": "assistant",
@@ -363,16 +416,18 @@ async def chat_with_agent(
 
 @app.get("/chat/threads")
 async def get_threads(
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
-    threads = db.query(models.ChatThread).filter(models.ChatThread.user_id == current_user.id).order_by(models.ChatThread.updated_at.desc()).all()
+    stmt = select(models.ChatThread).where(models.ChatThread.user_id == current_user.id).order_by(models.ChatThread.updated_at.desc())
+    result = await db.execute(stmt)
+    threads = result.scalars().all()
     return {"threads": threads}
 
 @app.post("/chat/threads")
 async def create_thread(
     request: Request,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
     body = await request.json()
@@ -382,39 +437,49 @@ async def create_thread(
     
     new_thread = models.ChatThread(id=thread_id, user_id=current_user.id, title=title)
     db.add(new_thread)
-    db.commit()
+    await db.commit()
     return {"thread_id": thread_id, "title": title}
 
 @app.get("/chat/threads/{thread_id}/messages")
 async def get_thread_messages(
     thread_id: str,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
-    thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
+    stmt = select(models.ChatThread).where(models.ChatThread.id == thread_id)
+    result = await db.execute(stmt)
+    thread = result.scalar_one_or_none()
+    
     if not thread:
         return {"messages": []}
     if thread.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Access denied")
 
-    messages = db.query(models.ChatMessage).filter(models.ChatMessage.thread_id == thread_id).order_by(models.ChatMessage.created_at.asc()).all()
+    stmt = select(models.ChatMessage).where(models.ChatMessage.thread_id == thread_id).order_by(models.ChatMessage.created_at.asc())
+    result = await db.execute(stmt)
+    messages = result.scalars().all()
     return {"messages": messages}
 
 @app.delete("/chat/threads/{thread_id}")
 async def delete_thread(
     thread_id: str,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
-    thread = db.query(models.ChatThread).filter(models.ChatThread.id == thread_id).first()
+    stmt = select(models.ChatThread).where(models.ChatThread.id == thread_id)
+    result = await db.execute(stmt)
+    thread = result.scalar_one_or_none()
+    
     if not thread:
         raise HTTPException(status_code=404, detail="Thread not found")
     if thread.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Access denied")
 
-    db.query(models.ChatMessage).filter(models.ChatMessage.thread_id == thread_id).delete()
-    db.delete(thread)
-    db.commit()
+    # Delete messages first
+    await db.execute(delete(models.ChatMessage).where(models.ChatMessage.thread_id == thread_id))
+    # Delete thread
+    await db.delete(thread)
+    await db.commit()
     return {"status": "success"}
 
 
@@ -589,8 +654,11 @@ Return ONLY the improved text, no explanations."""
 
 @app.post("/signup", response_model=Token)
 @limiter.limit("5/minute")
-async def signup(request: Request, user: UserCreate, db: Session = Depends(database.get_db)):
-    if auth.get_user(db, email=user.email):
+async def signup(request: Request, user: UserCreate, db: AsyncSession = Depends(database.get_db)):
+    # Check if user exists
+    stmt = select(models.User).where(models.User.email == user.email)
+    result = await db.execute(stmt)
+    if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
 
     hashed_password = auth.get_password_hash(user.password)
@@ -604,8 +672,8 @@ async def signup(request: Request, user: UserCreate, db: Session = Depends(datab
         address=user.address,
     )
     db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
+    await db.commit()
+    await db.refresh(new_user)
 
     from datetime import timedelta
     expires = timedelta(minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")))
@@ -614,23 +682,89 @@ async def signup(request: Request, user: UserCreate, db: Session = Depends(datab
 
 
 @app.post("/token", response_model=Token)
-@limiter.limit("5/minute")
-async def login(
-    request: Request,
-    form_data: OAuth2PasswordRequestForm = Depends(),
-    db: Session = Depends(database.get_db),
+async def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(database.get_db)
 ):
-    user = db.query(models.User).filter(models.User.email == form_data.username).first()
+    user = await auth.get_user(db, email=form_data.username)
     if not user or not auth.verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
+            detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    from datetime import timedelta
-    expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
-    token = auth.create_access_token(data={"sub": user.email}, expires_delta=expires)
-    return {"access_token": token, "token_type": "bearer"}
+    access_token_expires = datetime.timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = auth.create_access_token(
+        data={"sub": user.email}, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@app.post("/api/auth/google")
+async def google_login(request: GoogleAuthRequest, db: AsyncSession = Depends(database.get_db)):
+    """
+    Handle 'Continue with Google' from frontend.
+    Verifies the Google ID token and issues a local JWT.
+    """
+    from google.oauth2 import id_token
+    from google.auth.transport import requests
+    import uuid
+
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+    
+    try:
+        # Verify the ID token from Google
+        idinfo = id_token.verify_oauth2_token(request.token, requests.Request(), GOOGLE_CLIENT_ID)
+        
+        email = idinfo['email']
+        first_name = idinfo.get('given_name', "")
+        last_name = idinfo.get('family_name', "")
+        avatar_url = idinfo.get('picture', "")
+
+        # Check if user exists
+        user = await auth.get_user(db, email=email)
+        
+        if not user:
+            # Create new user for first-time Google login
+            hashed_password = auth.get_password_hash(str(uuid.uuid4()))
+            user = models.User(
+                email=email,
+                hashed_password=hashed_password,
+                first_name=first_name,
+                last_name=last_name,
+                avatar_url=avatar_url
+            )
+            db.add(user)
+            await db.commit()
+            await db.refresh(user)
+        else:
+            # Update avatar if it changed
+            if not user.avatar_url:
+                user.avatar_url = avatar_url
+                await db.commit()
+
+        # Issue our own access token
+        access_token_expires = datetime.timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
+        access_token = auth.create_access_token(
+            data={"sub": user.email}, expires_delta=access_token_expires
+        )
+        
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+            "user": {
+                "email": user.email,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "avatar_url": user.avatar_url
+            }
+        }
+        
+    except ValueError as e:
+        # Invalid token
+        logger.error(f"Google Token Verification Failed: {e}")
+        raise HTTPException(status_code=400, detail="Invalid Google token")
+    except Exception as e:
+        logger.error(f"Google Login Error: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error during Google login")
 
 
 @app.get("/users/me")
@@ -648,7 +782,7 @@ async def read_users_me(current_user: models.User = Depends(auth.get_current_use
 @app.put("/users/me/profile")
 async def update_profile(
     data: UserUpdate,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
     if data.first_name is not None:
@@ -658,31 +792,33 @@ async def update_profile(
     if data.email is not None:
         # Check if email is already taken
         if data.email != current_user.email:
-            existing = auth.get_user(db, email=data.email)
-            if existing: raise HTTPException(status_code=400, detail="Email already taken")
+            stmt = select(models.User).where(models.User.email == data.email)
+            result = await db.execute(stmt)
+            if result.scalar_one_or_none():
+                raise HTTPException(status_code=400, detail="Email already taken")
             current_user.email = data.email
             
-    db.commit()
-    db.refresh(current_user)
+    await db.commit()
+    await db.refresh(current_user)
     return {"message": "Profile updated", "user": {"first_name": current_user.first_name, "last_name": current_user.last_name, "email": current_user.email}}
 
 @app.put("/users/me/password")
 async def update_password(
     data: PasswordUpdate,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
     if not auth.verify_password(data.old_password, current_user.hashed_password):
         raise HTTPException(status_code=400, detail="Incorrect old password")
     
     current_user.hashed_password = auth.get_password_hash(data.new_password)
-    db.commit()
+    await db.commit()
     return {"message": "Password updated successfully"}
 
 @app.post("/users/me/photo")
 async def upload_photo(
     file: UploadFile = File(...),
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
     if not file.content_type.startswith("image/"):
@@ -700,7 +836,7 @@ async def upload_photo(
     # Update DB
     avatar_url = f"/users/profiles/{filename}"
     current_user.avatar_url = avatar_url
-    db.commit()
+    await db.commit()
     
     return {"avatar_url": avatar_url}
 
@@ -719,23 +855,22 @@ async def get_profile_photo(filename: str):
 @app.post("/cv/save")
 async def save_cv(
     cv_data: CVSaveRequest,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
-    content_str = json.dumps(cv_data.content)
+    content_str = orjson.dumps(cv_data.content).decode()
     
     if cv_data.id:
-        existing = (
-            db.query(models.CV)
-            .filter(models.CV.id == cv_data.id, models.CV.user_id == current_user.id)
-            .first()
-        )
+        stmt = select(models.CV).where(models.CV.id == cv_data.id, models.CV.user_id == current_user.id)
+        result = await db.execute(stmt)
+        existing = result.scalar_one_or_none()
+        
         if not existing:
             raise HTTPException(status_code=404, detail="CV not found or access denied")
         
         existing.content = content_str
         existing.filename = cv_data.filename
-        db.commit()
+        await db.commit()
         cv_id = existing.id
     else:
         new_cv = models.CV(
@@ -744,43 +879,30 @@ async def save_cv(
             content=content_str,
         )
         db.add(new_cv)
-        db.commit()
-        db.refresh(new_cv)
+        await db.commit()
+        await db.refresh(new_cv)
         cv_id = new_cv.id
 
     # Invalidate Cache 🚀
-    if redis_client:
-        try:
-            redis_client.delete(f"cv_list:{current_user.id}")
-            # Delete specific load caches
-            prefix = f"cv_load:{current_user.id}:*"
-            # Note: redis.delete pattern doesn't work directly with wildcard in some clients
-            # but we can at least delete the current/latest one
-            redis_client.delete(f"cv_load:{current_user.id}:{cv_id or 'latest'}")
-            redis_client.delete(f"cv_load:{current_user.id}:latest")
-        except: pass
+    await CacheManager.delete(f"cv_list:{current_user.id}")
+    await CacheManager.delete(f"cv_load:{current_user.id}:{cv_id or 'latest'}")
 
     return {"status": "success", "message": "CV saved successfully", "cv_id": cv_id}
 
 @app.get("/cv/list")
 async def list_cvs(
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
     cache_key = f"cv_list:{current_user.id}"
-    if redis_client:
-        try:
-            cached = redis_client.get(cache_key)
-            if cached:
-                return json.loads(cached)
-        except: pass
+    cached = await CacheManager.get(cache_key)
+    if cached:
+        return cached
 
-    cvs = (
-        db.query(models.CV)
-        .filter(models.CV.user_id == current_user.id)
-        .order_by(models.CV.updated_at.desc())
-        .all()
-    )
+    stmt = select(models.CV).where(models.CV.user_id == current_user.id).order_by(models.CV.updated_at.desc())
+    result = await db.execute(stmt)
+    cvs = result.scalars().all()
+    
     res = [
         {
             "id": cv.id,
@@ -791,63 +913,58 @@ async def list_cvs(
         for cv in cvs
     ]
 
-    if redis_client:
-        try:
-            redis_client.setex(cache_key, 600, json.dumps(res))
-        except: pass
-
+    await CacheManager.set(cache_key, res, expire=600)
     return res
 
 @app.get("/cv")
 @app.get("/cv/load")
 async def load_cv(
     cv_id: Optional[int] = None,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
     cache_key = f"cv_load:{current_user.id}:{cv_id or 'latest'}"
-    if redis_client:
-        try:
-            cached = redis_client.get(cache_key)
-            if cached:
-                return json.loads(cached)
-        except: pass
+    cached = await CacheManager.get(cache_key)
+    if cached:
+        return cached
 
-    query = db.query(models.CV).filter(models.CV.user_id == current_user.id)
+    stmt = select(models.CV).where(models.CV.user_id == current_user.id)
     
     if cv_id:
-        cv = query.filter(models.CV.id == cv_id).first()
+        stmt = stmt.where(models.CV.id == cv_id)
     else:
-        cv = query.order_by(models.CV.created_at.desc()).first()
+        stmt = stmt.order_by(models.CV.created_at.desc())
+
+    result = await db.execute(stmt)
+    cv = result.scalars().first()
 
     if not cv or not cv.content:
         return {"content": None}
 
-    res = {"content": json.loads(cv.content), "filename": cv.filename, "id": cv.id}
-    
-    if redis_client:
-        try:
-            redis_client.setex(cache_key, 300, json.dumps(res))
-        except: pass
+    res = {"content": orjson.loads(cv.content), "filename": cv.filename, "id": cv.id}
+    await CacheManager.set(cache_key, res, expire=300)
 
     return res
 
 @app.delete("/cv/{cv_id}")
 async def delete_cv(
     cv_id: int,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
-    cv = (
-        db.query(models.CV)
-        .filter(models.CV.id == cv_id, models.CV.user_id == current_user.id)
-        .first()
-    )
+    stmt = select(models.CV).where(models.CV.id == cv_id, models.CV.user_id == current_user.id)
+    result = await db.execute(stmt)
+    cv = result.scalar_one_or_none()
+    
     if not cv:
         raise HTTPException(status_code=404, detail="CV not found or access denied")
 
-    db.delete(cv)
-    db.commit()
+    await db.delete(cv)
+    await db.commit()
+    
+    await CacheManager.delete(f"cv_list:{current_user.id}")
+    await CacheManager.delete(f"cv_load:{current_user.id}:{cv_id}")
+    
     return {"status": "success", "message": "CV deleted successfully"}
 
 
@@ -857,27 +974,26 @@ import io
 @app.get("/download")
 async def download_cv(
     cv_id: int,
-    db: Session = Depends(database.get_db),
+    db: AsyncSession = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
 ):
-    cv = (
-        db.query(models.CV)
-        .filter(
-            models.CV.id == cv_id,
-            models.CV.user_id == current_user.id
-        )
-        .first()
+    stmt = select(models.CV).where(
+        models.CV.id == cv_id,
+        models.CV.user_id == current_user.id
     )
+    result = await db.execute(stmt)
+    cv = result.scalar_one_or_none()
+    
     if not cv:
         raise HTTPException(status_code=404, detail="CV not found or access denied")
 
-    cv_data = json.loads(cv.content)
+    cv_data = orjson.loads(cv.content)
     filename = cv.filename or "cv.json"
     
     # Return JSON for now (future: PDF)
-    json_str = json.dumps(cv_data, indent=2)
+    json_bytes = orjson.dumps(cv_data, option=orjson.OPT_INDENT_2)
     return StreamingResponse(
-        io.BytesIO(json_str.encode("utf-8")),
+        io.BytesIO(json_bytes),
         media_type="application/json",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}.json"',

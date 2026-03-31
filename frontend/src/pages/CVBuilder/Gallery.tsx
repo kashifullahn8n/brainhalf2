@@ -81,6 +81,10 @@ const CVGallery: React.FC = () => {
         description="Create a professional, ATS-optimized CV in minutes with our AI builder. Choose from modern templates and export to PDF for free."
         canonical="/cv-builder"
         structuredData={structuredData}
+        preloads={[
+          { href: '/thumbnails/modern.png', as: 'image', fetchPriority: 'high' },
+          { href: '/thumbnails/professional.png', as: 'image', fetchPriority: 'high' }
+        ]}
       />
 
       {/* PDF-Merger Style Layered Background */}

@@ -23,11 +23,11 @@ export const Layout: React.FC = () => {
             </div>
 
             <div className="relative z-10 flex flex-col flex-1">
-                <div className="min-h-16">
+                <div className="h-16">
                     <Header />
                 </div>
                 <main className={cn(
-                    "w-full flex flex-col flex-1 min-h-[calc(100vh-4rem)]",
+                    "w-full flex flex-col flex-1 min-h-[calc(100vh-4rem)] relative",
                     isAuthPage
                         ? ""
                         : isFullViewport || isLanding

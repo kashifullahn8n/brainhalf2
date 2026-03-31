@@ -1,19 +1,30 @@
-# Brain Half - AI-Powered Career Suite
+# Brainhalf Robots.txt - Control index for private routes
 # https://brainhalf.com
 
 User-agent: *
 Allow: /
+Allow: /blogs/
+Allow: /faq/
+Allow: /contact-us/
+Allow: /cv-builder/
+Allow: /extractor/
+Allow: /pdf-merger/
+Allow: /document-to-pdf/
+Allow: /redaction-tool/
 
-# Block private routes from indexing
+# Block Private / Auth / API
 Disallow: /api/
-Disallow: /dashboard
-Disallow: /profile
-Disallow: /password-forgot
-Disallow: /password-reset
-Disallow: /cv-builder/edit
+Disallow: /dashboard/
+Disallow: /profile/
+Disallow: /settings/
+Disallow: /password-forgot/
+Disallow: /password-reset/
+Disallow: /cv-builder/edit/
+Disallow: /login/
+Disallow: /register/
 
 # Sitemap location
 Sitemap: https://brainhalf.com/sitemap.xml
 
-# Polite crawl delay
+# Crawl control
 Crawl-delay: 2

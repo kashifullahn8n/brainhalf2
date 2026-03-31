@@ -5,7 +5,10 @@
     "about": "About",
     "blog": "Blog",
     "login": "Sign In",
-    "getStarted": "Get Started Free"
+    "getStarted": "Get Started Free",
+    "dashboard": "Console",
+    "profile": "Settings",
+    "logout": "Sign Out"
   },
   "footer": {
     "mission": "The AI-powered career and document productivity suite.",
@@ -16,11 +19,14 @@
     "processed": "Processed in ephemeral memory"
   },
   "hero": {
-    "badge": "No login required to try",
-    "headline": "Master Your Career Path with",
-    "headlineHighlight": "AI-Powered Intelligence",
-    "subhead": "Build elite, ATS-optimized CVs. Secure your identity through precise PII redaction. Seamlessly extract data and manage documents locally.",
-    "primaryCTA": "Get Started Free",
-    "secondaryCTA": "Explore Tools"
+    "badge": "Free forever • No account required",
+    "headline": "Build resumes that convert.",
+    "headlineHighlight": "Automate your documents.",
+    "subhead": "A complete AI toolkit for global professionals. Generate ATS-passing CVs, redact sensitive data, and merge PDFs securely directly in your browser.",
+    "benefit1": "Bypass ATS filters with AI-scored templates",
+    "benefit2": "Extract and merge document data instantly",
+    "benefit3": "100% private processing with zero data stored",
+    "primaryCTA": "Start building for free",
+    "secondaryCTA": "View all tools"
   }
 }

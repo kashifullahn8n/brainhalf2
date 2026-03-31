@@ -31,6 +31,7 @@ const BlogAdmin = lazy(() => import('./pages/Blog/BlogAdmin').then(m => ({ defau
 const BlogEditor = lazy(() => import('./pages/Blog/BlogEditor').then(m => ({ default: m.BlogEditor })));
 const AIDocIntelligence = lazy(() => import('./pages/AIDocIntelligence'));
 const About = lazy(() => import('./pages/About'));
+const FAQPage = lazy(() => import('./pages/FAQPage'));
 
 const LoadingSpinner = () => (
     <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white gap-4">
@@ -97,9 +98,13 @@ const AdminRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 };
 
 import { LanguageProvider } from './i18n/LanguageContext';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 function App() {
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
   return (
+    <GoogleOAuthProvider clientId={googleClientId}>
     <HelmetProvider>
       <LanguageProvider>
       <LazyMotion features={domAnimation}>
@@ -137,6 +142,7 @@ function App() {
                 <Route path="contact-us" element={<Contact />} />
                 <Route path="about" element={<About />} />
                 <Route path="profile" element={<Profile />} />
+                <Route path="faq" element={<FAQPage />} />
 
                 {/* Public Blog */}
                 <Route path="blogs" element={<BlogList />} />
@@ -156,6 +162,7 @@ function App() {
       </LazyMotion>
       </LanguageProvider>
     </HelmetProvider>
+    </GoogleOAuthProvider>
   );
 }
 

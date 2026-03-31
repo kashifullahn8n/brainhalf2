@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-    FileText, Bot, LogOut, ChevronRight, Clock,
-    Trash2, Sparkles, Folder, LayoutTemplate,
-    Library, Shield, Settings, Plus, User, Loader2, Download, Wand2
+    FileText, Bot, ChevronRight, Clock,
+    Trash2, LayoutTemplate, Shield,
+    Library, Plus, Loader2, Download, Wand2,
+    ArrowUpRight
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useCVStore from '../store/useCVStore';
@@ -11,9 +12,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import axios from '../lib/axios';
 
-/* ─────────────────────────────────────────────
-   TYPES
-───────────────────────────────────────────── */
 interface SavedCV {
     id: string;
     filename: string;
@@ -21,34 +19,46 @@ interface SavedCV {
     type?: string;
 }
 
-/* ─────────────────────────────────────────────
-   CONSTANTS
-───────────────────────────────────────────── */
 const QUICK_TOOLS = [
-    { label: 'AI Assistant', icon: <Bot size={15} />, to: '/cv-builder/edit' },
-    { label: 'CV Builder', icon: <FileText size={15} />, to: '/cv-builder' },
-    { label: 'CV Extractor', icon: <LayoutTemplate size={15} />, to: '/extractor' },
-    { label: 'PDF Merger', icon: <Library size={15} />, to: '/pdf-merger' },
-    { label: 'PII Redactor', icon: <Shield size={15} />, to: '/redaction-tool' },
+    { label: 'AI Assistant',  icon: Bot,            to: '/cv-builder/edit',  color: 'indigo',  desc: 'Refine with AI' },
+    { label: 'CV Builder',    icon: FileText,        to: '/cv-builder',       color: 'emerald', desc: 'Build from scratch' },
+    { label: 'CV Extractor',  icon: LayoutTemplate,  to: '/extractor',        color: 'amber',   desc: 'Extract & parse' },
+    { label: 'PDF Merger',    icon: Library,         to: '/pdf-merger',       color: 'blue',    desc: 'Combine PDFs' },
+    { label: 'PII Redactor',  icon: Shield,          to: '/redaction-tool',   color: 'rose',    desc: 'Protect data' },
 ];
 
-/* ─────────────────────────────────────────────
-   HELPERS
-───────────────────────────────────────────── */
+const COLOR_TOOL: Record<string, { icon: string; bg: string; ring: string }> = {
+    emerald: { icon: 'text-emerald-600', bg: 'bg-emerald-50', ring: 'ring-emerald-100' },
+    indigo:  { icon: 'text-indigo-600',  bg: 'bg-indigo-50',  ring: 'ring-indigo-100'  },
+    amber:   { icon: 'text-amber-600',   bg: 'bg-amber-50',   ring: 'ring-amber-100'   },
+    blue:    { icon: 'text-blue-600',    bg: 'bg-blue-50',    ring: 'ring-blue-100'    },
+    rose:    { icon: 'text-rose-600',    bg: 'bg-rose-50',    ring: 'ring-rose-100'    },
+};
+
+const formatDate = (iso?: string) => {
+    if (!iso) return 'Recently';
+    const date = new Date(iso);
+    const now = new Date();
+    const diffDays = Math.floor((now.getTime() - date.getTime()) / 86400000);
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+const getGreeting = () => {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
+};
+
 const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 12 },
+    initial: { opacity: 0, y: 14 },
     animate: { opacity: 1, y: 0 },
-    transition: { delay, duration: 0.4, ease: [0.22, 1, 0.36, 1] as any },
+    transition: { delay, duration: 0.45, ease: [0.22, 1, 0.36, 1] as any },
 });
 
-const formatDate = (iso?: string) =>
-    iso
-        ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-        : 'Recently updated';
-
-/* ─────────────────────────────────────────────
-   COMPONENT
-───────────────────────────────────────────── */
 const Dashboard: React.FC = () => {
     const { user, logout, isAuthenticated } = useAuth();
     const navigate = useNavigate();
@@ -56,26 +66,17 @@ const Dashboard: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [deleting, setDeleting] = useState<string | null>(null);
 
-    /* redirect if not logged in */
-    useEffect(() => {
-        if (!isAuthenticated) navigate('/login');
-    }, [isAuthenticated, navigate]);
+    useEffect(() => { if (!isAuthenticated) navigate('/login'); }, [isAuthenticated, navigate]);
 
-    /* load CVs */
     useEffect(() => {
         if (!isAuthenticated) return;
-        const load = async () => {
+        (async () => {
             try {
                 const res = await axios.get(`cv/list`);
-                if (Array.isArray(res.data)) {
-                    setCvs(res.data);
-                } else {
-                    setCvs([]);
-                }
+                setCvs(Array.isArray(res.data) ? res.data : []);
             } catch { setCvs([]); }
             finally { setLoading(false); }
-        };
-        load();
+        })();
     }, [isAuthenticated]);
 
     const deleteCV = async (id: string) => {
@@ -83,7 +84,7 @@ const Dashboard: React.FC = () => {
         try {
             await axios.delete(`cv/${id}`);
             setCvs(prev => prev.filter(c => c.id !== id));
-        } catch { /* silent */ }
+        } catch { }
         finally { setDeleting(null); }
     };
 
@@ -96,212 +97,192 @@ const Dashboard: React.FC = () => {
                 useCVStore.getState().setCVId(res.data.id);
                 navigate('/cv-builder/edit');
             }
-        } catch (e) {
-            console.error("Failed to load CV", e);
-        } finally {
-            setLoading(false);
-        }
+        } catch (e) { console.error(e); }
+        finally { setLoading(false); }
     };
 
     const handleDownloadCV = async (e: React.MouseEvent, id: string, filename: string) => {
         e.stopPropagation();
         try {
-            const res = await axios.get(`download?cv_id=${id}`, {
-                responseType: 'blob'
-            });
+            const res = await axios.get(`download?cv_id=${id}`, { responseType: 'blob' });
             const url = window.URL.createObjectURL(new Blob([res.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `${filename}.json`);
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        } catch (e) {
-            console.error("Download failed", e);
-        }
-    };
-
-    const handleOptimizeCV = (e: React.MouseEvent, id: string) => {
-        e.stopPropagation();
-        handleEditCV(id);
+            const a = document.createElement('a');
+            a.href = url; a.download = `${filename}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+        } catch { }
     };
 
     const username = user?.first_name || user?.email?.split('@')[0] || 'Professional';
 
-    /* ── render ── */
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 pb-24 font-sans relative overflow-hidden">
+        <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
             <SEO
-                title="Dashboard"
+                title="Dashboard — Brainhalf"
                 description="Access and manage your saved professional documents and AI-generated CVs."
                 canonical="/dashboard"
             />
 
-            {/* Background Blobs */}
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <motion.div
-                    animate={{ y: [0, 20, 0], x: [0, 10, 0] }}
-                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                    className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-100/30 rounded-full blur-[120px]"
-                />
-                <motion.div
-                    animate={{ y: [0, -20, 0], x: [0, -10, 0] }}
-                    transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-                    className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-100/30 rounded-full blur-[120px]"
-                />
-                <div className="absolute inset-0" style={{
-                    backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
-                    backgroundSize: '32px 32px',
-                }} />
-            </div>
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24">
+                <div className="space-y-14">
 
-            {/* ── Content ── */}
-            <main className="relative z-10 max-w-6xl mx-auto px-6 py-12 sm:py-24">
-                <div className="space-y-20">
-                    {/* Welcome Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8">
-                        <div className="space-y-6">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-widest"
-                            >
-                                <Sparkles size={12} />
-                                Welcome back, {username}
-                            </motion.div>
-                            <h1 className="text-5xl sm:text-7xl font-black tracking-tighter text-slate-900 leading-[0.9]">
-                                Your Professional <br />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Library</span>
+                    {/* ── Header ── */}
+                    <motion.div {...fadeUp(0)} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+                        <div className="space-y-2">
+                            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">{getGreeting()}</p>
+                            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+                                {username}'s <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Workspace</span>
                             </h1>
+                            <p className="text-slate-500 font-medium">
+                                {cvs.length} saved resume{cvs.length !== 1 ? 's' : ''} · All data encrypted in transit
+                            </p>
                         </div>
 
                         <button
-                            onClick={() => {
-                                useCVStore.getState().clearData();
-                                navigate('/cv-builder');
-                            }}
-                            className="flex items-center gap-3 px-8 py-4.5 bg-slate-900 hover:bg-black text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-all shadow-2xl shadow-slate-200 active:scale-95"
+                            onClick={() => { useCVStore.getState().clearData(); navigate('/cv-builder'); }}
+                            className="self-start sm:self-auto inline-flex items-center gap-2.5 px-7 py-4 bg-slate-900 hover:bg-emerald-600 text-white text-sm font-black uppercase tracking-wider rounded-2xl transition-all shadow-lg shadow-slate-900/10 active:scale-95"
                         >
-                            <Plus size={20} /> Create New CV
+                            <Plus size={18} />
+                            New CV
                         </button>
-                    </div>
+                    </motion.div>
 
-                    {/* Quick Tools Grid */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-5">
-                        {QUICK_TOOLS.map((tool, i) => (
-                            <Link
-                                key={tool.label}
-                                to={tool.to}
-                                className="group p-6 bg-white/40 backdrop-blur-xl border border-white/20 rounded-[2rem] shadow-2xl shadow-slate-200/10 hover:shadow-emerald-500/10 hover:border-emerald-200 transition-all flex flex-col items-center text-center gap-4"
-                            >
-                                <div className="w-12 h-12 rounded-2xl bg-emerald-50/50 border border-emerald-100/50 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                                    {tool.icon}
-                                </div>
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{tool.label}</span>
-                            </Link>
-                        ))}
-                    </div>
 
-                    {/* CV section */}
-                    <div className="space-y-10">
-                        <div className="flex items-center gap-4">
-                            <div className="w-2 h-8 bg-emerald-500 rounded-full shadow-lg shadow-emerald-500/20" />
-                            <h2 className="text-sm font-black text-slate-400 uppercase tracking-[0.3em]">Saved Resumes</h2>
-                            <div className="flex-1 h-px bg-slate-200/50" />
+
+                    {/* ── Quick Tools ── */}
+                    <motion.div {...fadeUp(0.1)} className="space-y-5">
+                        <div className="flex items-center gap-3">
+                            <h2 className="text-xs font-black text-slate-400 uppercase tracking-[0.25em]">Quick Tools</h2>
+                            <div className="flex-1 h-px bg-slate-200" />
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                            {QUICK_TOOLS.map((tool) => {
+                                const c = COLOR_TOOL[tool.color];
+                                const Icon = tool.icon;
+                                return (
+                                    <Link
+                                        key={tool.label}
+                                        to={tool.to}
+                                        className="group bg-white border border-slate-100 hover:border-slate-200 rounded-[1.75rem] p-6 shadow-sm hover:shadow-md transition-all flex flex-col gap-4"
+                                    >
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ring-1 transition-all group-hover:scale-110 ${c.bg} ${c.ring}`}>
+                                            <Icon size={22} className={c.icon} />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-black text-slate-900">{tool.label}</p>
+                                            <p className="text-xs text-slate-400 font-medium mt-0.5">{tool.desc}</p>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </motion.div>
+
+                    {/* ── Saved CVs ── */}
+                    <motion.div {...fadeUp(0.15)} className="space-y-5">
+                        <div className="flex items-center gap-3">
+                            <h2 className="text-xs font-black text-slate-400 uppercase tracking-[0.25em]">Saved Resumes</h2>
+                            <div className="flex-1 h-px bg-slate-200" />
+                            {cvs.length > 0 && (
+                                <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-black rounded-full border border-emerald-100">
+                                    {cvs.length} total
+                                </span>
+                            )}
                         </div>
 
                         {loading ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 {[1, 2, 3, 4].map(i => (
-                                    <div key={i} className="h-48 bg-white/40 backdrop-blur-xl border border-white/20 rounded-[2.5rem] animate-pulse" />
+                                    <div key={i} className="h-44 bg-white rounded-3xl border border-slate-100 animate-pulse" />
                                 ))}
                             </div>
                         ) : cvs.length > 0 ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                                {cvs.map((cv, i) => (
-                                    <motion.div
-                                        key={cv.id}
-                                        {...fadeUp(0.1 + i * 0.05)}
-                                        className="group p-8 bg-white/40 backdrop-blur-2xl border border-white/20 hover:border-emerald-300 shadow-2xl shadow-emerald-500/5 rounded-[2.5rem] transition-all cursor-pointer relative overflow-hidden"
-                                        onClick={() => handleEditCV(cv.id)}
-                                    >
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full -mr-16 -mt-16 blur-3xl group-hover:bg-emerald-500/10 transition-all" />
-
-                                        <div className="flex items-start gap-6">
-                                            <div className="w-16 h-16 rounded-[1.25rem] bg-gradient-to-br from-white to-emerald-50/50 border border-emerald-100 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/5">
-                                                <FileText size={28} className="text-emerald-600" />
-                                            </div>
-
-                                            <div className="flex-1 min-w-0">
-                                                <p className="text-xl font-black text-slate-900 truncate tracking-tight mb-3">{cv.filename}</p>
-                                                <div className="flex flex-wrap gap-2.5">
-                                                    <div className="flex items-center gap-2 px-3 py-1.5 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-xl">
-                                                        <Clock size={12} className="text-slate-400" />
-                                                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">{formatDate(cv.updated_at)}</span>
-                                                    </div>
-                                                    {cv.type && (
-                                                        <span className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-[11px] font-black text-emerald-600 uppercase tracking-widest">
-                                                            {cv.type}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <AnimatePresence>
+                                    {cvs.map((cv, i) => (
+                                        <motion.div
+                                            key={cv.id}
+                                            layout
+                                            initial={{ opacity: 0, y: 12 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.96 }}
+                                            transition={{ delay: i * 0.04 }}
+                                            className="group bg-white border border-slate-100 hover:border-emerald-200 hover:shadow-md rounded-3xl p-6 cursor-pointer transition-all"
+                                            onClick={() => handleEditCV(cv.id)}
+                                        >
+                                            <div className="flex items-start gap-5">
+                                                <div className="w-14 h-14 bg-emerald-50 ring-1 ring-emerald-100 rounded-2xl flex items-center justify-center shrink-0">
+                                                    <FileText size={24} className="text-emerald-600" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="font-black text-slate-900 text-base truncate">{cv.filename}</p>
+                                                    <div className="flex items-center gap-2 mt-2 flex-wrap">
+                                                        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                                                            <Clock size={11} /> {formatDate(cv.updated_at)}
                                                         </span>
-                                                    )}
+                                                        {cv.type && (
+                                                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-100 text-[10px] font-black text-emerald-600 uppercase tracking-wider">
+                                                                {cv.type}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="opacity-0 group-hover:opacity-100 transition-all text-emerald-500">
+                                                    <ArrowUpRight size={20} />
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <div className="mt-10 pt-6 border-t border-slate-100/50 flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    onClick={e => handleDownloadCV(e, cv.id, cv.filename)}
-                                                    className="w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all"
-                                                    title="Download JSON"
-                                                >
-                                                    <Download size={18} />
-                                                </button>
-                                                <button
-                                                    onClick={e => handleOptimizeCV(e, cv.id)}
-                                                    className="w-11 h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all"
-                                                    title="AI Optimize"
-                                                >
-                                                    <Wand2 size={18} />
-                                                </button>
-                                                <button
-                                                    onClick={e => { e.stopPropagation(); deleteCV(cv.id); }}
-                                                    disabled={deleting === cv.id}
-                                                    className="w-11 h-11 rounded-2xl flex items-center justify-center text-slate-300 hover:text-red-500 hover:bg-red-50 transition-all"
-                                                    title="Delete"
-                                                >
-                                                    {deleting === cv.id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={18} />}
-                                                </button>
+                                            <div className="mt-5 pt-4 border-t border-slate-50 flex items-center justify-between">
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        onClick={e => handleDownloadCV(e, cv.id, cv.filename)}
+                                                        title="Download"
+                                                        className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all"
+                                                    >
+                                                        <Download size={16} />
+                                                    </button>
+                                                    <button
+                                                        onClick={e => { e.stopPropagation(); handleEditCV(cv.id); }}
+                                                        title="AI Optimize"
+                                                        className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all"
+                                                    >
+                                                        <Wand2 size={16} />
+                                                    </button>
+                                                    <button
+                                                        onClick={e => { e.stopPropagation(); deleteCV(cv.id); }}
+                                                        disabled={deleting === cv.id}
+                                                        title="Delete"
+                                                        className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-all"
+                                                    >
+                                                        {deleting === cv.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={16} />}
+                                                    </button>
+                                                </div>
+                                                <span className="text-[11px] font-black text-emerald-600 uppercase tracking-widest opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-all">
+                                                    Edit <ChevronRight size={12} />
+                                                </span>
                                             </div>
-
-                                            <div className="flex items-center gap-2 text-[11px] font-black text-emerald-600 uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-all translate-x-3 group-hover:translate-x-0">
-                                                Edit Resume <ChevronRight size={14} />
-                                            </div>
-                                        </div>
-                                    </motion.div>
-                                ))}
+                                        </motion.div>
+                                    ))}
+                                </AnimatePresence>
                             </div>
                         ) : (
-                            <div className="bg-white/40 backdrop-blur-xl border-2 border-dashed border-slate-200 rounded-[3rem] p-24 text-center shadow-2xl shadow-slate-200/10">
-                                <div className="w-28 h-28 bg-white rounded-[2.5rem] flex items-center justify-center mx-auto mb-10 shadow-2xl shadow-slate-200/50 border border-slate-50">
-                                    <FileText size={48} className="text-slate-200" />
+                            <div className="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-16 text-center">
+                                <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6 ring-1 ring-slate-100">
+                                    <FileText size={36} className="text-slate-300" />
                                 </div>
-                                <h3 className="text-3xl font-black text-slate-900 mb-4 tracking-tight">Your library is empty</h3>
-                                <p className="text-lg text-slate-400 mb-12 leading-relaxed max-w-md mx-auto font-medium">
-                                    Start building your professional presence using our premium AI-powered document tools.
+                                <h3 className="text-2xl font-black text-slate-900 mb-3">No resumes yet</h3>
+                                <p className="text-slate-400 font-medium mb-8 max-w-sm mx-auto">
+                                    Create your first AI-powered CV in under 5 minutes. No design skills needed.
                                 </p>
                                 <button
-                                    onClick={() => {
-                                        useCVStore.getState().clearData();
-                                        navigate('/cv-builder');
-                                    }}
-                                    className="inline-flex items-center gap-3 px-12 py-5 bg-slate-900 hover:bg-black text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-all shadow-2xl shadow-slate-200 active:scale-95"
+                                    onClick={() => { useCVStore.getState().clearData(); navigate('/cv-builder'); }}
+                                    className="inline-flex items-center gap-2.5 px-8 py-4 bg-slate-900 hover:bg-emerald-600 text-white text-sm font-black uppercase tracking-wider rounded-2xl transition-all active:scale-95"
                                 >
-                                    <Plus size={22} /> Create your first CV
+                                    <Plus size={18} /> Create my first CV
                                 </button>
                             </div>
                         )}
-                    </div>
+                    </motion.div>
+
                 </div>
             </main>
         </div>

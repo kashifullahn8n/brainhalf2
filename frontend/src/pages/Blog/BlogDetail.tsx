@@ -56,28 +56,34 @@ export const BlogDetail: React.FC = () => {
     if (isLoading) return <div className="min-h-screen pt-40 text-center text-slate-400 font-black animate-pulse">LOADING BRAIN...</div>;
     if (!post) return <div className="min-h-screen pt-40 text-center text-slate-400">Post not found</div>;
 
-    const authorName = `${post.author?.first_name || ''} ${post.author?.last_name || ''}`.trim() || 'Admin';
+    const authorName = `${post.author?.first_name || ''} ${post.author?.last_name || ''}`.trim() || 'Brainhalf Team';
+
+    // SEO Calculations
+    const wordCount = post.content ? post.content.replace(/<[^>]*>/g, '').split(/\s+/).length : 0;
+    const readTime = Math.ceil(wordCount / 225) || 5;
 
     const structuredData = {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": `https://brainhalf.com/blog/${post.slug}`
+        },
         "headline": post.title,
         "description": post.meta_description,
-        "image": post.featured_image,
+        "image": post.featured_image || "https://brainhalf.com/og-image.png",
         "author": {
             "@type": "Person",
-            "name": authorName
+            "name": authorName,
+            "url": "https://brainhalf.com"
         },
         "publisher": {
-            "@type": "Organization",
-            "name": "Brainhalf",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://brainhalf.com/logo.png"
-            }
+            "@id": "https://brainhalf.com/#organization"
         },
         "datePublished": post.published_at,
-        "dateModified": post.updated_at || post.published_at
+        "dateModified": post.updated_at || post.published_at,
+        "wordCount": wordCount,
+        "timeRequired": `PT${readTime}M`
     };
 
     return (
@@ -87,21 +93,22 @@ export const BlogDetail: React.FC = () => {
                 description={post.meta_description}
                 ogImage={post.featured_image}
                 ogType="article"
-                canonical={`/blogs/${post.slug}`}
+                canonical={`/blog/${post.slug}`}
                 structuredData={structuredData}
             />
 
             {/* ── Progress Bar ── */}
             <motion.div 
-                className="fixed top-0 left-0 right-0 h-1.5 bg-emerald-500 z-50 origin-left"
-                style={{ scaleX: 0 }} // Logic for scroll progress can be added
+                className="fixed top-0 left-0 right-0 h-1 bg-emerald-500 z-[100] origin-left"
+                initial={{ scaleX: 0 }}
+                style={{ scaleX: 0 }} // In a real app we'd use useScroll()
             />
 
             {/* ── Hero Section ── */}
-            <header className="max-w-[1000px] mx-auto px-6 mb-16">
-                <Link to="/blogs" className="inline-flex items-center gap-2 group mb-10 text-xs font-black text-slate-400 hover:text-emerald-500 transition-colors uppercase tracking-widest">
+            <header className="max-w-4xl mx-auto px-6 mb-16">
+                <Link to="/blogs" className="inline-flex items-center gap-2 group mb-12 text-[10px] font-black text-slate-400 hover:text-emerald-600 transition-colors uppercase tracking-widest">
                     <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-                    Archive
+                    Back to Insights
                 </Link>
 
                 <motion.div 
@@ -109,47 +116,49 @@ export const BlogDetail: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 >
-                    <div className="flex items-center gap-3 mb-6">
-                        <span className="px-3 py-1 bg-emerald-500/10 text-emerald-600 text-[10px] font-black uppercase tracking-widest rounded-full">
+                    <div className="flex items-center gap-4 mb-8">
+                        <span className="px-3 py-1 bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-widest rounded-full">
                            {post.category || 'Insights'}
                         </span>
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-l border-slate-200 pl-4">
                             <Clock size={12} className="text-emerald-500" />
-                            5 min read
+                            {readTime} min read
                         </div>
                     </div>
 
-                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tighter mb-10">
+                    <h1 className="text-4xl md:text-6xl font-black text-slate-900 leading-[1.1] tracking-tighter mb-12">
                         {post.title}
                     </h1>
 
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-12 border-b border-slate-100">
                         <div className="flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-full bg-slate-900 flex items-center justify-center overflow-hidden border-2 border-slate-100 text-white font-black text-lg">
+                            <div className="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm text-white font-black text-lg shrink-0">
                                 {post.author?.avatar_url ? <img src={post.author?.avatar_url} className="w-full h-full object-cover" /> : authorName[0]}
                             </div>
                             <div>
                                 <div className="text-sm font-black text-slate-900 mb-0.5 tracking-tight">{authorName}</div>
-                                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
                                     <Calendar size={12} className="text-emerald-500" />
                                     {new Date(post.published_at).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <button className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-900 border border-slate-200 hover:border-emerald-500 hover:text-emerald-500 transition-all">
-                                <Twitter size={16} />
-                            </button>
-                            <button className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-900 border border-slate-200 hover:border-emerald-500 hover:text-emerald-500 transition-all">
-                                <Linkedin size={16} />
-                            </button>
-                            <button 
-                                onClick={handleCopy}
-                                className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-900 border border-slate-200 hover:border-emerald-500 hover:text-emerald-500 transition-all"
-                            >
-                                {copied ? <Check size={16} /> : <Share2 size={16} />}
-                            </button>
+                        <div className="flex items-center gap-2">
+                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mr-2">Share</span>
+                            {[
+                                { Icon: Twitter, color: 'hover:bg-sky-500 hover:text-white', label: 'Twitter' },
+                                { Icon: Linkedin, color: 'hover:bg-blue-600 hover:text-white', label: 'LinkedIn' },
+                                { Icon: Share2, color: 'hover:bg-slate-900 hover:text-white', label: 'Copy' }
+                            ].map((btn, i) => (
+                                <button 
+                                    key={i}
+                                    onClick={btn.label === 'Copy' ? handleCopy : undefined}
+                                    className={`w-10 h-10 rounded-full bg-white flex items-center justify-center text-slate-400 border border-slate-100 transition-all shadow-sm ${btn.color}`}
+                                >
+                                    <btn.Icon size={16} />
+                                </button>
+                            ))}
                         </div>
                     </div>
                 </motion.div>
@@ -157,12 +166,12 @@ export const BlogDetail: React.FC = () => {
 
             {/* ── Featured Image ── */}
             {post.featured_image && (
-                <div className="max-w-[1240px] mx-auto px-4 mb-20">
+                <div className="max-w-7xl mx-auto px-4 mb-20">
                     <motion.div 
                         initial={{ opacity: 0, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-                        className="rounded-[3rem] overflow-hidden shadow-2xl shadow-slate-200 aspect-[21/9]"
+                        className="rounded-[2.5rem] overflow-hidden shadow-2xl shadow-slate-200 aspect-[21/9] bg-slate-50 border border-slate-100"
                     >
                         <img src={post.featured_image} alt={post.title} className="w-full h-full object-cover" />
                     </motion.div>
@@ -170,9 +179,14 @@ export const BlogDetail: React.FC = () => {
             )}
 
             {/* ── Content ── */}
-            <main className="max-w-[760px] mx-auto px-6">
+            <main className="max-w-3xl mx-auto px-6">
                 <div 
-                    className="prose prose-slate prose-xl max-w-none prose-headings:font-black prose-headings:tracking-tighter prose-headings:text-slate-900 prose-p:text-slate-600 prose-p:leading-[1.8] prose-p:font-medium prose-a:text-emerald-600 prose-img:rounded-3xl shadow-emerald-500/10"
+                    className="prose prose-emerald prose-lg md:prose-xl max-w-none 
+                        prose-headings:font-black prose-headings:tracking-tighter prose-headings:text-slate-900 
+                        prose-p:text-slate-600 prose-p:leading-[1.8] prose-p:font-medium 
+                        prose-strong:text-slate-900 prose-strong:font-black
+                        prose-a:text-emerald-600 prose-a:font-black prose-a:no-underline hover:prose-a:underline
+                        prose-img:rounded-3xl prose-img:shadow-xl prose-img:shadow-slate-200/50"
                     dangerouslySetInnerHTML={{ __html: post.content }}
                 />
                 
@@ -180,8 +194,8 @@ export const BlogDetail: React.FC = () => {
                 {post.tags && (
                     <div className="mt-20 pt-10 border-t border-slate-100 flex flex-wrap gap-2">
                         {post.tags.split(',').map((tag: string) => (
-                            <span key={tag} className="px-4 py-2 bg-slate-50 text-[11px] font-black text-slate-500 uppercase tracking-widest rounded-xl hover:bg-emerald-50 transition-colors cursor-default">
-                                #{tag.trim()}
+                            <span key={tag} className="px-4 py-2 bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition-all cursor-default border border-transparent hover:border-emerald-100">
+                                # {tag.trim()}
                             </span>
                         ))}
                     </div>
@@ -190,25 +204,22 @@ export const BlogDetail: React.FC = () => {
 
             {/* ── Related Section ── */}
             {related.length > 0 && (
-                <section className="bg-[#F8FAFB] mt-32 py-32 px-4 overflow-hidden relative">
-                     {/* Decorative background circle */}
-                    <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-emerald-50 rounded-full translate-x-1/2 -translate-y-1/2 blur-3xl opacity-50 pointer-events-none" />
-
-                    <div className="max-w-[1240px] mx-auto relative z-10">
+                <section className="bg-slate-50 mt-32 py-32 px-4 border-t border-slate-100 overflow-hidden relative">
+                    <div className="max-w-7xl mx-auto relative z-10">
                         <div className="flex items-end justify-between mb-16">
                             <div>
                                 <span className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.3em] block mb-4">You might also like</span>
-                                <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter">Related <span className="text-emerald-500">Insights</span></h2>
+                                <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Related <span className="text-emerald-500">Insights</span></h2>
                             </div>
-                            <Link to="/blogs" className="hidden md:flex items-center gap-2 group text-xs font-black text-slate-900 uppercase tracking-widest">
-                                View House
-                                <div className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center group-hover:bg-emerald-500 transition-all">
+                            <Link to="/blogs" className="hidden md:flex items-center gap-3 group text-[11px] font-black text-slate-900 uppercase tracking-widest hover:text-emerald-600 transition-colors">
+                                View Archive
+                                <div className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center group-hover:bg-emerald-500 transition-all shadow-lg shadow-slate-900/10">
                                     <ChevronRight size={18} />
                                 </div>
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             {related.map(p => <BlogCard key={p.id} post={p} />)}
                         </div>
                     </div>
