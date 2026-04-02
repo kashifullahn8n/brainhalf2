@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { CVData, CustomField } from '../pages/CVBuilder/types';
+import { CVData, CustomField } from '../views/CVBuilder/types';
 
 export interface CVStore {
   cvData: CVData;

@@ -1,5 +1,6 @@
+import Link from 'next/link';
 import React from 'react';
-import { Link } from 'react-router-dom';
+
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -47,7 +48,7 @@ const formatDate = (iso: string) =>
 /* ── Featured Card (hero prominence) ── */
 export const FeaturedBlogCard: React.FC<{ post: BlogCardProps['post'] }> = ({ post }) => (
   <div className="group col-span-full">
-    <Link to={`/blog/${post.slug}`} className="grid md:grid-cols-2 gap-0 bg-white border border-slate-100 rounded-3xl overflow-hidden hover:shadow-xl hover:border-emerald-100 transition-all duration-500">
+    <Link href={`/blog/${post.slug}`} className="grid md:grid-cols-2 gap-0 bg-white border border-slate-100 rounded-3xl overflow-hidden hover:shadow-xl hover:border-emerald-100 transition-all duration-500">
       {/* Image */}
       <div className="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-slate-100">
         {post.featured_image ? (
@@ -106,7 +107,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, variant = 'standard' }
   if (variant === 'compact') {
     return (
       <div className="group">
-        <Link to={`/blog/${post.slug}`} className="flex items-start gap-4 p-4 rounded-2xl hover:bg-slate-50 transition-all">
+        <Link href={`/blog/${post.slug}`} className="flex items-start gap-4 p-4 rounded-2xl hover:bg-slate-50 transition-all">
           <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-100">
             {post.featured_image ? (
               <img src={post.featured_image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
@@ -130,7 +131,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, variant = 'standard' }
 
   return (
     <div className="group bg-white border border-slate-100 rounded-3xl overflow-hidden hover:shadow-lg hover:border-emerald-100 transition-all duration-400 flex flex-col">
-      <Link to={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-slate-100 shrink-0">
+      <Link href={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-slate-100 shrink-0">
         {post.featured_image ? (
           <img
             src={post.featured_image}
@@ -164,7 +165,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, variant = 'standard' }
           </div>
         </div>
 
-        <Link to={`/blog/${post.slug}`}>
+        <Link href={`/blog/${post.slug}`}>
           <h3 className="text-lg font-black text-slate-900 leading-snug mb-3 group-hover:text-emerald-700 transition-colors line-clamp-2">
             {post.title}
           </h3>
@@ -175,7 +176,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, variant = 'standard' }
         </p>
 
         <Link
-          to={`/blog/${post.slug}`}
+          href={`/blog/${post.slug}`}
           className="flex items-center gap-2 text-[10px] font-black text-slate-500 hover:text-emerald-600 uppercase tracking-widest transition-colors group/btn mt-auto"
         >
           Read Article

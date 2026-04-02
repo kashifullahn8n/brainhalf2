@@ -11,7 +11,7 @@ export const trackEvent = (
     window.gtag('event', eventName, params);
   }
   // Console log in dev for debugging
-  if (import.meta.env.DEV) {
+  if (process.env.NODE_ENV === "development") {
     console.log(`[Analytics] ${eventName}`, params);
   }
 };

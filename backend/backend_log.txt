@@ -1,0 +1,111 @@
+INFO:     Will watch for changes in these directories: ['/home/kashifullah/brainhalf/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [51069] using WatchFiles
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+/home/kashifullah/ai/lib/python3.11/site-packages/pydantic/main.py:1809: UserWarning: Field name "schema" in "Body_upload_files_upload_post" shadows an attribute in parent "BaseModel"
+  return meta(
+INFO:     Started server process [51077]
+INFO:     Waiting for application startup.
+INFO:llm_factory:Tier 1 (Groq Models) added to chain.
+INFO:llm_factory:Tier 2 (Gemini Flash) added to chain.
+INFO:llm_factory:OpenRouter Tiers added to chain (7 models).
+INFO:llm_factory:Configuring LLM with 10 fallback stages.
+INFO:     Application startup complete.
+INFO:main:OPTIONS /chat → 200 (1.1ms)
+INFO:     127.0.0.1:33404 - "OPTIONS /chat HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:main:POST /chat → 200 (1450.1ms)
+INFO:     127.0.0.1:33404 - "POST /chat HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:main:POST /api/ai-doc/analyze → 200 (16756.9ms)
+INFO:     127.0.0.1:34064 - "POST /api/ai-doc/analyze HTTP/1.1" 200 OK
+2026-04-02 01:25:26,599 - brainhalf - ERROR - Redis connection failed: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Redis connection failed: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:26,649 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (52.5ms)
+INFO:     127.0.0.1:60102 - "GET /blogs/?skip=0&limit=12&q=&category= HTTP/1.1" 200 OK
+2026-04-02 01:25:30,847 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=AI%20Tools: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=AI%20Tools: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:30,854 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=AI%20Tools: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=AI%20Tools: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (8.5ms)
+INFO:     127.0.0.1:60102 - "GET /blogs/?skip=0&limit=12&q=&category=AI%20Tools HTTP/1.1" 200 OK
+2026-04-02 01:25:31,311 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:31,317 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (7.0ms)
+INFO:     127.0.0.1:60110 - "GET /blogs/?skip=0&limit=12&q=&category=Writing%20Tips HTTP/1.1" 200 OK
+2026-04-02 01:25:34,379 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Career%20Guidance: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Career%20Guidance: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:34,494 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Career%20Guidance: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Career%20Guidance: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (116.9ms)
+INFO:     127.0.0.1:60102 - "GET /blogs/?skip=0&limit=12&q=&category=Career%20Guidance HTTP/1.1" 200 OK
+2026-04-02 01:25:34,862 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Optimization: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Optimization: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:34,867 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Optimization: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Optimization: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (6.1ms)
+INFO:     127.0.0.1:60102 - "GET /blogs/?skip=0&limit=12&q=&category=Optimization HTTP/1.1" 200 OK
+2026-04-02 01:25:35,736 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:35,741 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=Writing%20Tips: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (6.8ms)
+INFO:     127.0.0.1:60102 - "GET /blogs/?skip=0&limit=12&q=&category=Writing%20Tips HTTP/1.1" 200 OK
+2026-04-02 01:25:36,073 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:25:36,078 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (5.7ms)
+INFO:     127.0.0.1:60102 - "GET /blogs/?skip=0&limit=12&q=&category= HTTP/1.1" 200 OK
+INFO:main:OPTIONS /contact → 200 (1.0ms)
+INFO:     127.0.0.1:54798 - "OPTIONS /contact HTTP/1.1" 200 OK
+INFO:main:POST /contact → 200 (12452.2ms)
+INFO:     127.0.0.1:54798 - "POST /contact HTTP/1.1" 200 OK
+2026-04-02 01:27:48,867 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:27:48,874 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (7.5ms)
+INFO:     127.0.0.1:34694 - "GET /blogs/?skip=0&limit=12&q=&category= HTTP/1.1" 200 OK
+2026-04-02 01:29:24,101 - brainhalf - ERROR - Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache GET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+2026-04-02 01:29:24,105 - brainhalf - ERROR - Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+ERROR:brainhalf:Cache SET error for resp_cache:/blogs/:skip=0&limit=12&q=&category=: Error 111 connecting to localhost:6379. Connection refused.
+INFO:main:GET /blogs/ → 200 (5.4ms)
+INFO:     127.0.0.1:46994 - "GET /blogs/?skip=0&limit=12&q=&category= HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'test_llm.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [51077]
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+/home/kashifullah/ai/lib/python3.11/site-packages/pydantic/main.py:1809: UserWarning: Field name "schema" in "Body_upload_files_upload_post" shadows an attribute in parent "BaseModel"
+  return meta(
+INFO:     Started server process [54765]
+INFO:     Waiting for application startup.
+INFO:llm_factory:Tier 1 (Groq Models) added to chain.
+INFO:llm_factory:Tier 2 (Gemini Flash) added to chain.
+INFO:llm_factory:OpenRouter Tiers added to chain (7 models).
+INFO:llm_factory:Configuring LLM with 10 fallback stages.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'test_llm.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [54765]
+INFO:botocore.credentials:Found credentials in shared credentials file: ~/.aws/credentials
+/home/kashifullah/ai/lib/python3.11/site-packages/pydantic/main.py:1809: UserWarning: Field name "schema" in "Body_upload_files_upload_post" shadows an attribute in parent "BaseModel"
+  return meta(
+INFO:     Started server process [55045]
+INFO:     Waiting for application startup.
+INFO:llm_factory:Tier 1 (Groq Models) added to chain.
+INFO:llm_factory:Tier 2 (Gemini Flash) added to chain.
+INFO:llm_factory:OpenRouter Tiers added to chain (7 models).
+INFO:llm_factory:Configuring LLM with 10 fallback stages.
+INFO:     Application startup complete.
+INFO:main:POST /api/ai-doc/analyze → 400 (5.6ms)
+INFO:     127.0.0.1:48644 - "POST /api/ai-doc/analyze HTTP/1.1" 400 Bad Request

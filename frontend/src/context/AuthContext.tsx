@@ -1,3 +1,4 @@
+"use client";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import axios from '../lib/axios';
 import { API_URL } from '../config';
@@ -31,15 +32,23 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<User | null>(() => {
-        // Optimistic: use cached user for instant render
-        try {
-            const cached = localStorage.getItem('user_cache');
-            return cached ? JSON.parse(cached) : null;
-        } catch { return null; }
+        if (typeof window !== 'undefined') {
+            try {
+                const cached = localStorage.getItem('user_cache');
+                return cached ? JSON.parse(cached) : null;
+            } catch { return null; }
+        }
+        return null;
     });
-    const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+    const [token, setToken] = useState<string | null>(() => {
+        if (typeof window !== 'undefined') return localStorage.getItem('token');
+        return null;
+    });
     // If no token, skip loading entirely — guest users see the page instantly
-    const [loading, setLoading] = useState<boolean>(!!localStorage.getItem('token'));
+    const [loading, setLoading] = useState<boolean>(() => {
+         if (typeof window !== 'undefined') return !!localStorage.getItem('token');
+         return false;
+    });
 
     // Configure axios defaults
     useEffect(() => {

@@ -1,3 +1,4 @@
+"use client";
 import React, { useCallback, useState, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { UploadCloud, File, X, Code, Check, Settings2, ChevronDown, Loader2, Plus } from 'lucide-react';

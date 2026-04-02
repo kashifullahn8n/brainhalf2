@@ -1,3 +1,4 @@
+"use client";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 import en from './locales/en.json';
@@ -32,8 +33,11 @@ const LanguageContext = createContext<LanguageContextType>({
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [locale, setLocaleState] = useState<Locale>(() => {
-    const saved = localStorage.getItem('brainhalf_locale') as Locale;
-    return saved && translations[saved] ? saved : 'en';
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('brainhalf_locale') as Locale;
+      return saved && (translations as any)[saved] ? saved : 'en';
+    }
+    return 'en';
   });
 
   const setLocale = (newLocale: Locale) => {

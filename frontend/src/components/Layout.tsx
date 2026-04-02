@@ -1,11 +1,13 @@
+import { usePathname } from "next/navigation";
+"use client";
 import React from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+// import { Outlet, usePathname } from 'next/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { cn } from '../lib/utils';
 
 export const Layout: React.FC = () => {
-    const { pathname } = useLocation();
+    const pathname = usePathname();
 
     const isCVBuilderEdit = pathname === '/cv-builder/edit';
     const isLanding = pathname === '/';
@@ -36,7 +38,7 @@ export const Layout: React.FC = () => {
                                 ? "mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden py-6"
                                 : "mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8"
                 )}>
-                    <Outlet />
+                    {/* <Outlet /> */}
                 </main>
                 {!isFullViewport && <Footer />}
             </div>

@@ -1,3 +1,4 @@
+"use client";
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -6,7 +7,7 @@ import {
   Check, Loader2, Keyboard
 } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
-import Templates from '../pages/CVBuilder/Templates';
+import Templates from '../views/CVBuilder/Templates';
 
 /* ─────────────────────────────────────────────
    IMPORTANT: Keep these in sync with your
@@ -381,7 +382,7 @@ const CVPreview: React.FC<CVPreviewProps> = ({
       {/* ── DESKTOP PANEL ── */}
       <div className={`
         hidden lg:flex flex-col bg-slate-50 flex-1 overflow-hidden
-        ${previewFullscreen ? 'fixed inset-0 z-50 bg-slate-50' : ''}
+        ${previewFullscreen ? 'fixed inset-0 z-[100] bg-slate-50' : ''}
       `}>
         {DesktopToolbar}
         <div className={`flex-1 overflow-auto flex justify-center items-start p-6 ${patternBg}`}>
@@ -409,7 +410,7 @@ const CVPreview: React.FC<CVPreviewProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="lg:hidden fixed inset-0 z-50 bg-slate-50 flex flex-col"
+            className="lg:hidden fixed inset-0 z-[100] bg-slate-50 flex flex-col"
           >
             {MobileToolbar}
             <div className={`flex-1 overflow-auto flex justify-center items-start p-4 ${patternBg}`}>

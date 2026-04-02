@@ -1,7 +1,8 @@
+"use client";
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogIn, X } from 'lucide-react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useRouter, usePathname } from 'next/navigation';
 
 interface AuthPromptModalProps {
     isOpen: boolean;
@@ -16,8 +17,8 @@ export const AuthPromptModal: React.FC<AuthPromptModalProps> = ({
     title = "Sign In Required", 
     description = "Please sign in or create an account to save, export, or download your CV." 
 }) => {
-    const navigate = useNavigate();
-    const location = useLocation();
+    const router = useRouter();
+    const pathname = usePathname();
 
     return (
         <AnimatePresence>
@@ -53,13 +54,13 @@ export const AuthPromptModal: React.FC<AuthPromptModalProps> = ({
                         
                         <div className="space-y-3">
                             <button
-                                onClick={() => navigate('/login', { state: { from: location.pathname } })}
+                                onClick={() => router.push('/login?from=' + pathname)}
                                 className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98]"
                             >
                                 Sign In
                             </button>
                             <button
-                                onClick={() => navigate('/register', { state: { from: location.pathname } })}
+                                onClick={() => router.push('/register?from=' + pathname)}
                                 className="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-2xl transition-all active:scale-[0.98]"
                             >
                                 Create Free Account

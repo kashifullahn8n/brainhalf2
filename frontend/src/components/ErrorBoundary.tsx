@@ -53,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
             Return to Safety
           </button>
           
-          {import.meta.env.DEV && (
+          {process.env.NODE_ENV === "development" && (
             <div className="mt-12 p-4 bg-slate-900 border border-slate-800 rounded-xl text-left max-w-2xl overflow-auto">
               <p className="text-xs font-mono text-red-400 mb-2 font-bold uppercase tracking-widest">Error Details:</p>
               <pre className="text-[11px] font-mono text-slate-500 whitespace-pre-wrap">

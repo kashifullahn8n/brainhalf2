@@ -1,10 +1,12 @@
+"use client";
+import Link from 'next/link';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { ShieldCheck, Twitter, Linkedin } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const Footer: React.FC = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { t } = useLanguage();
   const year = new Date().getFullYear();
 
@@ -50,7 +52,7 @@ export const Footer: React.FC = () => {
           {/* Brand & Newsletter Section */}
           <div className="lg:col-span-5 space-y-10">
             <div className="space-y-6">
-              <button onClick={() => navigate('/')} className="flex items-center gap-3 font-black text-2xl text-white group scale-origin-left transition-transform active:scale-95 text-left">
+              <button onClick={() => router.push('/')} className="flex items-center gap-3 font-black text-2xl text-white group scale-origin-left transition-transform active:scale-95 text-left">
                 <div className="relative">
                   <img src="/logo.webp" alt="Brainhalf" width={36} height={36} className="w-9 h-9 object-contain transition-transform group-hover:rotate-12" />
                   <div className="absolute inset-0 bg-emerald-500/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -90,7 +92,7 @@ export const Footer: React.FC = () => {
                   {col.links.map(l => (
                     <li key={l.label}>
                       <button
-                        onClick={() => navigate(l.href)}
+                        onClick={() => router.push(l.href)}
                         className="group flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-white transition-all text-left"
                       >
                         <div className="w-1 h-1 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />

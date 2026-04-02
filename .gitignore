@@ -20,8 +20,11 @@ env/
 # ── Node ──
 node_modules/
 dist/
+dist_backup/
 .cache/
 .parcel-cache/
+.next/
+.vercel/
 
 # ── SQLite ──
 *.db
