@@ -24,6 +24,7 @@ const CVPreview = dynamic(() => import('../../components/CVPreview'), { ssr: fal
 const AuthPromptModal = dynamic(() => import('../../components/AuthPromptModal').then(mod => mod.AuthPromptModal), { ssr: false });
 const ModeToggle = dynamic(() => import('../../components/CVBuilder/ModeToggle').then(mod => mod.ModeToggle), { ssr: false });
 const AIChatSidebar = dynamic(() => import('../AIAssistant').then(mod => mod.AIChatSidebar), { ssr: false, loading: () => <EditorSkeleton label="Initializing AI" /> });
+const AIIntelligenceBar = dynamic(() => import('../../components/CVBuilder/AIIntelligenceBar').then(mod => mod.AIIntelligenceBar), { ssr: false });
 
 export const CVEditor: React.FC = () => {
   const [editorMode, setEditorMode] = useState<'manual' | 'ai'>('ai');
@@ -73,7 +74,7 @@ export const CVEditor: React.FC = () => {
   const handleClearCV = () => useCVStore.getState().clearData();
 
   return (
-    <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] pt-20 bg-slate-50/50 relative overflow-hidden">
+    <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] pt-20 bg-slate-50/50 relative overflow-hidden text-slate-800">
       <SEO
         title="Edit Your CV"
         description="Fine-tune your professional CV with our intuitive editor. Update sections, reorder content, and export to PDF instantly."
@@ -82,6 +83,7 @@ export const CVEditor: React.FC = () => {
 
       <div ref={sidebarRef} className="w-full h-[calc(100vh-80px)] bg-slate-50 border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
         <ModeToggle activeMode={editorMode} onModeChange={handleModeChange} />
+        <AIIntelligenceBar />
         <Suspense fallback={<EditorSkeleton label="Switching Mode" />}>
            {editorMode === 'manual' ? <SidebarForm /> : <AIChatSidebar />}
         </Suspense>

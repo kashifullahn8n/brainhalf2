@@ -32,6 +32,8 @@ export interface CVStore {
   addCustomField: (field: CustomField) => void;
   updateCustomField: (index: number, data: Partial<CustomField>) => void;
   removeCustomField: (index: number) => void;
+  aiPrompt: string | null;
+  setAIPrompt: (prompt: string | null) => void;
 }
 
 const defaultCVData: CVData = {
@@ -127,8 +129,10 @@ const useCVStore = create<CVStore>()(
       cvData: defaultCVData,
       cvId: null,
       selectedTemplate: 'modern',
+      aiPrompt: null,
 
       setCVId: (id) => set({ cvId: id }),
+      setAIPrompt: (prompt) => set({ aiPrompt: prompt }),
 
       updatePersonalInfo: (data) =>
         set((state) => ({

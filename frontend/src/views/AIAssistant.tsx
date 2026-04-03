@@ -131,23 +131,34 @@ export const AIChatSidebar: React.FC = () => {
     finally { setIsLoadingThread(false); }
   };
 
-  const handleSendMessage = async () => {
-    if (!input.trim() || isLoading) return;
+  const aiPrompt = useCVStore((s: CVStore) => s.aiPrompt);
+  const setAIPrompt = useCVStore((s: CVStore) => s.setAIPrompt);
+
+  useEffect(() => {
+    if (aiPrompt) {
+      handleSendMessage(aiPrompt);
+      setAIPrompt(null);
+    }
+  }, [aiPrompt, handleSendMessage, setAIPrompt]);
+
+  const handleSendMessage = useCallback(async (manualInput?: string) => {
+    const textToSend = manualInput || input;
+    if (!textToSend.trim() || isLoading) return;
 
     if (!isAuthenticated && guestCount >= FREE_MESSAGE_LIMIT) {
       setShowAuthModal(true);
       return;
     }
 
-    const userMessage: Message = { role: 'user', content: input };
+    const userMessage: Message = { role: 'user', content: textToSend };
     setMessages(prev => [...prev, userMessage]);
-    setInput('');
+    if (!manualInput) setInput('');
     setIsLoading(true);
 
     try {
       const res = await axios.post(`ai-chat/message`, {
         thread_id: activeThreadId || null,
-        message: input,
+        message: textToSend,
         cv_context: cvData
       });
 
