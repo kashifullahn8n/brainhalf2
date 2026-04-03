@@ -1,19 +1,29 @@
 "use client";
-import React, { useCallback, useRef, useState, useEffect } from 'react';
-import SidebarForm from './SidebarForm';
-import Templates from './Templates';
+import React, { useCallback, useRef, useState, useEffect, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useReactToPrint } from 'react-to-print';
-import { Download, ChevronLeft, Eye, X } from 'lucide-react';
+import { Download, ChevronLeft, Eye, X, Loader2 } from 'lucide-react';
 import SEO from '../../components/SEO';
 import useCVStore from '../../store/useCVStore';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import CVPreview from '../../components/CVPreview';
 import { useAuth } from '../../context/AuthContext';
 import axios from '../../lib/axios';
-import { AuthPromptModal } from '../../components/AuthPromptModal';
-import { ModeToggle } from '../../components/CVBuilder/ModeToggle';
-import { AIChatSidebar } from '../AIAssistant';
+
+// Professional Loading Skelton for heavy editor components
+const EditorSkeleton = ({ label }: { label: string }) => (
+  <div className="w-full h-full flex flex-col items-center justify-center p-20 gap-4 bg-slate-50/50 backdrop-blur-sm">
+    <Loader2 className="w-10 h-10 animate-spin text-emerald-600 opacity-50" />
+    <span className="text-[10px] uppercase tracking-[0.4em] font-black text-slate-400 animate-pulse">{label}</span>
+  </div>
+);
+
+// Dynamic imports for heavy editor components
+const SidebarForm = dynamic(() => import('./SidebarForm'), { ssr: false, loading: () => <EditorSkeleton label="Loading Sidebar" /> });
+const CVPreview = dynamic(() => import('../../components/CVPreview'), { ssr: false, loading: () => <EditorSkeleton label="Waking Engine" /> });
+const AuthPromptModal = dynamic(() => import('../../components/AuthPromptModal').then(mod => mod.AuthPromptModal), { ssr: false });
+const ModeToggle = dynamic(() => import('../../components/CVBuilder/ModeToggle').then(mod => mod.ModeToggle), { ssr: false });
+const AIChatSidebar = dynamic(() => import('../AIAssistant').then(mod => mod.AIChatSidebar), { ssr: false, loading: () => <EditorSkeleton label="Initializing AI" /> });
 
 export const CVEditor: React.FC = () => {
   const [editorMode, setEditorMode] = useState<'manual' | 'ai'>('ai');
@@ -21,7 +31,6 @@ export const CVEditor: React.FC = () => {
 
   const handleModeChange = useCallback((mode: 'manual' | 'ai') => {
     setEditorMode(mode);
-    // Scroll sidebar container to top when switching modes
     requestAnimationFrame(() => {
       sidebarRef.current?.scrollTo({ top: 0, behavior: 'instant' });
     });
@@ -38,7 +47,6 @@ export const CVEditor: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  // Set a smaller default scale on mobile
   useEffect(() => {
     if (window.innerWidth < 768) {
       setCvScale(0.42);
@@ -54,10 +62,7 @@ export const CVEditor: React.FC = () => {
         content: cvData,
         filename: `${cvData.personalInfo.firstName || 'My'} CV`
       });
-      
-      if (res.data?.cv_id) {
-        setCVId(res.data.cv_id);
-      }
+      if (res.data?.cv_id) setCVId(res.data.cv_id);
     } catch (e) {
       console.error("Save failed", e);
     } finally {
@@ -65,11 +70,7 @@ export const CVEditor: React.FC = () => {
     }
   };
 
-  const handleClearCV = () => {
-    useCVStore.getState().clearData();
-  };
-
-
+  const handleClearCV = () => useCVStore.getState().clearData();
 
   return (
     <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] pt-20 bg-slate-50/50 relative overflow-hidden">
@@ -79,26 +80,28 @@ export const CVEditor: React.FC = () => {
         canonical="/cv-builder/edit"
       />
 
-      {/* Sidebar Form */}
       <div ref={sidebarRef} className="w-full h-[calc(100vh-80px)] bg-slate-50 border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
         <ModeToggle activeMode={editorMode} onModeChange={handleModeChange} />
-        {editorMode === 'manual' ? <SidebarForm /> : <AIChatSidebar />}
+        <Suspense fallback={<EditorSkeleton label="Switching Mode" />}>
+           {editorMode === 'manual' ? <SidebarForm /> : <AIChatSidebar />}
+        </Suspense>
       </div>
 
-      {/* ── Desktop & Mobile Preview (Shared Component) ── */}
-      <CVPreview
-        isAuthenticated={isAuthenticated}
-        isLoading={isLoading}
-        selectedTemplate={selectedTemplate}
-        setTemplate={setTemplate}
-        handleClearCV={handleClearCV}
-        saveCVToDB={saveCVToDB}
-        setShowAuthModal={setShowAuthModal}
-        cvScale={cvScale}
-        setCvScale={setCvScale}
-        previewFullscreen={isPreviewOpen}
-        setPreviewFullscreen={setIsPreviewOpen}
-      />
+       <Suspense fallback={<EditorSkeleton label="Syncing Preview" />}>
+        <CVPreview
+            isAuthenticated={isAuthenticated}
+            isLoading={isLoading}
+            selectedTemplate={selectedTemplate}
+            setTemplate={setTemplate}
+            handleClearCV={handleClearCV}
+            saveCVToDB={saveCVToDB}
+            setShowAuthModal={setShowAuthModal}
+            cvScale={cvScale}
+            setCvScale={setCvScale}
+            previewFullscreen={isPreviewOpen}
+            setPreviewFullscreen={setIsPreviewOpen}
+        />
+      </Suspense>
       
       <AuthPromptModal 
         isOpen={showAuthModal}
