@@ -186,10 +186,9 @@ export const Header: React.FC = () => {
                         {NAV_LINKS.map(link => {
                             const isActive = pathname === link.href;
                             return (
-                                <a
+                                <Link
                                     key={link.href}
                                     href={link.href}
-                                    onClick={(e) => handleNavigate(e, link.href)}
                                     onMouseEnter={() => handlePrefetch(link.href)}
                                     onFocus={() => handlePrefetch(link.href)}
                                     className={cn(
@@ -206,13 +205,19 @@ export const Header: React.FC = () => {
                                             className="absolute inset-0 bg-emerald-100/30 rounded-xl -z-10" 
                                         />
                                     )}
-                                </a>
+                                </Link>
                             );
                         })}
 
                         {/* Tools Dropdown */}
-                        <div className="relative" ref={toolsRef}>
+                        <div 
+                            className="relative" 
+                            ref={toolsRef}
+                            onMouseEnter={() => setToolsMenuOpen(true)}
+                            onMouseLeave={() => setToolsMenuOpen(false)}
+                        >
                             <button
+                                type="button"
                                 onClick={() => setToolsMenuOpen(!toolsMenuOpen)}
                                 className={cn(
                                     "flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all duration-300",
@@ -236,13 +241,10 @@ export const Header: React.FC = () => {
                                             {TOOLS.map((tool) => {
                                                 const Icon = tool.icon;
                                                 return (
-                                                    <a
+                                                    <Link
                                                         key={tool.label}
                                                         href={tool.href}
-                                                        onClick={(e) => {
-                                                            setToolsMenuOpen(false);
-                                                            handleNavigate(e, tool.href);
-                                                        }}
+                                                        onClick={() => setToolsMenuOpen(false)}
                                                         onMouseEnter={() => handlePrefetch(tool.href)}
                                                         onFocus={() => handlePrefetch(tool.href)}
                                                         className="group flex gap-4 p-4 rounded-3xl hover:bg-slate-50 transition-all duration-300 border border-transparent hover:border-slate-100"
@@ -266,7 +268,7 @@ export const Header: React.FC = () => {
                                                                 {tool.description}
                                                             </p>
                                                         </div>
-                                                    </a>
+                                                    </Link>
                                                 );
                                             })}
                                         </div>
@@ -466,10 +468,10 @@ export const Header: React.FC = () => {
 
                             <div className="space-y-1">
                                 {NAV_LINKS.map(l => (
-                                    <a 
+                                    <Link 
                                         key={l.href} 
                                         href={l.href} 
-                                        onClick={(e) => handleNavigate(e, l.href)}
+                                        onClick={() => setMobileOpen(false)}
                                         onMouseEnter={() => handlePrefetch(l.href)}
                                         onFocus={() => handlePrefetch(l.href)}
                                         className={cn(
@@ -479,7 +481,7 @@ export const Header: React.FC = () => {
                                     >
                                         <ChevronRight size={14} className="opacity-20" />
                                         {t(l.labelKey)}
-                                    </a>
+                                    </Link>
                                 ))}
                             </div>
 

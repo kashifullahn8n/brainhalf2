@@ -38,8 +38,8 @@ services:
   # ── FastAPI Backend ──
   backend:
     build:
-      context: ..
-      dockerfile: backend/Dockerfile
+      context: .
+      dockerfile: Dockerfile
     container_name: brainhalf_backend
     restart: unless-stopped
     ports:
@@ -47,7 +47,7 @@ services:
     env_file:
       - .env
     environment:
-      - DB_URL=postgresql://${DB_USER:-kashif}:${DB_PASSWORD:-StrongPass2026xYqz}@db:5432/${DB_NAME:-user_db}
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-kashif}:${DB_PASSWORD:-StrongPass2026xYqz}@db:5432/${DB_NAME:-user_db}
       - REDIS_URL=redis://redis:6379/0
     depends_on:
       db:
@@ -62,19 +62,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
-
-  # ── Nginx Frontend ──
-  frontend:
-    build:
-      context: ../frontend
-      dockerfile: Dockerfile
-    container_name: brainhalf_frontend
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    depends_on:
-      backend:
-        condition: service_healthy
 
 volumes:
   postgres_data:

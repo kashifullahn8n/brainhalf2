@@ -31,9 +31,6 @@ export const CVEditor: React.FC = () => {
 
   const handleModeChange = useCallback((mode: 'manual' | 'ai') => {
     setEditorMode(mode);
-    requestAnimationFrame(() => {
-      sidebarRef.current?.scrollTo({ top: 0, behavior: 'instant' });
-    });
   }, []);
   const router = useRouter();
   const { isAuthenticated } = useAuth();

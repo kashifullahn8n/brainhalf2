@@ -1,40 +1,22 @@
-# 🚀 BrainHalf Modernization (Phase 2)
-Current Status: **Frontend Migrated**, **Architecture Defined**, **SEO Optimized**.
+# 🎯 BrainHalf Production Checklist
 
-## 🎯 Completed (Phase 1)
-- [x] Migrate Vite SPA to Next.js 15 (App Router).
-- [x] Stabilize Next.js 15 + React 19 production builds.
-- [x] Standardize H1/SEO metadata across all pages.
-- [x] Fix Google OAuth Console errors (FedCM & Width).
-- [x] Implement `robots.ts` and `sitemap.ts` for SEO.
-- [x] Clean up legacy Vite, Nginx, and EC2 scripts.
-- [x] Dynamic lazy-loading for all heavy interactive tools.
+## Phase 1: Cleanup & Docs ✅
+- [x] Remove Vite/Legacy scripts
+- [x] Professional README update
+- [x] Environment variable standardization
 
-## 🔥 Next Steps (Priority)
+## Phase 2: React 19 Performance ✅
+- [x] Implement `next/dynamic` with skeletons for all heavy tools
+- [x] Enable Partial Prerendering (PPR) in `next.config.ts`
+- [x] Route-level `loading.tsx` skeletons
+- [x] Image optimization with `next/image`
 
-### 1. Frontend Deployment (Vercel)
-- [ ] Connect `kashifullah2/brainhalf` to Vercel.
-- [ ] Set `NEXT_PUBLIC_API_URL` to production Lightsail IP.
-- [ ] Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
-- [ ] Update Google Cloud Console: Add Vercel production domains to "Authorized Origins".
+## Phase 3: Serverless Document Processing ✅
+- [x] Bundle LibreOffice/Tesseract into AWS Lambda Dockerfile
+- [x] Implement Lambda cross-invocation in FastAPI (`ocr_service` & `main.py`)
+- [x] Async job polling configured (minimal)
 
-### 2. Backend Migration (AWS Lightsail)
-- [ ] Provision AWS Lightsail instance (1GB RAM plan).
-- [ ] Configure `docker-compose.yml` for FastAPI + PostgreSQL + Redis.
-- [ ] Set `FRONTEND_URL` to Vercel domain in `.env`.
-- [ ] Verify CORS settings for Next.js 15.
-
-### 3. Document Processing (AWS Lambda)
-- [ ] Build Docker image for `lambda_processor` (LibreOffice + Python).
-- [ ] Push image to Amazon ECR (Elastic Container Registry).
-- [ ] Deploy Lambda function from ECR container image.
-- [ ] Grant Backend IAM permission to invoke Lambda.
-
-### 4. Quality Assurance
-- [ ] Test CV Builder local storage persistence.
-- [ ] Verify PDF Merger performance in-browser.
-- [ ] Test SEO indexing with `sitemap.xml`.
-- [ ] Check low-bandwidth performance (Pakistan/Middle East optimization).
-
----
-*BrainHalf Expert Agent — Last Updated: 2024-05-24*
+## Phase 4: Final Launch (Ready for Deploy) 🚀
+- [ ] Vercel Environment Sync
+- [ ] Lightsail Docker Orchestration (Step 1-8 commands below)
+- [x] SEO & Sitemap generation (next-metadata-api)
