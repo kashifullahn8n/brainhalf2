@@ -1,11 +1,12 @@
 # AWS Lambda Dockerfile for Heavy Jobs (LibreOffice + Tesseract)
-FROM public.ecr.aws/lambda/python:3.11
+# Using the high-performance LibreOffice base image from Shelf
+FROM public.ecr.aws/shelf/lambda-libreoffice-base:25.8-python3.12-x86_64
 
-# Install system dependencies
+# Install Tesseract (not included in the shelf base image)
 RUN yum update -y && \
     yum install -y \
-    gcc \
-    mesa-libGL \
+    tesseract \
+    tesseract-langpack-eng \
     libXinerama \
     cups-libs \
     dbus-glib \
@@ -13,19 +14,14 @@ RUN yum update -y && \
     libICE \
     libX11 \
     libXext \
-    git \
-    tar \
-    gzip \
-    tesseract \
-    tesseract-langpack-eng \
-    tesseract-langpack-deu \
-    tesseract-langpack-fra
+    mesa-libGL
 
-# Install LibreOffice Headless
-# Note: In production, we'd use a pre-built static binary to save space, 
-# but for robust compatibility, we pull the official RPMs or use a layer.
-# Here we'll install it directly to ensure it works.
-RUN yum install -y libreoffice-headless libreoffice-writer libreoffice-calc
+# The shelf image puts LibreOffice in /opt/libreofficeX.Y or similar
+# We'll create a symlink so the handler can just call 'libreoffice'
+RUN ln -s /opt/libreoffice/program/soffice /usr/local/bin/libreoffice
+
+# Set the Lambda task root (managed by the base image)
+WORKDIR ${LAMBDA_TASK_ROOT}
 
 # Copy requirements
 COPY requirements.txt .
@@ -34,5 +30,6 @@ RUN pip install -r requirements.txt --target "${LAMBDA_TASK_ROOT}"
 # Copy handler
 COPY lambda_function.py "${LAMBDA_TASK_ROOT}"
 
-# Set handler
+# The base image already has the ENTRYPOINT/CMD set up for Lambda, 
+# but we explicitly define our handler.
 CMD [ "lambda_function.handler" ]
