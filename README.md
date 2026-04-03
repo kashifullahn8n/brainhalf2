@@ -1,64 +1,70 @@
-# Brainhalf - Career & Document Management Platform
+# Brainhalf - Privacy-First AI Career & Document Productivity Suite
 
-Brainhalf is a comprehensive document and career management platform built with FastAPI and React. It provides advanced tools for CV building, AI-driven PDF processing, and content management.
+Brainhalf.com is a professional, privacy-first career and document productivity platform. Built with a modern, high-performance architecture, it provides advanced tools for CV building, AI-driven document analysis, and SEO-optimized career resources.
 
-## 🚀 Features
+## 🚀 Core Products
 
-- **CV Builder**: Interactive CV editor with multiple professional templates (Creative, Modern, Professional, Two-Column).
-- **PDF Tools**: Merge PDF files, convert documents to PDF, and AI-powered redaction for sensitive information.
-- **AI Integration**: AI-optimized content suggestions for resumes and document analysis using LangChain, Groq, and Gemini.
-- **Blog System**: Full CMS with WebP image optimization and SEO features.
-- **OCR Support**: Extract text from images and documents using Tesseract.
-- **Security**: JWT-based authentication, password hashing, and rate limiting.
+- **ATS-Optimized CV Builder**: Interactive, high-end CV editor with premium templates (Creative, Elegant, Modern, Professional).
+- **AI Career Assistant**: Intelligent guidance for resume enhancement and professional profile management.
+- **AI Data Extractor (OCR)**: Seamless text extraction from documents using high-speed AI OCR.
+- **PDF Productivity Tools**:
+  - **PDF Merger**: Fast, secure client-side PDF merging.
+  - **Doc-to-PDF**: High-fidelity document conversion.
+  - **PII Redactor**: Privacy-focused AI-powered sensitive information removal.
 
-## 🛠 Tech Stack
+## 🛠 Modern Tech Stack
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, Zustand.
-- **Backend**: FastAPI (Python), SQLAlchemy (PostgreSQL/SQLite), Redis, LangChain.
-- **Infrastructure**: Docker, Docker Compose, Nginx.
+### Frontend
+- **Framework**: Next.js 15 (App Router) + React 19 + TypeScript
+- **Styling**: Tailwind CSS 4
+- **Animations**: Framer Motion
+- **Icons**: Lucide React
+- **State Management**: Zustand
+- **PDF Handling**: pdf-lib, jsPDF, html2canvas
 
-## 🏁 Getting Started
+### Backend & AI
+- **Framework**: FastAPI (Async Python)
+- **AI Engine**: LangChain + LangGraph + Groq (High-speed inference)
+- **Database**: PostgreSQL (inside AWS Lightsail)
+- **Document Processing**: PyMuPDF (fitz), PyPDF
+- **Heavy Jobs**: AWS Lambda (Docker Container)
+
+## 🏁 Deployment Architecture
+
+- **Frontend**: [Vercel](https://vercel.com) (Next.js 15 Edge)
+- **Backend API**: [AWS Lightsail](https://aws.amazon.com/lightsail/) ($5/month Ubuntu instance)
+- **Heavy Jobs (OCR/PDF Conv)**: [AWS Lambda](https://aws.amazon.com/lambda/) (Docker Container)
+- **Database**: Self-hosted PostgreSQL on AWS Lightsail
+
+## 🛠 Development & Setup
 
 ### Prerequisites
-
-- Docker and Docker Compose
-- Node.js (for local development)
-- Python 3.11+ (for local development)
-
-### Running with Docker
-
-1.  Clone the repository.
-2.  Create `.env` files in both `backend/` and `frontend/` using the provided `.env.example` templates.
-3.  Run the application:
-    ```bash
-    docker-compose up --build
-    ```
-4.  The frontend will be available at `http://localhost` and the backend at `http://localhost:8000`.
+- Node.js 20+
+- Python 3.11+
+- Docker (for local heavy jobs)
 
 ### Local Development
 
-#### Backend
-1.  Navigate to `backend/`.
-2.  Install dependencies: `pip install -r requirements.txt`.
-3.  Start the API: `uvicorn main:app --reload`.
+#### 1. Backend
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
 
-#### Frontend
-1.  Navigate to `frontend/`.
-2.  Install dependencies: `npm install`.
-3.  Start the dev server: `npm run dev`.
+#### 2. Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## 📖 API Documentation
+## 🛡 Security & Privacy
+- **Privacy-First**: Zero-data-storage policy where possible.
+- **Local Processing**: Heavy preference for client-side processing to ensure user data never leaves the browser.
+- **JWT Auth**: Secure identity management with Python-JOSE.
 
-FastAPI provides automatic interactive API documentation:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
-## 🛡 Security
-
-- JWT Authentication for protected endpoints.
-- Rate limiting implemented on sensitive routes.
-- Secure environment variable management.
-
-## 📄 License
-
+## 📖 License
 [Insert License Information]

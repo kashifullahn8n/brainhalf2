@@ -1,53 +1,40 @@
-# Fix api/api/convert-to-pdf 500 Error - Lambda Deployment Plan
+# 🚀 BrainHalf Modernization (Phase 2)
+Current Status: **Frontend Migrated**, **Architecture Defined**, **SEO Optimized**.
 
-## Current Status
-- ✅ Identified root cause: AWS Lambda "BrainHalfDocumentProcessor" invocation failing
-- ✅ Full stack trace confirmed (backend → lambda_client → boto3)
-- ✅ Policies ready (lambda-policy.json, ec2-trust-policy.json)
-- ❌ AWS CLI: Signature mismatch error (credentials issue)
+## 🎯 Completed (Phase 1)
+- [x] Migrate Vite SPA to Next.js 15 (App Router).
+- [x] Stabilize Next.js 15 + React 19 production builds.
+- [x] Standardize H1/SEO metadata across all pages.
+- [x] Fix Google OAuth Console errors (FedCM & Width).
+- [x] Implement `robots.ts` and `sitemap.ts` for SEO.
+- [x] Clean up legacy Vite, Nginx, and EC2 scripts.
+- [x] Dynamic lazy-loading for all heavy interactive tools.
 
-## Steps to Complete
+## 🔥 Next Steps (Priority)
 
-### 1. [x] Verify AWS Setup (CLI login & Lambda exists)
-   - **FAILED**: `SignatureDoesNotMatch` - AWS credentials invalid/missing
-   - **Action Required**: Configure AWS CLI credentials
-   
-   **Fix Commands:**
-   ```bash
-   aws configure  # Enter Access Key ID, Secret Key, region=us-east-1, output=json
-   # OR use IAM Role on EC2 (recommended for production)
-   ```
+### 1. Frontend Deployment (Vercel)
+- [ ] Connect `kashifullah2/brainhalf` to Vercel.
+- [ ] Set `NEXT_PUBLIC_API_URL` to production Lightsail IP.
+- [ ] Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- [ ] Update Google Cloud Console: Add Vercel production domains to "Authorized Origins".
 
-### 2. [ ] Create IAM Role for EC2
-   ```bash
-   aws iam create-role --role-name BrainHalfEC2Role --assume-role-policy-document file://ec2-trust-policy.json
-   aws iam put-role-policy --role-name BrainHalfEC2Role --policy-name LambdaInvoke --policy-document file://lambda-policy.json
-   ```
+### 2. Backend Migration (AWS Lightsail)
+- [ ] Provision AWS Lightsail instance (1GB RAM plan).
+- [ ] Configure `docker-compose.yml` for FastAPI + PostgreSQL + Redis.
+- [ ] Set `FRONTEND_URL` to Vercel domain in `.env`.
+- [ ] Verify CORS settings for Next.js 15.
 
-### 3. [ ] Deploy Lambda Function
-   ```bash
-   cd lambda_processor
-   zip -r function.zip . lambda_function.py requirements.txt
-   aws lambda update-function-code --function-name BrainHalfDocumentProcessor --zip-file fileb://function.zip --region us-east-1
-   ```
+### 3. Document Processing (AWS Lambda)
+- [ ] Build Docker image for `lambda_processor` (LibreOffice + Python).
+- [ ] Push image to Amazon ECR (Elastic Container Registry).
+- [ ] Deploy Lambda function from ECR container image.
+- [ ] Grant Backend IAM permission to invoke Lambda.
 
-### 4. [ ] Attach IAM Role to EC2 Instance
-   - AWS Console: EC2 → Security → Modify IAM Role → BrainHalfEC2Role
+### 4. Quality Assurance
+- [ ] Test CV Builder local storage persistence.
+- [ ] Verify PDF Merger performance in-browser.
+- [ ] Test SEO indexing with `sitemap.xml`.
+- [ ] Check low-bandwidth performance (Pakistan/Middle East optimization).
 
-### 5. [ ] Test Backend Endpoint
-   ```bash
-   cd backend && curl -F "file=@test.doc" http://localhost:8000/convert-to-pdf -o output.pdf
-   ```
-
-### 6. [ ] Restart Services
-   ```bash
-   docker-compose restart  # backend
-   ```
-
-### 7. [ ] Test Frontend DocToPDF page
-
-## Immediate Action
-Configure AWS CLI first, then re-run Step 1 verification.
-
-## Fallback (No AWS)
-- [ ] Local LibreOffice: `sudo apt install libreoffice` + subprocess in backend
+---
+*BrainHalf Expert Agent — Last Updated: 2024-05-24*
