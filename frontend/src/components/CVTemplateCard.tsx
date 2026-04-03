@@ -1,6 +1,7 @@
 "use client";
 import React from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { ArrowRight, CheckCircle2, Zap } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -35,12 +36,11 @@ export const CVTemplateCard: React.FC<CVTemplateCardProps> = ({
         className="relative h-[350px] w-full bg-slate-50 overflow-hidden cursor-pointer isolate border-b border-slate-100"
         onClick={() => onSelect(id)}
       >
-        <img 
+        <Image 
           src={image} 
           alt={`${name} Template`} 
-          loading={index < 4 ? "eager" : "lazy"}
-          fetchPriority={index < 2 ? "high" : "auto"}
-          decoding="async"
+          priority={index < 2}
+          loading={index < 2 ? undefined : "lazy"}
           width={400}
           height={350}
           className="w-full h-full object-cover object-top transition-all duration-1000 group-hover:scale-105" 

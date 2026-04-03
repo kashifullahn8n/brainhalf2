@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
+import Image from 'next/image';
 
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -52,11 +53,12 @@ export const FeaturedBlogCard: React.FC<{ post: BlogCardProps['post'] }> = ({ po
       {/* Image */}
       <div className="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-slate-100">
         {post.featured_image ? (
-          <img
+          <Image
             src={post.featured_image}
             alt={post.title}
+            fill
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-            loading="eager"
+            priority={true}
           />
         ) : (
           <div className="w-full h-full min-h-[280px] bg-gradient-to-br from-emerald-50 to-teal-100 flex items-center justify-center">
@@ -110,7 +112,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, variant = 'standard' }
         <Link href={`/blog/${post.slug}`} className="flex items-start gap-4 p-4 rounded-2xl hover:bg-slate-50 transition-all">
           <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-100">
             {post.featured_image ? (
-              <img src={post.featured_image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+              <Image src={post.featured_image} alt={post.title} fill className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-emerald-50 to-teal-100 flex items-center justify-center">
                 <span className="text-xs font-black text-emerald-300">BH</span>
@@ -133,11 +135,11 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, variant = 'standard' }
     <div className="group bg-white border border-slate-100 rounded-3xl overflow-hidden hover:shadow-lg hover:border-emerald-100 transition-all duration-400 flex flex-col">
       <Link href={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-slate-100 shrink-0">
         {post.featured_image ? (
-          <img
+          <Image
             src={post.featured_image}
             alt={post.title}
+            fill
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600 ease-out"
-            loading="lazy"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">

@@ -1,3 +1,4 @@
+import React from "react";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
@@ -27,9 +28,15 @@ export default function RootLayout({
           <div className="fixed inset-0 z-0 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-50/30 via-transparent to-transparent" />
           </div>
-          <Header />
-          {children}
-          <Footer />
+          <React.Suspense fallback={null}>
+            <Header />
+          </React.Suspense>
+          <React.Suspense fallback={null}>
+            {children}
+          </React.Suspense>
+          <React.Suspense fallback={null}>
+            <Footer />
+          </React.Suspense>
         </Providers>
       </body>
     </html>

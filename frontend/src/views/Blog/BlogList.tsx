@@ -1,11 +1,9 @@
 "use client";
-import React, { useState, useEffect, useCallback } from 'react';
-import { Search, PenLine, TrendingUp, Rss } from 'lucide-react';
-import SEO from '../../components/SEO';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useTransition } from 'react';
+import { Search, PenLine, TrendingUp, Rss, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { BlogCard, FeaturedBlogCard } from '../../components/Blog/BlogCard';
-import { blogService } from '../../services/blogService';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 const CATEGORIES = ['AI Tools', 'Writing Tips', 'Career Guidance', 'Optimization'];
 
@@ -15,44 +13,56 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
-export const BlogList: React.FC = () => {
-  const [blogs, setBlogs] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeCategory, setActiveCategory] = useState('');
-  const [page, setPage] = useState(0);
+interface BlogListProps {
+  initialBlogs: any[];
+}
+
+export const BlogList: React.FC<BlogListProps> = ({ initialBlogs }) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const [isPending, startTransition] = useTransition();
 
-  const fetchBlogs = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await blogService.getBlogs(page, 12, searchTerm, activeCategory);
-      setBlogs(res.data);
-    } catch {
-      setBlogs([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [page, searchTerm, activeCategory]);
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
+  const [activeCategory, setActiveCategory] = useState(searchParams.get('category') || '');
 
+  // Sync state if URL changes externally (back/forward)
   useEffect(() => {
-    const timer = setTimeout(fetchBlogs, searchTerm ? 350 : 0);
-    return () => clearTimeout(timer);
-  }, [fetchBlogs, searchTerm]);
+    setSearchTerm(searchParams.get('q') || '');
+    setActiveCategory(searchParams.get('category') || '');
+  }, [searchParams]);
 
-  const featured = blogs[0];
-  const trending = blogs.slice(1, 4);
-  const remaining = blogs.slice(4);
+  const updateURL = (query: string, category: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('page', '0');
+    if (query) params.set('q', query); else params.delete('q');
+    if (category) params.set('category', category); else params.delete('category');
+    
+    startTransition(() => {
+       router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    });
+  };
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setSearchTerm(val);
+    const timeout = setTimeout(() => updateURL(val, activeCategory), 400);
+    return () => clearTimeout(timeout);
+  };
+
+  const handleCategory = (category: string) => {
+    const newVal = activeCategory === category ? '' : category;
+    setActiveCategory(newVal);
+    updateURL(searchTerm, newVal);
+  };
+
+  const featured = initialBlogs[0];
+  const trending = initialBlogs.slice(1, 4);
+  const remaining = initialBlogs.slice(4);
   const isFiltered = !!searchTerm || !!activeCategory;
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
-      <SEO 
-        title="Insights — Expert Tips & Career Guides | Brainhalf"
-        description="The Brainhalf blog: Advanced guides on AI productivity, CV writing, document intelligence, and digital privacy."
-        canonical="/blogs"
-      />
-
       {/* ══ Page Header ══ */}
       <div className="bg-slate-50 border-b border-slate-100 pt-28 pb-16 px-4">
         <div className="max-w-7xl mx-auto">
@@ -70,31 +80,31 @@ export const BlogList: React.FC = () => {
 
           {/* Search + Categories */}
           <div className="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            {/* Search */}
             <div className="relative w-full sm:w-80">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                {isPending ? <Loader2 size={16} className="animate-spin text-emerald-500" /> : <Search size={16} />}
+              </div>
               <input
                 type="text"
                 placeholder="Search articles..."
                 value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setPage(0); }}
-                className="w-full pl-11 pr-5 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100 transition-all"
+                onChange={handleSearch}
+                className="w-full pl-11 pr-5 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100 transition-all font-sans"
               />
             </div>
 
-            {/* Category filters */}
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => { setActiveCategory(''); setPage(0); }}
-                className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all ${!activeCategory ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:border-slate-300'}`}
+                onClick={() => handleCategory('')}
+                className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all h-10 ${!activeCategory ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:border-slate-300'}`}
               >
                 All
               </button>
               {CATEGORIES.map(cat => (
                 <button
                   key={cat}
-                  onClick={() => { setActiveCategory(activeCategory === cat ? '' : cat); setPage(0); }}
-                  className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all ${activeCategory === cat ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20' : 'bg-white border border-slate-200 text-slate-500 hover:border-emerald-200 hover:text-emerald-600'}`}
+                  onClick={() => handleCategory(cat)}
+                  className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all h-10 ${activeCategory === cat ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 shadow-emerald-300' : 'bg-white border border-slate-200 text-slate-500 hover:border-emerald-200 hover:text-emerald-600'}`}
                 >
                   {cat}
                 </button>
@@ -106,60 +116,37 @@ export const BlogList: React.FC = () => {
 
       {/* ══ Content ══ */}
       <div className="max-w-7xl mx-auto px-4 py-16">
-
-        {/* ── Loading skeletons ── */}
-        {isLoading && (
-          <div className="space-y-10">
-            <div className="h-[380px] bg-slate-100 rounded-3xl animate-pulse" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="h-[340px] bg-slate-100 rounded-3xl animate-pulse" />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── No results ── */}
-        {!isLoading && blogs.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-32"
-          >
+        
+        {/* Empty state handles no results after server update */}
+        {initialBlogs.length === 0 && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center py-32">
             <div className="w-16 h-16 bg-slate-50 border border-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
               <Search size={24} className="text-slate-300" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">No articles found</h2>
             <p className="text-slate-400 font-medium mb-6">Try a different keyword or browse all categories.</p>
             <button
-              onClick={() => { setSearchTerm(''); setActiveCategory(''); }}
-              className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-sm font-black hover:bg-emerald-600 transition-all"
+               onClick={() => updateURL('', '')}
+               className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-sm font-black hover:bg-emerald-600 transition-all"
             >
               Clear filters
             </button>
           </motion.div>
         )}
 
-        {/* ── Editorial layout ── */}
-        {!isLoading && blogs.length > 0 && (
-          <div key="blog-content">
-            {/* When searching/filtering — just show a flat grid */}
+        {initialBlogs.length > 0 && (
+          <div key="blog-content" className={isPending ? 'opacity-50 grayscale transition-opacity' : 'transition-opacity'}>
             {isFiltered ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {blogs.map((post) => (
+                {initialBlogs.map((post) => (
                   <BlogCard key={post.id} post={post} />
                 ))}
               </div>
             ) : (
               <div className="space-y-12">
-                {/* Featured hero post */}
                 {featured && <FeaturedBlogCard post={featured} />}
-
-                {/* Trending + Remaining split layout */}
                 {(trending.length > 0 || remaining.length > 0) && (
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                    {/* Left: Remaining articles grid */}
                     {remaining.length > 0 && (
                       <div className="lg:col-span-2 space-y-6">
                         <div className="flex items-center gap-3">
@@ -174,8 +161,6 @@ export const BlogList: React.FC = () => {
                         </div>
                       </div>
                     )}
-
-                    {/* Right: Trending sidebar */}
                     {trending.length > 0 && (
                       <div className="space-y-4 lg:border-l lg:border-slate-100 lg:pl-8">
                         <div className="flex items-center gap-2 mb-5">
@@ -187,16 +172,10 @@ export const BlogList: React.FC = () => {
                             <BlogCard key={post.id} post={post} variant="compact" />
                           ))}
                         </div>
-                        {/* Newsletter nudge */}
                         <div className="mt-8 p-5 bg-slate-900 rounded-2xl text-center">
                           <p className="text-white font-black text-sm mb-1">Get articles in your inbox</p>
                           <p className="text-slate-400 text-xs font-medium mb-4 leading-relaxed">Career tips, AI tools, and optimization guides — weekly.</p>
-                          <button
-                            onClick={() => router.push('/contact')}
-                            className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-black rounded-xl transition-all uppercase tracking-wider"
-                          >
-                            Contact Us
-                          </button>
+                          <button onClick={() => router.push('/contact')} className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-black rounded-xl transition-all uppercase tracking-wider">Contact Us</button>
                         </div>
                       </div>
                     )}

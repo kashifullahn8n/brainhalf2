@@ -2,6 +2,27 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  cacheComponents: true,
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'brainhalf.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'api.brainhalf.com',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+      },
+      {
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com', // Google avatars
+      },
+    ],
+  },
   // Stable defaults for Next.js 15
   
   // Keep original SEO keyword routes mapping to real pages

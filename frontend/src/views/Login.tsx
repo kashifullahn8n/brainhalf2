@@ -82,11 +82,11 @@ export const Login: React.FC = () => {
                     {/* Header */}
                     <div className="mb-10 text-center">
                         <div className="flex flex-col items-center gap-4 mb-6">
-                            <div className="w-16 h-16 rounded-3xl bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-3 border border-slate-50">
+                            <div className="w-16 h-16 rounded-[1.25rem] bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-0.5 border border-slate-50 overflow-hidden">
                                 <img
-                                    src="/logo.png"
+                                    src="/logo-new.jpg"
                                     alt="Brain Half"
-                                    className="w-full h-full object-contain"
+                                    className="w-full h-full object-cover"
                                 />
                             </div>
                             <h1 className="text-3xl font-black tracking-tight text-slate-900">Welcome Back</h1>

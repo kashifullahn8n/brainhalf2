@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import Image from 'next/image';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTransition } from 'react';
@@ -160,15 +161,13 @@ export const Header: React.FC = () => {
                         className="flex items-center gap-2 font-black text-xl text-slate-900 tracking-tight group shrink-0"
                     >
                         <div className="relative">
-                            <img 
-                                src="/logo.webp" 
+                            <Image 
+                                src="/logo-new.jpg" 
                                 alt="Brainhalf Logo" 
                                 width={28} 
                                 height={28} 
-                                fetchPriority="high" 
-                                loading="eager" 
-                                decoding="async" 
-                                className="w-7 h-7 object-contain transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6" 
+                                priority 
+                                className="w-7 h-7 object-contain rounded-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6" 
                             />
                             {scrolled && (
                                 <motion.div 
@@ -328,7 +327,13 @@ export const Header: React.FC = () => {
                                 >
                                     <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black overflow-hidden ring-2 ring-transparent group-hover:ring-emerald-500/20 transition-all">
                                          {user?.avatar_url ? (
-                                            <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`} alt="Avatar" className="w-full h-full object-cover" />
+                                            <Image 
+                                              src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`} 
+                                              alt="Avatar" 
+                                              width={28} 
+                                              height={28} 
+                                              className="w-full h-full object-cover" 
+                                            />
                                         ) : (
                                             user?.first_name?.[0]?.toUpperCase() || user?.email?.[0].toUpperCase()
                                         )}
@@ -351,7 +356,13 @@ export const Header: React.FC = () => {
                                                 <div className="px-5 py-4 mb-2 bg-slate-50/80 rounded-[1.5rem] border border-slate-100 flex items-center gap-3">
                                                     <div className="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center font-black text-sm">
                                                         {user?.avatar_url ? (
-                                                            <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`} alt="Avatar" className="w-full h-full object-cover" />
+                                                            <Image 
+                                                              src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_URL}${user.avatar_url}`} 
+                                                              alt="Avatar" 
+                                                              width={36} 
+                                                              height={36} 
+                                                              className="w-full h-full object-cover" 
+                                                            />
                                                         ) : (
                                                             user?.first_name?.[0]?.toUpperCase() || user?.email?.[0].toUpperCase()
                                                         )}

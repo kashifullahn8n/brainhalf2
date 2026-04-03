@@ -112,11 +112,11 @@ export const Signup: React.FC = () => {
                     <div className="mb-10">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-3xl bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-3 border border-slate-50">
+                                <div className="w-16 h-16 rounded-[1.25rem] bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-0.5 border border-slate-50 overflow-hidden">
                                     <img
-                                        src="/logo.png"
+                                        src="/logo-new.jpg"
                                         alt="Brain Half"
-                                        className="w-full h-full object-contain cursor-pointer"
+                                        className="w-full h-full object-cover cursor-pointer"
                                         onClick={() => router.push('/')}
                                     />
                                 </div>
