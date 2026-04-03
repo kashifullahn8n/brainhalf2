@@ -15,7 +15,8 @@ def handler(event, context):
     - job_type='ocr': Extracts text from images/PDFs via Tesseract
     """
     try:
-        job_type = event.get('job_type')
+        # Support both 'action' and 'job_type' for compatibility
+        job_type = event.get('action') or event.get('job_type')
         input_data_b64 = event.get('file_b64')
         filename = event.get('filename', 'document.docx')
         
@@ -31,7 +32,6 @@ def handler(event, context):
                 
             if job_type == 'doc_to_pdf':
                 # LibreOffice Headless conversion
-                # HOME env var is needed for LibreOffice
                 os.environ['HOME'] = tmp_dir
                 subprocess.run([
                     'libreoffice', '--headless', '--invisible', '--nodefault', '--nofirststartwizard',
@@ -60,7 +60,8 @@ def handler(event, context):
                     "statusCode": 200,
                     "body": json.dumps({
                         "text": text,
-                        "engine": "tesseract-lambda"
+                        "extracted_text": text, # Compatibility with backend
+                        "engine": "tesseract-5.0"
                     })
                 }
                 

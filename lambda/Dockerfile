@@ -18,7 +18,8 @@ RUN yum update -y && \
 
 # The shelf image puts LibreOffice in /opt/libreofficeX.Y or similar
 # We'll create a symlink so the handler can just call 'libreoffice'
-RUN ln -s /opt/libreoffice/program/soffice /usr/local/bin/libreoffice
+# For 25.8, it should be /opt/libreoffice25.8
+RUN ln -s /opt/libreoffice25.8/program/soffice /usr/local/bin/libreoffice
 
 # Set the Lambda task root (managed by the base image)
 WORKDIR ${LAMBDA_TASK_ROOT}
