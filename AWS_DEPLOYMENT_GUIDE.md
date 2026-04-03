@@ -1,126 +1,99 @@
-# ☁️ AWS Deployment Guide: Lightsail & Lambda
+# ☁️ AWS Deployment Guide: Production Sync (LibreOffice 25.8)
 
-This guide provides step-by-step instructions for deploying the **BrainHalf Backend API** to AWS Lightsail and the **Heavy Document Processor** to AWS Lambda.
+This guide provides precise, step-by-step instructions for deploying the **BrainHalf Production Stack** to AWS Lightsail and AWS Lambda.
 
 ---
 
-## 🏗️ 1. AWS Lambda Deployment (Doc Processor)
-The document processor handles LibreOffice (PDF conversion) and Tesseract (OCR). Since these are compute-heavy, we use AWS Lambda (Serverless) for cost-efficiency and privacy.
+## 🏗️ 1. AWS Lambda: Heavy Document Processor
+Uses the specialized high-performance **Shelf** LibreOffice base image for blazing-fast PDF conversion and Tesseract OCR.
 
 ### Prerequisites:
-- AWS CLI configured
-- Docker installed locally
-- AWS ECR (Elastic Container Registry) created
+- AWS CLI configured (`aws configure`)
+- Docker Desktop or Engine running
+- AWS ECR Repository: `brainhalf-doc-processor`
 
-### Deployment Steps:
-1. **Create ECR Repository:**
+### Deployment Commands:
+1. **Login to AWS ECR:**
+   Replace `281861730071` with your AWS Account ID (from `.env`):
    ```bash
-   aws ecr create-repository --repository-name brainhalf-doc-processor
+   aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 281861730071.dkr.ecr.us-east-1.amazonaws.com
    ```
 
-2. **Build & Push Docker Image:**
+2. **Build the Image:**
+   This build pulls the optimized `shelf/lambda-libreoffice-base:25.8` layer.
    ```bash
-   # Navigate to lambda directory
    cd lambda
-
-   # Login to ECR (replace with your AWS Account ID)
-   aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin account_id.dkr.ecr.us-east-1.amazonaws.com
-
-   # Build image
-   docker build -t brainhalf-doc-processor .
-
-   # Tag and Push
-   docker tag brainhalf-doc-processor:latest account_id.dkr.ecr.us-east-1.amazonaws.com/brainhalf-doc-processor:latest
-   docker push account_id.dkr.ecr.us-east-1.amazonaws.com/brainhalf-doc-processor:latest
+   docker build --platform linux/amd64 -t brainhalf-doc-processor .
    ```
 
-3. **Create Lambda Function:**
-   - Go to **AWS Lambda Console** → **Create function**.
-   - Select **Container image**.
-   - Browse for your ECR image.
-   - **Configuration:**
-     - **Architecture:** x86_64
-     - **Timeout:** 90 seconds (important for large documents)
-     - **Memory:** 2048 MB (LibreOffice needs RAM)
-     - **Ephemeral Storage (/tmp):** 512 MB
-
-4. **IAM Permissions:**
-   - Ensure the Backend EC2/Lightsail has `lambda:InvokeFunction` permission for this Lambda.
-
----
-
-## 🛳️ 2. AWS Lightsail Deployment (Main API)
-The main API runs on FastAPI and acts as the project's brain.
-
-### Option A: Lightsail Container Service (Recommended)
-This is the easiest way to deploy Docker containers on Lightsail.
-
-1. **Create Container Service:**
-   - Open Lightsail Console → **Containers**.
-   - Choose **$5 Micro Plan** (sufficient for the API).
-
-2. **Push Image to Lightsail:**
-   - Install the Lightsail Control Plugin for AWS CLI.
-   - Run:
-     ```bash
-     aws lightsail push-container-image --service-name brainhalf-api --label v1 --image brainhalf-backend:latest
-     ```
-
-3. **Deploy Container:**
-   - Set Environment Variables (see `.env.example` in backend).
-   - Set Port: **8000**.
-   - Enable **Public Endpoint**.
-
-### Option B: Lightsail Instance (Traditional Virtual Machine)
-1. **Launch Instance:**
-   - OS: Ubuntu 22.04 LTS.
-   - Blueprint: OS Only.
-
-2. **Server Setup:**
+3. **Tag & Push:**
    ```bash
-   sudo apt update && sudo apt install docker.io docker-compose -y
+   docker tag brainhalf-doc-processor:latest 281861730071.dkr.ecr.us-east-1.amazonaws.com/brainhalf-doc-processor:latest
+   docker push 281861730071.dkr.ecr.us-east-1.amazonaws.com/brainhalf-doc-processor:latest
    ```
 
-3. **Run with Docker Compose:**
-   - Clone repo on server.
-   - Run: `docker-compose up -d --build`.
+4. **Lambda Infrastructure (One-time Setup):**
+   - **Base Image:** Use the ECR image pushed above.
+   - **RAM:** 3008 MB (Recommended for LibreOffice 25.8 stability).
+   - **Timeout:** 90 seconds.
+   - **Environment Variables:** Set `HOME=/tmp` inside the Lambda console settings.
 
 ---
 
-## 💾 3. Database: Amazon Aurora or Lightsail Managed DB
-- Use **PostgreSQL 15+**.
-- Ensure **Asyncpg** is used in the `DATABASE_URL`.
-- **ConnectionString:** `postgresql+asyncpg://user:pass@endpoint:5432/db`
+## 🛳️ 2. AWS Lightsail: Backend API (FastAPI)
+Deploy the core brain to a Lightsail Container Service ($5/mo plan).
+
+### Steps:
+1. **Install Lightsail Control Plugin:**
+   [Install here](https://lightsail.aws.amazon.com/ls/docs/en_us/articles/amazon-lightsail-install-software-control-plugin)
+
+2. **Build API Image:**
+   ```bash
+   cd backend
+   docker build --platform linux/amd64 -t brainhalf-backend .
+   ```
+
+3. **Push to Lightsail Service:**
+   ```bash
+   aws lightsail push-container-image --service-name brainhalf-api --label v1 --image brainhalf-backend:latest
+   ```
+
+4. **Active Deployment:**
+   - In Lightsail Dashboard → Containers → **Create Deployment**.
+   - Set **Public Endpoint** to port **8000**.
+   - Add **Health Check**: `GET /health` with `status: 200`.
 
 ---
 
-## 🔑 4. Production Environment Variables (Backend)
-Configure these in the Lightsail Container Service or `.env` file on the server:
+## 💾 3. Database: Production Connection
+Ensure your production database is accessible to the Lightsail service IP or use a Lightsail Managed Database.
 
-| Variable | Description |
+| Mode | Connection String Requirement |
 | :--- | :--- |
-| `DATABASE_URL` | Production Postgres URI (asyncpg) |
-| `REDIS_URL` | Redis endpoint for caching |
-| `FRONTEND_URL` | `https://brainhalf.com` |
-| `JWT_SECRET_KEY` | Secure random string |
-| `AWS_REGION` | Usually `us-east-1` |
-| `GOOGLE_CLIENT_ID` | Your Google OAuth ID |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` |
+| **Dev** | `postgresql://user:pass@localhost:5432/db` |
+| **Prod** | `postgresql+asyncpg://user:pass@production-endpoint:5432/db` |
 
 ---
 
-## 🚀 5. Performance Tuning
-- **Concurrent Workers:** The Dockerfile is configured for `uvloop`. Ensure `WORKERS=4` for an $5-10 plan.
-- **Caching:** Caching is enabled via Redis. Ensure `CacheManager` connects to a persistent Redis instance.
-- **Log Level:** Use `LOG_LEVEL=warning` in production to save disk space.
+## 🔑 4. Environment Checklist (Production)
+Inject these into your Lightsail Container environment variables:
+
+- `DATABASE_URL`: Production Postgres (with `+asyncpg`)
+- `REDIS_URL`: For cache/session management
+- `FRONTEND_URL`: `https://brainhalf.com`
+- `AWS_REGION`: `us-east-1`
+- `SECRET_KEY`: (Secure random string)
+- `GROQ_API_KEY`: (Production GS-Key)
+- `GOOGLE_CLIENT_ID`: (Auth ID)
 
 ---
 
-## 🛠️ Troubleshooting
-- **Lambda Timeout:** If PDF conversion fails, check Lambda logs in CloudWatch. Increase timeout to 120s if needed.
-- **CORS Errors:** Verify `FRONTEND_URL` exactly matches your Vercel address.
-- **Database Connection:** Ensure SSL is enabled if using a managed DB.
+## 🛠️ Security & Privacy Rule
+- **SSL**: Lightsail & Vercel handle SSL certificates automatically.
+- **Data**: No files are stored after processing (enforced by `tempfile.TemporaryDirectory` logic).
+- **Redaction**: All redaction logic happens via `pdf-lib` and `fitz` in-memory.
 
 ---
-**Maintained by**: BrainHalf Team  
+**Status**: Production Ready 🚀  
+**Core Version**: v2.5.8 (LibreOffice)  
 **Last Updated**: April 2026
