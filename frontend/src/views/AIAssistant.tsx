@@ -134,13 +134,6 @@ export const AIChatSidebar: React.FC = () => {
   const aiPrompt = useCVStore((s: CVStore) => s.aiPrompt);
   const setAIPrompt = useCVStore((s: CVStore) => s.setAIPrompt);
 
-  useEffect(() => {
-    if (aiPrompt) {
-      handleSendMessage(aiPrompt);
-      setAIPrompt(null);
-    }
-  }, [aiPrompt, handleSendMessage, setAIPrompt]);
-
   const handleSendMessage = useCallback(async (manualInput?: string) => {
     const textToSend = manualInput || input;
     if (!textToSend.trim() || isLoading) return;
@@ -179,7 +172,14 @@ export const AIChatSidebar: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [activeThreadId, cvData, guestCount, input, isAuthenticated, isLoading, loadHistory]);
+
+  useEffect(() => {
+    if (aiPrompt) {
+      handleSendMessage(aiPrompt);
+      setAIPrompt(null);
+    }
+  }, [aiPrompt, handleSendMessage, setAIPrompt]);
 
   const deleteThread = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -199,7 +199,7 @@ export const AIChatSidebar: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col h-full bg-slate-50 relative overflow-hidden">
-      <SEO title="AI Career Strategist" description="Your personal AI assistant for professional growth." canoncial="/ai-career-strategist" />
+      <SEO title="AI Career Assistant" description="Talk to our personal AI assistant for professional growth." canonical="/ai-career-strategist" />
 
       {/* Sidebar History (Desktop) */}
       <AnimatePresence>
@@ -318,7 +318,9 @@ export const AIChatSidebar: React.FC = () => {
                            : 'bg-red-50 text-red-600 border border-red-100 italic'
                   )}>
                     <Suspense fallback={<div>{msg.content}</div>}>
-                       <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose prose-sm max-w-none text-inherit">{msg.content}</ReactMarkdown>
+                    <div className="prose prose-sm max-w-none text-inherit prose-p:leading-relaxed prose-pre:bg-slate-900 prose-pre:border prose-pre:border-slate-800 prose-headings:text-slate-900 prose-a:text-emerald-600 prose-strong:text-slate-900">
+                       <ReactMarkdown remarkPlugins={[remarkGfm as any]}>{msg.content}</ReactMarkdown>
+                    </div>
                     </Suspense>
                     {msg.role === 'assistant' && <CopyButton text={msg.content} />}
                   </div>
@@ -355,7 +357,7 @@ export const AIChatSidebar: React.FC = () => {
                rows={1}
             />
             <button
-               onClick={handleSendMessage}
+               onClick={() => handleSendMessage()}
                disabled={!input.trim() || isLoading}
                className="absolute right-2 top-2 w-10 h-10 bg-slate-900 text-white rounded-2xl flex items-center justify-center hover:bg-slate-800 active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >

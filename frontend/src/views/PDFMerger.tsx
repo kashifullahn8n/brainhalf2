@@ -25,7 +25,6 @@ import { useAuth } from '../context/AuthContext';
 // Lazy load heavy components
 const FAQ = dynamic(() => import('../components/FAQ'), { ssr: false, loading: () => <div className="py-10 flex justify-center"><Loader2 className="animate-spin text-slate-200" /></div> });
 const AuthPromptModal = dynamic(() => import('../components/AuthPromptModal').then(mod => mod.AuthPromptModal), { ssr: false });
-const PDFDocument = dynamic(() => import('pdf-lib').then(mod => mod.PDFDocument), { ssr: false });
 
 const FREE_FILE_LIMIT = 2;
 
