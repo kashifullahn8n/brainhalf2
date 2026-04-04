@@ -208,7 +208,7 @@ def _trim(messages: list, max_tokens: int = 6000) -> list:
             messages,
             max_tokens=max_tokens,
             strategy="last",
-            token_counter=_get_llm(),
+            token_counter=lambda msgs: sum(len(m.content) if isinstance(m.content, str) else 0 for m in msgs) // 4,
             include_system=True,
             allow_partial=False,
             start_on="human",
