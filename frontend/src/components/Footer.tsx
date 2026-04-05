@@ -2,12 +2,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import React from 'react';
-import { useRouter } from 'next/navigation';
 import { ShieldCheck, Twitter, Linkedin } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const Footer: React.FC = () => {
-  const router = useRouter();
   const { t } = useLanguage();
   const [year, setYear] = React.useState(2025);
   React.useEffect(() => {
