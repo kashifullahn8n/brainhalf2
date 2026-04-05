@@ -2,12 +2,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import React from 'react';
-import { useRouter } from 'next/navigation';
 import { ShieldCheck, Twitter, Linkedin } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const Footer: React.FC = () => {
-  const router = useRouter();
   const { t } = useLanguage();
   const [year, setYear] = React.useState(2025);
   React.useEffect(() => {
@@ -56,13 +54,13 @@ export const Footer: React.FC = () => {
           {/* Brand & Newsletter Section */}
           <div className="lg:col-span-5 space-y-10">
             <div className="space-y-6">
-              <button onClick={() => router.push('/')} className="flex items-center gap-3 font-black text-2xl text-white group scale-origin-left transition-transform active:scale-95 text-left">
+              <Link href="/" className="flex items-center gap-3 font-black text-2xl text-white group scale-origin-left transition-transform active:scale-95 text-left">
                 <div className="relative">
                   <Image src="/logo-new.jpg" alt="Brainhalf" width={36} height={36} className="w-9 h-9 object-contain rounded-xl transition-transform group-hover:rotate-12" />
                   <div className="absolute inset-0 bg-emerald-500/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 Brainhalf
-              </button>
+              </Link>
               <p className="text-base leading-relaxed text-slate-500 max-w-sm font-medium">
                 {t('footer.mission')}
               </p>
@@ -95,13 +93,13 @@ export const Footer: React.FC = () => {
                 <ul className="space-y-4">
                   {col.links.map(l => (
                     <li key={l.label}>
-                      <button
-                        onClick={() => router.push(l.href)}
+                      <Link
+                        href={l.href}
                         className="group flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-white transition-all text-left"
                       >
                         <div className="w-1 h-1 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
                         {l.label}
-                      </button>
+                      </Link>
                     </li>
                   ))}
                 </ul>

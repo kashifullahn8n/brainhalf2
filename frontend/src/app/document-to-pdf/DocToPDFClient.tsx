@@ -1,0 +1,19 @@
+"use client";
+import dynamic from "next/dynamic";
+import { Loader2 } from "lucide-react";
+
+const DocToPDF = dynamic(() => import("@/views/DocToPDF"), {
+  ssr: false,
+  loading: () => (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
+        <p className="text-slate-500 font-medium animate-pulse">Loading Doc to PDF...</p>
+      </div>
+    </div>
+  ),
+});
+
+export default function DocToPDFClient() {
+  return <DocToPDF />;
+}

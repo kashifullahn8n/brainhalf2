@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/extractor',
         '/faq',
         '/login',
+        '/pdf-merger',
         '/register',
         '/privacy',
         '/redaction-tool',

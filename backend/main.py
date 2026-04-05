@@ -209,8 +209,9 @@ async def get_sitemap(db: AsyncSession = Depends(database.get_db)):
     base_url = os.getenv("SITEMAP_BASE_URL", "https://brainhalf.com").rstrip("/")
     static_pages = [
         "", "/cv-builder", "/extractor", "/pdf-merger",
-        "/document-to-pdf", "/redaction-tool", "/ai-document-intelligence",
-        "/blogs", "/contact"
+        "/document-to-pdf", "/redaction-tool", "/ai-doc-intelligence",
+        "/ai-career-strategist", "/blogs", "/contact-us",
+        "/about", "/faq", "/privacy", "/terms", "/disclaimer"
     ]
 
     # Fetch published blogs
@@ -228,7 +229,7 @@ async def get_sitemap(db: AsyncSession = Depends(database.get_db)):
     # Dynamic blog pages
     for blog in blogs:
         lastmod = blog.updated_at.date().isoformat() if blog.updated_at else blog.created_at.date().isoformat()
-        xml_content += f'  <url>\n    <loc>{base_url}/blogs/{blog.slug}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n'
+        xml_content += f'  <url>\n    <loc>{base_url}/blog/{blog.slug}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n'
 
     xml_content += '</urlset>'
     return Response(content=xml_content, media_type="application/xml")
@@ -1092,7 +1093,7 @@ async def convert_to_pdf(
     # ── Try AWS Lambda First (Production Target) ──
     try:
         from utils.lambda_client import processor
-        res = await asyncio.to_thread(lambda: processor.invoke_processor(action="doc_to_pdf", file_bytes=content))
+        res = await asyncio.to_thread(lambda: processor.invoke_processor(action="doc_to_pdf", file_bytes=content, filename=file.filename))
         
         if res and res.get('result_b64'):
             import base64

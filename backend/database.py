@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Async DB URL: postgresql+asyncpg://...
-DB_URL = os.getenv("DB_URL", "postgresql://kashif:StrongPass2026xYqz@localhost:5432/user_db")
+# Accepts both DATABASE_URL (standard) and DB_URL (legacy) env vars
+DB_URL = os.getenv("DATABASE_URL") or os.getenv("DB_URL", "postgresql://localhost:5432/brainhalf")
 if DB_URL.startswith("postgresql://"):
     SQLALCHEMY_DATABASE_URL = DB_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
 elif DB_URL.startswith("postgres://"):

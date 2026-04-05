@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Helmet } from 'react-helmet-async';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { Key, Mail, ArrowLeft, CheckCircle2, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useSearchParams, useRouter, useParams  } from 'next/navigation';
 import axios from '../lib/axios';
@@ -27,6 +27,7 @@ const BackgroundSystem = () => (
 );
 
 export const ForgotPassword: React.FC = () => {
+    usePageTitle("Forgot Password");
     const [email, setEmail] = useState('');
     const [isSent, setIsSent] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -49,9 +50,7 @@ export const ForgotPassword: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 pt-20 bg-slate-50 relative overflow-hidden font-sans">
-            <Helmet>
-                <title>Forgot Password | Brain Half</title>
-            </Helmet>
+            {/* Title set via usePageTitle hook */}
             
             <BackgroundSystem />
 
@@ -142,6 +141,7 @@ export const ForgotPassword: React.FC = () => {
 };
 
 export const ResetPassword: React.FC = () => {
+    usePageTitle("Secure Reset");
     const { token: urlToken } = useParams();
     const searchParams = useSearchParams();
     const queryToken = searchParams.get('token');
@@ -182,9 +182,7 @@ export const ResetPassword: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 pt-20 bg-slate-50 relative overflow-hidden font-sans">
-            <Helmet>
-                <title>Secure Reset | Brain Half</title>
-            </Helmet>
+            {/* Title set via usePageTitle hook */}
 
             <BackgroundSystem />
 

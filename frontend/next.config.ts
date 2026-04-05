@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   
   // Performance Optimizations
-  cacheComponents: true,
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
@@ -45,9 +44,6 @@ const nextConfig: NextConfig = {
       'html2canvas',
     ],
   },
-  
-  // Output Configuration
-  output: 'standalone',
   
   // Compression
   compress: true,

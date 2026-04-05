@@ -5,7 +5,6 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { LazyMotion, domAnimation } from "framer-motion";
-import { HelmetProvider } from "react-helmet-async";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const googleClientId =
@@ -15,11 +14,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <LanguageProvider>
-        <HelmetProvider>
-          <LazyMotion features={domAnimation}>
-            <AuthProvider>{children}</AuthProvider>
-          </LazyMotion>
-        </HelmetProvider>
+        <LazyMotion features={domAnimation}>
+          <AuthProvider>{children}</AuthProvider>
+        </LazyMotion>
       </LanguageProvider>
     </GoogleOAuthProvider>
   );

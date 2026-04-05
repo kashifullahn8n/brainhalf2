@@ -90,14 +90,7 @@ export const BlogDetail: React.FC = () => {
 
     return (
         <article className="min-h-screen bg-white pt-24 pb-32">
-            <SEO
-                title={post.title}
-                description={post.meta_description}
-                ogImage={post.featured_image}
-                ogType="article"
-                canonical={`/blog/${post.slug}`}
-                structuredData={structuredData}
-            />
+            <SEO structuredData={structuredData} />
 
             {/* ── Progress Bar ── */}
             <motion.div 
