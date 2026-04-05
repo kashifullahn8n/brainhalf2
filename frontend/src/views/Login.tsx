@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter, usePathname  } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { Loader2, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
-import SEO from '../components/SEO';
+// SEO metadata handled by Next.js in app/login/page.tsx
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
 
@@ -48,11 +48,7 @@ export const Login: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 pt-20 bg-slate-50 relative overflow-hidden">
-            <SEO
-                title="Sign In"
-                description="Sign in to your Brain Half account to access your saved CVs and AI-powered career tools."
-                canonical="/login"
-            />
+            {/* SEO metadata handled by Next.js in app/login/page.tsx */}
 
             {/* Background Blobs */}
             <div className="fixed inset-0 pointer-events-none z-0">

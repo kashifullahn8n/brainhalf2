@@ -11,6 +11,8 @@ import { API_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { AuthPromptModal } from '../components/AuthPromptModal';
 
+// Note: page title, description, and canonical handled by Next.js metadata in app/extractor/page.tsx
+
 const FREE_EXTRACT_LIMIT = 2;
 
 export const Extractor: React.FC = () => {
@@ -154,12 +156,7 @@ export const Extractor: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans">
-            <SEO
-                title="AI Document Data Extractor & OCR"
-                description="Extract structured data from PDFs, invoices, and receipts instantly with Brain Half's AI-powered OCR. The most accurate tool for document automation."
-                canonical="/extractor"
-                structuredData={structuredData}
-            />
+            <SEO structuredData={structuredData} />
 
             <AuthPromptModal
                 isOpen={showAuthModal}

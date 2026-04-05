@@ -1,7 +1,7 @@
 "use client";
 import React from 'react';
 import FAQ, { FAQItem } from '../components/FAQ';
-import SEO from '../components/SEO';
+// SEO metadata handled by Next.js in app/faq/page.tsx
 import { motion } from 'framer-motion';
 
 const FAQPage: React.FC = () => {
@@ -74,11 +74,7 @@ const FAQPage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 pt-28 pb-20 px-4">
-            <SEO 
-                title="Frequently Asked Questions" 
-                description="Everything you need to know about Brainhalf AI CV Builder, data security, and ATS optimization."
-                canonical="/faq"
-            />
+            {/* SEO metadata handled by Next.js in app/faq/page.tsx */}
             <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-12">
                      <motion.h1 

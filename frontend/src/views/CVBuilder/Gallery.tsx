@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import useCVStore from '../../store/useCVStore';
 import { ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
-import SEO from '../../components/SEO';
+// SEO metadata handled by Next.js in app/cv-builder/page.tsx
 import { motion, AnimatePresence } from 'framer-motion';
 import { CVTemplateCard } from '../../components/CVTemplateCard';
 
@@ -51,15 +51,7 @@ const CVGallery: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden relative">
-      <SEO
-        title="Free AI CV Builder"
-        description="Create a professional, ATS-optimized CV in minutes with our AI builder. Choose from modern templates and export to PDF for free."
-        canonical="/cv-builder"
-        preloads={[
-          { href: '/thumbnails/modern.png', as: 'image', fetchPriority: 'high' },
-          { href: '/thumbnails/professional.png', as: 'image', fetchPriority: 'high' }
-        ]}
-      />
+      {/* SEO metadata handled by Next.js in app/cv-builder/page.tsx */}
 
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none opacity-40">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/30 rounded-full blur-[120px] animate-pulse" />

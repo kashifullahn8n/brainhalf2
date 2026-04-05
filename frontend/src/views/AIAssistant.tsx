@@ -22,7 +22,7 @@ import {
    ChevronRight,
    BrainCircuit
 } from "lucide-react";
-import SEO from "../components/SEO";
+// SEO metadata handled by Next.js in app/ai-career-strategist/page.tsx
 import useCVStore, { CVStore } from "../store/useCVStore";
 import axios from "../lib/axios";
 import { useAuth } from "../context/AuthContext";
@@ -228,7 +228,7 @@ export const AIChatSidebar: React.FC = () => {
 
    return (
       <div className="flex-1 flex flex-col h-full bg-slate-50 relative overflow-hidden font-sans">
-         <SEO title="AI Career Assistant" description="Talk to our personal AI assistant for professional growth." canonical="/ai-career-strategist" />
+         {/* SEO metadata handled by Next.js in app/ai-career-strategist/page.tsx */}
 
          {/* Sidebar History Overlay */}
          <AnimatePresence>

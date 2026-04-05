@@ -1,19 +1,13 @@
-"use client";
-import dynamic from "next/dynamic";
-import { Loader2 } from "lucide-react";
+import type { Metadata } from "next";
+import DocToPDFClient from "./DocToPDFClient";
 
-const DocToPDF = dynamic(() => import("@/views/DocToPDF"), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
-        <p className="text-slate-500 font-medium animate-pulse">Loading Doc to PDF...</p>
-      </div>
-    </div>
-  ),
-});
+export const metadata: Metadata = {
+  title: "Convert Word & PowerPoint to PDF Instantly | Brainhalf",
+  description:
+    "Fast, secure, and free online converter. Turn DOCX, DOC, PPT, and PPTX files into high-quality PDFs with perfect formatting preservation.",
+  alternates: { canonical: "/document-to-pdf" },
+};
 
 export default function DocToPDFPage() {
-  return <DocToPDF />;
+  return <DocToPDFClient />;
 }

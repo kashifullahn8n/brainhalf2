@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Helmet } from 'react-helmet-async';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { Key, Mail, ArrowLeft, CheckCircle2, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useSearchParams, useRouter, useParams  } from 'next/navigation';
 import axios from '../lib/axios';
@@ -49,9 +49,7 @@ export const ForgotPassword: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 pt-20 bg-slate-50 relative overflow-hidden font-sans">
-            <Helmet>
-                <title>Forgot Password | Brain Half</title>
-            </Helmet>
+            {/* Page title handled by usePageTitle */}
             
             <BackgroundSystem />
 
@@ -182,9 +180,7 @@ export const ResetPassword: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 pt-20 bg-slate-50 relative overflow-hidden font-sans">
-            <Helmet>
-                <title>Secure Reset | Brain Half</title>
-            </Helmet>
+            {/* Page title handled by usePageTitle */}
 
             <BackgroundSystem />
 

@@ -1,19 +1,13 @@
-"use client";
-import dynamic from "next/dynamic";
-import { Loader2 } from "lucide-react";
+import type { Metadata } from "next";
+import PDFMergerClient from "./PDFMergerClient";
 
-const PDFMerger = dynamic(() => import("@/views/PDFMerger"), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
-        <p className="text-slate-500 font-medium animate-pulse">Loading PDF Merger...</p>
-      </div>
-    </div>
-  ),
-});
+export const metadata: Metadata = {
+  title: "Secure PDF Merger - Combine PDFs Free | Brainhalf",
+  description:
+    "Merge multiple PDF documents into one file instantly. 100% private, browser-based processing. No uploads, no servers, no data stored.",
+  alternates: { canonical: "/pdf-merger" },
+};
 
 export default function PDFMergerPage() {
-  return <PDFMerger />;
+  return <PDFMergerClient />;
 }

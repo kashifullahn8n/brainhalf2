@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Clock, Send, CheckCircle2, Loader2, HelpCircle } from 'lucide-react';
-import SEO from '../components/SEO';
+// SEO metadata handled by Next.js in app/contact-us/page.tsx
 import axios from '../lib/axios';
 
 export const Contact: React.FC = () => {
@@ -30,11 +30,7 @@ export const Contact: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pt-28 pb-20 px-4 sm:px-6">
-      <SEO
-        title="Contact Us — Brainhalf"
-        description="Get in touch with the Brainhalf team for support or inquiries."
-        canonical="/contact-us"
-      />
+      {/* SEO metadata handled by Next.js in app/contact-us/page.tsx */}
 
       <div className="max-w-5xl mx-auto">
 

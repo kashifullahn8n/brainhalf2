@@ -11,7 +11,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import useCVStore from '../store/useCVStore';
 import { useRouter,  } from 'next/navigation';
-import SEO from '../components/SEO';
+// SEO metadata handled by Next.js in app/dashboard/page.tsx
 import axios from '../lib/axios';
 
 interface SavedCV {
@@ -122,11 +122,7 @@ const Dashboard: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
-            <SEO
-                title="Dashboard — Brainhalf"
-                description="Access and manage your saved professional documents and AI-generated CVs."
-                canonical="/dashboard"
-            />
+            {/* SEO metadata handled by Next.js in app/dashboard/page.tsx */}
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24">
                 <div className="space-y-14">

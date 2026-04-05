@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter,  } from 'next/navigation';
-import SEO from '../../components/SEO';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { 
   ArrowLeft, Save, Globe, Eye, Image as ImageIcon, 
   Trash2, X, AlertCircle, Loader2, Link2, Filter, 
@@ -108,7 +108,7 @@ export const BlogEditor: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-[#F8FAFB] pt-24 pb-40 px-4 font-sans">
-            <SEO title={`${id === 'new' ? 'New Story' : 'Edit Story'} | Admin`} />
+            {/* Page title set via usePageTitle in component body */}
 
             <div className="max-w-[1240px] mx-auto">
                 {/* ── Top Bar ── */}

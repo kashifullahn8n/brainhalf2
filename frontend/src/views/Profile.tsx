@@ -8,13 +8,14 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { Helmet } from 'react-helmet-async';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { API_URL } from '../config';
 import { cn } from '../lib/utils';
 
 const Profile: React.FC = () => {
     const { user, updateProfile, updatePassword, updatePhoto } = useAuth();
     const router = useRouter();
+    usePageTitle('Account Settings');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [firstName, setFirstName] = useState(user?.first_name || '');
@@ -100,9 +101,7 @@ const Profile: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900 pt-20 pb-20 font-sans selection:bg-emerald-100 selection:text-emerald-900 relative overflow-hidden">
-            <Helmet>
-                <title>Account Settings | Brain Half</title>
-            </Helmet>
+            {/* Page title set via usePageTitle hook */}
 
             {/* Background Blobs */}
             <div className="fixed inset-0 pointer-events-none z-0">
