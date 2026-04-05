@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import React from 'react';
-import SEO from '../components/SEO';
 import FAQ from '../components/FAQ';
 import {
   ArrowRight, Shield, Zap, FileText, CheckCircle2, ChevronRight,
@@ -67,33 +66,8 @@ const FAQS = [
 ];
 
 export default function Landing() {
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'SoftwareApplication',
-        name: 'Brainhalf',
-        url: 'https://brainhalf.com',
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web Browser',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        featureList: [
-          'AI ATS CV Builder with 12+ Premium Layouts',
-          'PDF Merger — merge files in 2 seconds, 100% private',
-          'DOCX to PDF Converter — instant, no formatting loss',
-          'PII Redactor — permanently erase sensitive data',
-          'AI Data Extractor — 98%+ accuracy OCR from any document',
-          'AI Document Intelligence — Q&A, summaries, translation',
-        ],
-      },
-      { '@type': 'FAQPage', mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
-    ],
-  };
-
   return (
     <>
-      {/* SEO Handled by Metadata API in app/page.tsx */}
-
       <main className="min-h-screen bg-white text-slate-900 overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900 font-sans">
         
         {/* ══ HERO ══ */}

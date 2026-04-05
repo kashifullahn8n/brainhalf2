@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import { useRouter  } from 'next/navigation';
-import SEO from '../../components/SEO';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { 
   Plus, Search, Edit3, Trash2, Globe, Eye, 
   Calendar, User, MoreVertical, Filter, Loader2, Sparkles
@@ -89,7 +89,7 @@ export const BlogAdmin: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 pt-24 pb-40 px-4 font-sans text-slate-900">
-            <SEO title="Admin Dashboard | Brainhalf" />
+            {/* Page title set via usePageTitle */}
 
             <div className="max-w-[1240px] mx-auto">
                 <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">

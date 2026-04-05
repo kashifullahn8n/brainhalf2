@@ -3,7 +3,7 @@ import React, { useCallback, useRef, useState, useEffect, Suspense } from 'react
 import dynamic from 'next/dynamic';
 import { useReactToPrint } from 'react-to-print';
 import { Download, ChevronLeft, Eye, X, Loader2 } from 'lucide-react';
-import SEO from '../../components/SEO';
+// SEO metadata handled by Next.js in app/cv-builder/edit/page.tsx
 import useCVStore from '../../store/useCVStore';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -71,11 +71,7 @@ export const CVEditor: React.FC = () => {
 
   return (
     <div className="lg:grid lg:grid-cols-[40%_60%] xl:grid-cols-[35%_65%] min-h-[calc(100vh-80px)] pt-20 bg-slate-50/50 relative overflow-hidden text-slate-800">
-      <SEO
-        title="Edit Your CV"
-        description="Fine-tune your professional CV with our intuitive editor. Update sections, reorder content, and export to PDF instantly."
-        canonical="/cv-builder/edit"
-      />
+      {/* SEO metadata handled by Next.js in app/cv-builder/edit/page.tsx */}
 
       <div ref={sidebarRef} className="w-full h-[calc(100vh-80px)] bg-slate-50 border-r border-slate-200/60 overflow-hidden shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20 flex flex-col relative">
         <ModeToggle activeMode={editorMode} onModeChange={handleModeChange} />

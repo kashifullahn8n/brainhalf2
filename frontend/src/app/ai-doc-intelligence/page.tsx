@@ -1,19 +1,13 @@
-"use client";
-import dynamic from "next/dynamic";
-import { Loader2 } from "lucide-react";
+import type { Metadata } from "next";
+import AIDocClient from "./AIDocClient";
 
-const AIDocIntelligence = dynamic(() => import("@/views/AIDocIntelligence"), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
-        <p className="text-slate-500 font-medium animate-pulse">Loading Doc Intelligence...</p>
-      </div>
-    </div>
-  ),
-});
+export const metadata: Metadata = {
+  title: "AI Document Intelligence - Summarize & Analyze | Brainhalf",
+  description:
+    "Upload any document and get instant AI-powered summaries, Q&A, deep insights, and translations. Supports PDF, images, DOCX, and text files.",
+  alternates: { canonical: "/ai-doc-intelligence" },
+};
 
 export default function AIDocIntelligencePage() {
-  return <AIDocIntelligence />;
+  return <AIDocClient />;
 }
