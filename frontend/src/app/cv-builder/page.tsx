@@ -1,19 +1,18 @@
-"use client";
-import dynamic from "next/dynamic";
-import { Loader2 } from "lucide-react";
+import { Metadata } from "next";
+import CVBuilderClient from "./CVBuilderClient";
 
-const CVGallery = dynamic(() => import("@/views/CVBuilder/Gallery"), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
-        <p className="text-slate-500 font-medium animate-pulse">Loading CV Templates...</p>
-      </div>
-    </div>
-  ),
-});
+export const metadata: Metadata = {
+  title: "Free AI CV Builder - ATS-Optimized Resume Templates",
+  description:
+    "Build a professional, ATS-optimized CV in minutes with 12+ premium templates. AI-powered rewrites, ATS scoring, and career coaching included. 100% free.",
+  alternates: { canonical: "/cv-builder" },
+  openGraph: {
+    title: "Free AI CV Builder - 12+ ATS-Optimized Templates | Brainhalf",
+    description:
+      "Build a professional CV in minutes with AI rewrites, ATS scoring, and 12+ premium templates. Free forever.",
+  },
+};
 
 export default function CVBuilderPage() {
-  return <CVGallery />;
+  return <CVBuilderClient />;
 }
