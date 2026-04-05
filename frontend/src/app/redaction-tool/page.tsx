@@ -1,19 +1,13 @@
-"use client";
-import dynamic from "next/dynamic";
-import { Loader2 } from "lucide-react";
+import { Metadata } from "next";
+import RedactionToolClient from "./RedactionToolClient";
 
-const RedactionTool = dynamic(() => import("@/views/RedactionTool"), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
-        <p className="text-slate-500 font-medium animate-pulse">Loading Redactor...</p>
-      </div>
-    </div>
-  ),
-});
+export const metadata: Metadata = {
+  title: "PII Redaction Tool - Permanently Remove Sensitive Data | Brainhalf",
+  description:
+    "Permanently erase sensitive personal data from PDFs. Pixel-level removal that cannot be reversed. 100% private.",
+  alternates: { canonical: "/redaction-tool" },
+};
 
 export default function RedactionToolPage() {
-  return <RedactionTool />;
+  return <RedactionToolClient />;
 }

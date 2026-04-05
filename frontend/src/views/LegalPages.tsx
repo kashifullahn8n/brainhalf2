@@ -1,15 +1,12 @@
 "use client";
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { motion } from 'framer-motion';
 import { Shield, Lock, Scale, AlertCircle, Globe, HardDrive, Trash2, Mail, Server, Brain } from 'lucide-react';
 
 const LegalLayout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div className="min-h-screen bg-slate-50 relative overflow-hidden text-slate-700 pt-28 pb-20 px-6 sm:px-12">
-    <Helmet>
-      <title>{title} | Brain Half Privacy & Terms</title>
-      <meta name="robots" content="noindex" />
-    </Helmet>
+    {/* Title set via usePageTitle in each legal page component */}
 
     {/* Background Blobs */}
     <div className="fixed inset-0 pointer-events-none z-0">

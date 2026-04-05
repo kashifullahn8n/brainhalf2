@@ -1092,7 +1092,7 @@ async def convert_to_pdf(
     # ── Try AWS Lambda First (Production Target) ──
     try:
         from utils.lambda_client import processor
-        res = await asyncio.to_thread(lambda: processor.invoke_processor(action="doc_to_pdf", file_bytes=content))
+        res = await asyncio.to_thread(lambda: processor.invoke_processor(action="doc_to_pdf", file_bytes=content, filename=file.filename))
         
         if res and res.get('result_b64'):
             import base64

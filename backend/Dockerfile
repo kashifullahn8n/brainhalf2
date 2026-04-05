@@ -78,13 +78,14 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 EXPOSE 8000
 
 # Run with uvicorn (production optimized)
-CMD ["uvicorn", "main:app", \
-    "--host", "0.0.0.0", \
-    "--port", "8000", \
-    "--workers", "${WORKERS:-4}", \
-    "--loop", "uvloop", \
-    "--http", "httptools", \
-    "--proxy-headers", \
-    "--forwarded-allow-ips", "*", \
-    "--timeout-keep-alive", "30", \
-    "--log-level", "${LOG_LEVEL:-info}"]
+# Use shell form so env vars expand correctly at runtime
+CMD uvicorn main:app \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --workers ${WORKERS:-4} \
+    --loop uvloop \
+    --http httptools \
+    --proxy-headers \
+    --forwarded-allow-ips '*' \
+    --timeout-keep-alive 30 \
+    --log-level ${LOG_LEVEL:-info}

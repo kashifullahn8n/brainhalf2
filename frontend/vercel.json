@@ -1,74 +1,11 @@
 {
-  "version": 2,
-  "buildCommand": "npm run build",
-  "devCommand": "npm run dev",
-  "installCommand": "npm install",
   "framework": "nextjs",
-  "outputDirectory": ".next",
-  
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/next"
-    }
-  ],
-  
-  "routes": [
-    {
-      "src": "/_next/static/(?:[^/]+/pages|chunks|runtime|css|media)/.+",
-      "headers": {
-        "cache-control": "public, max-age=31536000, immutable"
-      }
-    },
-    {
-      "src": "/static/(.+\\..+)",
-      "headers": {
-        "cache-control": "public, max-age=31536000, immutable"
-      }
-    },
-    {
-      "src": "/service-worker.js",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "src": "/sw.js",
-      "headers": {
-        "cache-control": "public, max-age=0, must-revalidate"
-      }
-    },
-    {
-      "src": "/(.*)\\.(jpg|jpeg|png|gif|ico|webp|avif|svg|ttf|woff|woff2|eot)$",
-      "headers": {
-        "cache-control": "public, max-age=31536000, immutable"
-      }
-    },
-    {
-      "src": "/(.*)",
-      "headers": {
-        "x-dns-prefetch-control": "on",
-        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-xss-protection": "1; mode=block",
-        "referrer-policy": "origin-when-cross-origin",
-        "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-      }
-    }
-  ],
   
   "env": {
     "ENABLE_EXPERIMENTAL_COREPACK": "1"
   },
   
   "regions": ["sin1"],
-  
-  "functions": {
-    "pages/api/**": {
-      "maxDuration": 10
-    }
-  },
   
   "git": {
     "deploymentEnabled": {
