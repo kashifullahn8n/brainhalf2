@@ -35,7 +35,8 @@ const CVGallery: React.FC = () => {
     { id: 'two-column', name: 'Executive', image: '/thumbnails/two-column.png', tag: 'Premium', desc: 'Multi-column layout for experienced pros.' },
     { id: 'minimalist-ivory', name: 'Minimalist Ivory', image: '/thumbnails/minimalist-ivory.png', tag: 'Clean & Simple', desc: 'A timeless, sans-serif design for clarity.' },
     { id: 'high-impact-tech', name: 'Tech Impact', image: '/thumbnails/high-impact-tech.png', tag: 'Visual Tech', desc: 'High-contrast design for engineering roles.' },
-    { id: 'sidebar-premium', name: 'Sidebar Premium', image: '/thumbnails/sidebar-premium.png', tag: 'Data Rich', desc: 'Two-column layout with performance metrics.' }
+    { id: 'sidebar-premium', name: 'Sidebar Premium', image: '/thumbnails/sidebar-premium.png', tag: 'Data Rich', desc: 'Two-column layout with performance metrics.' },
+    { id: 'two-page-executive', name: 'Two-Page Executive', image: '/thumbnails/two-column.png', tag: 'New - 2 Pages', desc: 'Comprehensive two-page layout for senior professionals.' }
   ];
 
   const faqs = [

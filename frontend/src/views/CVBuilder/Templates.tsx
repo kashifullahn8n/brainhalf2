@@ -14,6 +14,7 @@ const TemplateMinimalist = dynamic(() => import('./TemplateMinimalist'), { ssr: 
 const TemplateHighImpact = dynamic(() => import('./TemplateHighImpact'), { ssr: false });
 const TemplateSidebar = dynamic(() => import('./TemplateSidebar'), { ssr: false });
 const TemplateExecutive = dynamic(() => import('./TemplateExecutive'), { ssr: false });
+const TemplateTwoPage = dynamic(() => import('./TemplateTwoPage'), { ssr: false });
 
 const Templates = forwardRef<HTMLDivElement, {}>((_props, ref) => {
   const selectedTemplate = useCVStore((state) => state.selectedTemplate);
@@ -29,6 +30,7 @@ const Templates = forwardRef<HTMLDivElement, {}>((_props, ref) => {
       case 'minimalist-ivory': return TemplateMinimalist;
       case 'high-impact-tech': return TemplateHighImpact;
       case 'sidebar-premium': return TemplateSidebar;
+      case 'two-page-executive': return TemplateTwoPage;
       case 'modern':
       default: return TemplateModern;
     }
