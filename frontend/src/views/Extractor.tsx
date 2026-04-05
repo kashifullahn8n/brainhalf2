@@ -178,7 +178,7 @@ export const Extractor: React.FC = () => {
                 <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
                 {/* Header */}
                 <motion.div 
                     initial={{ opacity: 0, y: 12 }}

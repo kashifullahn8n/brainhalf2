@@ -153,25 +153,25 @@ export const RedactionTool: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden relative">
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-red-100 selection:text-red-900 overflow-x-hidden relative">
             <SEO title="AI PDF Redaction" description="Permanently remove sensitive data from your PDFs with AI." canonical="/redaction-tool" />
 
             <div className="fixed inset-0 z-0 pointer-events-none opacity-40">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-red-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-orange-100/20 rounded-full blur-[120px]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
                     <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
-                        PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Redactor</span>
+                        PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-500">Redactor</span>
                     </h1>
                     <p className="text-base text-slate-400 font-medium max-w-md mx-auto italic">Permanent, destructive redaction for total privacy.</p>
                 </motion.div>
 
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
                     <button onClick={() => setShowCategories(!showCategories)} className="flex items-center gap-2 text-sm font-black text-slate-500 mb-3 hover:text-slate-900 transition-colors uppercase tracking-widest">
-                        <Shield size={14} className="text-emerald-500" /> What to hide <ChevronDown size={14} className={cn("transition-transform", showCategories && "rotate-180")} />
+                        <Shield size={14} className="text-red-500" /> What to hide <ChevronDown size={14} className={cn("transition-transform", showCategories && "rotate-180")} />
                     </button>
                     <AnimatePresence>
                         {showCategories && (
@@ -190,10 +190,10 @@ export const RedactionTool: React.FC = () => {
                 </motion.div>
 
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                    <div {...getRootProps()} className={cn("group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer p-8 text-center", isDragActive ? "border-emerald-500 bg-emerald-50/70" : "border-slate-200 hover:border-emerald-400")}>
+                    <div {...getRootProps()} className={cn("group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer p-8 text-center", isDragActive ? "border-red-500 bg-red-50/70" : "border-slate-200 hover:border-red-400")}>
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center group-hover:scale-105 transition-transform"><ShieldAlert className="w-5 h-5 text-emerald-500" /></div>
+                            <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center group-hover:scale-105 transition-transform"><ShieldAlert className="w-5 h-5 text-red-500" /></div>
                             <h3 className="text-base font-bold text-slate-800">Drop PDFs here or tap to browse</h3>
                         </div>
                     </div>
@@ -210,7 +210,7 @@ export const RedactionTool: React.FC = () => {
                             <div className="space-y-2">
                                 {files.map((f) => (
                                     <div key={f.id} className="bg-white/70 backdrop-blur-md rounded-2xl p-4 flex items-center gap-3 border border-slate-100/80 shadow-sm">
-                                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", f.status === 'completed' ? "bg-emerald-50 text-emerald-500" : "bg-slate-50 text-slate-400")}>
+                                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", f.status === 'completed' ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")}>
                                            {f.status === 'completed' ? <CheckCircle2 size={20} /> : f.status === 'processing' ? <Loader2 size={20} className="animate-spin" /> : <FileText size={20} />}
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -218,7 +218,7 @@ export const RedactionTool: React.FC = () => {
                                             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-0.5">{f.status}</p>
                                         </div>
                                         <div className="flex items-center gap-1 shrink-0">
-                                            {f.status === 'completed' && <button onClick={() => downloadFile(f)} className="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all"><Download size={16} /></button>}
+                                            {f.status === 'completed' && <button onClick={() => downloadFile(f)} className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-all"><Download size={16} /></button>}
                                             <button onClick={() => removeFile(f.id)} className="p-2 rounded-lg text-slate-300 hover:text-red-500 transition-all"><X size={16} /></button>
                                         </div>
                                     </div>

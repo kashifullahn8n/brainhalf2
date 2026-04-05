@@ -86,13 +86,13 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
     );
   }
 
-  // Default page skeleton
+  // Default page skeleton with shimmer
   return (
     <div className={cn("space-y-8", className)}>
       {/* Header */}
       <div className="space-y-4">
-        <div className="h-10 w-3/4 bg-gradient-to-r from-slate-200 to-slate-300 rounded animate-pulse"></div>
-        <div className="h-4 w-1/2 bg-gradient-to-r from-slate-200 to-slate-300 rounded animate-pulse"></div>
+        <div className="h-10 w-3/4 bg-slate-200 rounded shimmer"></div>
+        <div className="h-4 w-1/2 bg-slate-200 rounded shimmer"></div>
       </div>
 
       {/* Content grid */}
@@ -100,7 +100,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 animate-pulse p-6 space-y-4"
+            className="rounded-xl bg-slate-100 p-6 space-y-4 shimmer"
             style={{ animationDelay: `${i * 100}ms` }}
           >
             <div className="h-40 w-full bg-slate-300 rounded-lg"></div>
@@ -117,14 +117,14 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-32 bg-gradient-to-r from-slate-100 to-slate-200 rounded-xl animate-pulse"
+              className="h-32 bg-slate-100 rounded-xl shimmer"
               style={{ animationDelay: `${i * 150}ms` }}
             ></div>
           ))}
         </div>
         <div className="space-y-6">
-          <div className="h-48 bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl animate-pulse"></div>
-          <div className="h-32 bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl animate-pulse"></div>
+          <div className="h-48 bg-slate-100 rounded-xl shimmer"></div>
+          <div className="h-32 bg-slate-100 rounded-xl shimmer"></div>
         </div>
       </div>
     </div>

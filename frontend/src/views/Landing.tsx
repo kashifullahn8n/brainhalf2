@@ -121,19 +121,20 @@ export default function Landing() {
                 <div className="animate-in fade-in duration-700 delay-300 flex flex-wrap justify-center lg:justify-start gap-4 mb-10">
                   <Link
                     href="/cv-builder"
-                    className="group relative min-h-[52px] px-8 py-3 bg-slate-900 text-white font-black text-sm rounded-2xl shadow-2xl shadow-emerald-500/10 hover:bg-black active:scale-95 transition-all flex items-center justify-center gap-2.5 overflow-hidden"
+                    className="group relative min-h-[56px] px-10 py-4 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-black text-sm rounded-2xl shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden"
                   >
-                    <span className="relative z-10 flex items-center gap-2.5">
+                    <span className="relative z-10 flex items-center gap-3">
                       Open AI CV Builder
-                      <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform duration-300" />
                     </span>
-                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-700 to-teal-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </Link>
                   <Link
                     href="/pdf-merger"
-                    className="min-h-[52px] px-8 py-3 border-2 border-slate-200 text-slate-700 font-black text-sm rounded-2xl hover:bg-slate-50 hover:border-slate-300 active:scale-95 transition-all flex items-center justify-center"
+                    className="group relative min-h-[56px] px-10 py-4 border-2 border-slate-300 text-slate-700 font-black text-sm rounded-2xl hover:bg-white hover:border-emerald-300 hover:text-emerald-700 active:scale-95 transition-all duration-300 flex items-center justify-center overflow-hidden"
                   >
-                    Quick Tools
+                    <span className="relative z-10">Quick Tools</span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-50 to-teal-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </Link>
                 </div>
 
@@ -198,11 +199,11 @@ export default function Landing() {
         </div>
 
         {/* ══ STATS ══ */}
-        <section className="px-4 sm:px-6 py-16 bg-slate-50">
-          <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8">
+        <section className="px-4 sm:px-6 py-12 sm:py-16 bg-slate-50">
+          <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
             {STATS.map((s, i) => (
               <div key={i} className="text-center group">
-                <div className="text-4xl sm:text-5xl font-black text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors duration-300">
+                <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors duration-300">
                   {s.display}
                 </div>
                 <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">{s.label}</div>
@@ -212,7 +213,7 @@ export default function Landing() {
         </section>
 
         {/* ══ TOOLS GRID ══ */}
-        <section id="tools" className="px-4 sm:px-6 py-24 bg-white">
+        <section id="tools" className="px-4 sm:px-6 py-16 sm:py-24 bg-white">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
               <div>
@@ -229,7 +230,7 @@ export default function Landing() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-5 auto-rows-[260px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5 auto-rows-[220px] sm:auto-rows-[260px]">
               {TOOLS.map((tool, i) => {
                 const Icon = tool.icon;
                 const colors = COLOR_MAP[tool.color] || COLOR_MAP.emerald;
@@ -238,21 +239,23 @@ export default function Landing() {
                   <Link
                     key={tool.title}
                     href={tool.path}
+                    style={{ animationDelay: `${i * 100}ms` }}
                     className={cn(
-                      'group relative p-8 cursor-pointer flex flex-col justify-between rounded-3xl border border-slate-200 bg-white hover:shadow-xl transition-all duration-300',
+                      'group relative p-8 cursor-pointer flex flex-col justify-between rounded-3xl border border-slate-200 bg-white hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 overflow-hidden animate-in fade-in slide-in-from-bottom-4',
                       colors.border,
                       isLarge  ? 'sm:col-span-2 sm:row-span-2 lg:col-span-3 lg:row-span-2' : 'lg:col-span-2',
                     )}
                   >
-                    <div>
-                      <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3', colors.iconBg, colors.text)}>
+                    <div className="absolute inset-0 bg-gradient-to-br from-white to-slate-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative z-10">
+                      <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-lg', colors.iconBg, colors.text)}>
                         <Icon size={isLarge ? 28 : 24} />
                       </div>
                       <h3 className={cn('font-black text-slate-900 tracking-tight mb-3', isLarge ? 'text-3xl' : 'text-lg')}>{tool.title}</h3>
                       <p className={cn('text-slate-500 font-medium leading-relaxed', isLarge ? 'text-base max-w-xs' : 'text-sm')}>{tool.desc}</p>
                     </div>
-                    <div className={cn('mt-6 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest transition-all', colors.text)}>
-                      Open tool <ChevronRight size={13} className="group-hover:translate-x-1 transition-transform" />
+                    <div className={cn('relative z-10 mt-6 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest transition-all', colors.text)}>
+                      Open tool <ChevronRight size={13} className="group-hover:translate-x-2 transition-transform duration-300" />
                     </div>
                   </Link>
                 );

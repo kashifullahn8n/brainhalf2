@@ -2,6 +2,38 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Design System Variables */
+:root {
+  --color-primary: 16 185 129; /* emerald-500 */
+  --color-primary-dark: 5 150 105; /* emerald-600 */
+  --color-secondary: 99 102 241; /* indigo-500 */
+  --color-background: 248 250 252; /* slate-50 */
+  --color-foreground: 15 23 42; /* slate-900 */
+  --color-border: 226 232 240; /* slate-200 */
+  --color-card: 255 255 255;
+  --color-muted: 100 116 139; /* slate-500 */
+  /* Tailwind CSS variable mappings */
+  --primary: 16 185 129;
+  --primary-foreground: 255 255 255;
+  --secondary: 99 102 241;
+  --secondary-foreground: 255 255 255;
+  --background: 248 250 252;
+  --foreground: 15 23 42;
+  --card: 255 255 255;
+  --card-foreground: 15 23 42;
+  --popover: 255 255 255;
+  --popover-foreground: 15 23 42;
+  --muted: 241 245 249;
+  --muted-foreground: 100 116 139;
+  --accent: 241 245 249;
+  --accent-foreground: 15 23 42;
+  --destructive: 239 68 68;
+  --destructive-foreground: 255 255 255;
+  --border: 226 232 240;
+  --input: 226 232 240;
+  --ring: 16 185 129;
+}
+
 @layer base {
   *,
   *::before,
@@ -93,6 +125,17 @@
   @keyframes scan {
     from { transform: translateY(-100%); }
     to { transform: translateY(100%); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -1000px 0; }
+    100% { background-position: 1000px 0; }
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite linear;
   }
 
   .animate-gradient-x {

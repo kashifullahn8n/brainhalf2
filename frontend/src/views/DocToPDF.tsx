@@ -146,7 +146,7 @@ const DocToPDF: React.FC = () => {
     const getFileIcon = (name: string) => {
         if (name.toLowerCase().includes('.doc')) return <FileText className="text-blue-500" size={24} />;
         if (name.toLowerCase().includes('.ppt')) return <FileImage className="text-orange-500" size={24} />;
-        return <FileText className="text-emerald-500" size={24} />;
+        return <FileText className="text-amber-500" size={24} />;
     };
 
     const pendingCount = files.filter(f => f.status === 'idle' || f.status === 'error').length;
@@ -192,7 +192,7 @@ const DocToPDF: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-amber-100 selection:text-amber-900 overflow-x-hidden">
             <SEO
                 title="Convert Word & PowerPoint to PDF Instantly"
                 description="Fast, secure, and free online converter. Turn your DOCX, DOC, PPT, and PPTX files into high-quality PDFs with perfect formatting preservation."
@@ -213,11 +213,11 @@ const DocToPDF: React.FC = () => {
                     backgroundImage: `radial-gradient(circle at 1px 1px, rgba(15,23,42,0.025) 1px, transparent 0)`,
                     backgroundSize: '32px 32px',
                 }} />
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-blue-100/20 rounded-full blur-[120px]" />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-amber-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-orange-100/20 rounded-full blur-[120px]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
                 {/* Header */}
                 <motion.div 
                     initial={{ opacity: 0, y: 12 }}
@@ -225,7 +225,7 @@ const DocToPDF: React.FC = () => {
                     className="text-center mb-6 sm:mb-8"
                 >
                     <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
-                        Document to <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">PDF</span>
+                        Document to <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-500">PDF</span>
                     </h1>
                     <p className="text-base sm:text-lg text-slate-400 font-medium max-w-md mx-auto">
                         Convert Word and PowerPoint files to PDF — fast, free & precise.
@@ -244,19 +244,19 @@ const DocToPDF: React.FC = () => {
                             "group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl sm:rounded-3xl border-2 border-dashed transition-all duration-300 cursor-pointer overflow-hidden backdrop-saturate-150",
                             files.length > 0 ? "p-6 sm:p-8" : "p-8 sm:p-12",
                             isDragActive 
-                                ? "border-emerald-500 bg-emerald-50/70 shadow-lg shadow-emerald-100/50" 
-                                : "border-slate-200/80 hover:border-emerald-400 hover:shadow-md"
+                                ? "border-amber-500 bg-amber-50/70 shadow-lg shadow-amber-100/50"
+                                : "border-slate-200/80 hover:border-amber-400 hover:shadow-md"
                         )}
                     >
                         <input {...getInputProps()} />
                         
                         <div className="flex flex-col items-center text-center gap-3">
                             <div className={cn(
-                                "rounded-2xl bg-emerald-50 flex items-center justify-center transition-all duration-300 group-hover:scale-105",
+                                "rounded-2xl bg-amber-50 flex items-center justify-center transition-all duration-300 group-hover:scale-105",
                                 files.length > 0 ? "w-12 h-12" : "w-16 h-16"
                             )}>
                                 <Upload className={cn(
-                                    "text-emerald-500 transition-colors duration-300",
+                                    "text-amber-500 transition-colors duration-300",
                                     files.length > 0 ? "w-5 h-5" : "w-7 h-7"
                                 )} />
                             </div>
@@ -342,14 +342,14 @@ const DocToPDF: React.FC = () => {
 
                                         <div className="flex items-center gap-1 shrink-0">
                                             {file.status === 'converting' ? (
-                                                <div className="p-2 text-emerald-500 animate-spin">
+                                                <div className="p-2 text-amber-500 animate-spin">
                                                     <Loader2 size={18} />
                                                 </div>
                                             ) : file.status === 'success' ? (
                                                 <a 
                                                     href={file.downloadUrl}
                                                     download={file.file.name.replace(/\.[^/.]+$/, "") + ".pdf"}
-                                                    className="p-2 rounded-xl text-white bg-emerald-500 hover:bg-emerald-600 transition-all shadow-sm"
+                                                    className="p-2 rounded-xl text-white bg-amber-500 hover:bg-amber-600 transition-all shadow-sm"
                                                     aria-label="Download PDF"
                                                 >
                                                     <Download size={16} />

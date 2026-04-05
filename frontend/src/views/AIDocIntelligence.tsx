@@ -190,28 +190,28 @@ const AIDocIntelligence: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-lime-100 selection:text-lime-900 overflow-x-hidden relative">
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-purple-100 selection:text-purple-900 overflow-x-hidden relative">
             <SEO title="AI Document Intelligence" description="Summarize, Analyze & Translate Any Document instantly." canonical="/ai-document-intelligence" />
 
             <div className="fixed inset-0 z-0 pointer-events-none opacity-40">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-lime-100/20 rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-emerald-100/20 rounded-full blur-[120px]" />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-100/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[35%] h-[35%] bg-indigo-100/20 rounded-full blur-[120px]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
                     <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
-                        AI Document <span className="text-transparent bg-clip-text bg-gradient-to-r from-lime-600 to-emerald-500">Intelligence</span>
+                        AI Document <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-500">Intelligence</span>
                     </h1>
                     <p className="text-base text-slate-400 font-medium max-w-lg mx-auto italic">Summarize, Ask AI & Translate instantly.</p>
                 </motion.div>
 
                 {!analysis && !isAnalyzing && (
                     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                        <div {...getRootProps()} className={cn("group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer p-12 text-center", isDragActive ? "border-lime-500 bg-lime-50/70" : "border-slate-200 hover:border-lime-400 hover:shadow-md")}>
+                        <div {...getRootProps()} className={cn("group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer p-12 text-center", isDragActive ? "border-purple-500 bg-purple-50/70" : "border-slate-200 hover:border-purple-400 hover:shadow-md")}>
                             <input {...getInputProps()} />
                             <div className="flex flex-col items-center gap-3">
-                                <div className="w-16 h-16 rounded-2xl bg-lime-50 flex items-center justify-center group-hover:scale-105 transition-transform"><Brain className="w-7 h-7 text-lime-600" /></div>
+                                <div className="w-16 h-16 rounded-2xl bg-purple-50 flex items-center justify-center group-hover:scale-105 transition-transform"><Brain className="w-7 h-7 text-purple-600" /></div>
                                 <h3 className="text-xl font-bold text-slate-800">Drop document or tap to browse</h3>
                                 <p className="text-sm text-slate-400">PDF, Images, DOCX, and Text</p>
                             </div>
@@ -221,7 +221,7 @@ const AIDocIntelligence: React.FC = () => {
 
                 {isAnalyzing && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white/60 backdrop-blur-xl rounded-2xl p-12 text-center border border-slate-100">
-                        <Loader2 className="w-8 h-8 text-lime-600 animate-spin mx-auto mb-4" />
+                        <Loader2 className="w-8 h-8 text-purple-600 animate-spin mx-auto mb-4" />
                         <h3 className="text-xl font-black text-slate-800 mb-2 tracking-tight">AI is Reading...</h3>
                         <p className="text-sm text-slate-400 font-bold uppercase tracking-widest animate-pulse">Extracting Intelligence</p>
                     </motion.div>
@@ -231,10 +231,10 @@ const AIDocIntelligence: React.FC = () => {
                     <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
                         <div className="flex items-center justify-between bg-white/70 backdrop-blur-xl rounded-2xl border border-slate-100 p-4">
                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-lime-50 flex items-center justify-center shrink-0"><FileText size={18} className="text-lime-600" /></div>
+                              <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0"><FileText size={18} className="text-purple-600" /></div>
                               <p className="font-bold text-sm text-slate-800 truncate max-w-[200px]">{file?.name}</p>
                            </div>
-                           <button onClick={resetAll} className="px-3 py-2 text-xs font-black text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all">NEW SCAN</button>
+                           <button onClick={resetAll} className="px-3 py-2 text-xs font-black text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all">NEW SCAN</button>
                         </div>
 
                         <div className="flex gap-1 bg-white/60 rounded-xl border border-slate-100 p-1">
@@ -246,7 +246,7 @@ const AIDocIntelligence: React.FC = () => {
                         <div className="bg-white/70 backdrop-blur-xl rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
                             {activeTab === 'summary' && (
                                 <div className="p-6">
-                                    <h3 className="font-black text-slate-800 flex items-center gap-2 mb-4 tracking-tight"><Sparkles size={16} className="text-lime-500" /> AI SUMMARY</h3>
+                                    <h3 className="font-black text-slate-800 flex items-center gap-2 mb-4 tracking-tight"><Sparkles size={16} className="text-purple-500" /> AI SUMMARY</h3>
                                     <div className="prose prose-sm max-w-none text-slate-600 leading-relaxed font-medium">{analysis.summary}</div>
                                 </div>
                             )}
@@ -255,12 +255,12 @@ const AIDocIntelligence: React.FC = () => {
                                     <div className="flex-1 overflow-y-auto p-5 space-y-3">
                                         {qaMessages.map((msg, i) => (
                                             <div key={i} className={cn("flex", msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                                                <div className={cn("max-w-[85%] px-4 py-3 rounded-2xl text-sm font-bold shadow-sm", msg.role === 'user' ? "bg-slate-900 text-white rounded-br-sm" : "bg-lime-50 text-slate-700 border border-lime-100 rounded-bl-sm")}>{msg.content}</div>
+                                                <div className={cn("max-w-[85%] px-4 py-3 rounded-2xl text-sm font-bold shadow-sm", msg.role === 'user' ? "bg-slate-900 text-white rounded-br-sm" : "bg-purple-50 text-slate-700 border border-purple-100 rounded-bl-sm")}>{msg.content}</div>
                                             </div>
                                         ))}
                                     </div>
                                     <div className="border-t border-slate-100 p-3 flex gap-2">
-                                        <input value={qaInput} onChange={(e) => setQaInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askQuestion()} placeholder="Ask about document..." className="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-100 text-sm font-bold focus:outline-none focus:border-lime-300" />
+                                        <input value={qaInput} onChange={(e) => setQaInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askQuestion()} placeholder="Ask about document..." className="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-100 text-sm font-bold focus:outline-none focus:border-purple-300" />
                                         <button onClick={askQuestion} disabled={!qaInput.trim() || isAsking} className="px-4 py-3 bg-slate-900 text-white rounded-xl active:scale-95 transition-all"><Send size={16} /></button>
                                     </div>
                                 </div>

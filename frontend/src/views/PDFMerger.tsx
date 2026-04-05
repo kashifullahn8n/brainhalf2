@@ -127,26 +127,26 @@ const PDFMerger: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden relative">
+        <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden relative">
             <SEO title="Secure PDF Merger" description="Combine multiple PDF documents into a single professional file instantly." canonical="/pdf-merger" />
 
             <div className="fixed inset-0 z-0 pointer-events-none opacity-40">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-100/20 rounded-full blur-[120px]" />
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100/20 rounded-full blur-[120px]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-24">
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
                     <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
-                        PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Merger</span>
+                        PDF <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Merger</span>
                     </h1>
                     <p className="text-base text-slate-400 font-medium italic">Combine multiple PDFs instantly — fast, free & private.</p>
                 </motion.div>
 
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                    <div {...getRootProps()} className={cn("group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer p-10 text-center", isDragActive ? "border-emerald-500 bg-emerald-50/70" : "border-slate-200 hover:border-emerald-400")}>
+                    <div {...getRootProps()} className={cn("group relative bg-slate-200/40 backdrop-blur-xl rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer p-10 text-center", isDragActive ? "border-blue-500 bg-blue-50/70" : "border-slate-200 hover:border-blue-400")}>
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center transition-transform group-hover:scale-105"><Upload className="text-emerald-500 w-6 h-6" /></div>
+                            <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center transition-transform group-hover:scale-105"><Upload className="text-blue-500 w-6 h-6" /></div>
                             <h3 className="text-lg font-bold text-slate-800">Drop PDFs here or tap to browse</h3>
                         </div>
                     </div>
@@ -178,7 +178,7 @@ const PDFMerger: React.FC = () => {
                             </div>
 
                             <div className="pt-4">
-                                {isMerging && <div className="w-full h-1 bg-slate-100 rounded-full mb-4 overflow-hidden"><motion.div className="h-full bg-emerald-500" initial={{ width: 0 }} animate={{ width: `${mergeProgress}%` }} /></div>}
+                                {isMerging && <div className="w-full h-1 bg-slate-100 rounded-full mb-4 overflow-hidden"><motion.div className="h-full bg-blue-500" initial={{ width: 0 }} animate={{ width: `${mergeProgress}%` }} /></div>}
                                 <button onClick={mergePDFs} disabled={isMerging || files.length < 2} className={cn("w-full py-5 rounded-2xl font-black text-lg transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-xl shadow-slate-200", isMerging || files.length < 2 ? "bg-slate-100 text-slate-400" : "bg-slate-900 text-white hover:bg-slate-800")}>
                                     {isMerging ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />}
                                     {isMerging ? `MERGING... ${mergeProgress}%` : `MERGE & DOWNLOAD`}
